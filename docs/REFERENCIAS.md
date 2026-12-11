@@ -5,12 +5,16 @@ Observações feitas a partir dos dois vídeos do app (gravados em 11/12/2026) e
 - `referencias/video_pedido.MP4`: 39 s, 20 quadros extraídos (`pedido_01` a `pedido_20`).
 - `referencias/video_comer_fora.MP4`: 31 s, 16 quadros extraídos (`comer_fora_01` a `comer_fora_16`).
 - `referencias/prints/`: 16 prints (`IMG_1073` a `IMG_1091`).
+- `referencias/video_finalizacao.MP4`: 35 s, 17 quadros (`finalizacao_01` a `finalizacao_17`). Sacola, cupons, pagamento e revisão de outro pedido.
+- `referencias/video_acompanhamento.MP4`: 14 s, 7 quadros (`acompanhamento_01` a `acompanhamento_07`). Pedido confirmado e tela de acompanhamento.
+- `referencias/prints/checkin/`: 5 prints do fluxo de check-in no salão (1 a 5).
 
 Os quadros foram reduzidos para 440 px de largura (o original tem 1320 x 2868), o que basta para estudar layout.
 
 ## Cuidados com dados reais
 
-- **O quadro `pedido_13` mostra um CPF real**, na linha "CPF na nota". Não usar esse quadro em nada, não copiar, não recortar.
+- **Os quadros `pedido_13`, `finalizacao_10` e `finalizacao_15` mostram um CPF real**, na linha "CPF na nota". Não usar esses quadros em nada, não copiar, não recortar.
+- Alguns quadros de `finalizacao_` e `acompanhamento_` mostram telas de outros apps (banco, aviso de compartilhamento de tela). Não servem de referência.
 - Vários quadros mostram o **primeiro nome e o endereço reais do Samuel** (saudação da home, endereço de entrega). Também não usar. No protótipo, só nomes e endereços fictícios.
 - Todos os restaurantes, logos, fotos de pratos e marcas de bebida que aparecem são reais. Nenhum deles entra no produto nem neste repositório. Por isso este arquivo descreve os padrões sem citar nomes.
 - A carteira de pagamento que aparece é de um banco real. No protótipo, pagamento aparece como "Pix" ou "Cartão final 0000", genérico.
@@ -75,6 +79,38 @@ O bloco **Resumo de valores** é a base perfeita para a comparação delivery ve
 4. **Página do restaurante (Comer Fora):** foto no topo, folha branca, nome, "594 m · Sorvetes · $$", "Aberto agora · 10:00-21:30" em verde, botão cinza "Como chegar", abas "Benefícios / Fotos / Sobre" com sublinhado, cartão "Benefícios pra você" (foto + título + regra curta + etiquetas como "Todos os dias", "Dia e Noite"), checklist em duas colunas "O que você pode aproveitar", mini mapa com pino vermelho e endereço. **Barra fixa embaixo: "Avaliar" (cinza) + "Check-in" ou "Salvar benefício" (preto).**
 5. **Reserva de mesa:** cabeçalho vermelho com ilustração de garçom ("Chegou, sentou, comeu: Reserve mesa direto no iFood"), atalhos redondos de benefício, listas curadas. Na página: contador de pessoas, **faixa de dias em quadrados (selecionado em preto)**, horários em pílulas, botão preto "Reservar". Tela "Confirme as informações" com data, horário, convidados, endereço, observação e "Regras e condições".
 
+### Finalização do pedido (vídeo novo)
+
+- **Cartão de cupom em forma de tíquete:** borda arredondada, recortes semicirculares nas laterais e linha tracejada separando a regra ("Regras" com seta) da contagem ("1 disponível"). O cupom selecionado ganha borda preta e rádio preenchido. Cupons com vários usos mostram uma barra segmentada roxa.
+- **Já existe cupom de reativação:** um dos cupons diz "25% off onde você não pede há 1 mês", com prazo "Acaba em 4h 01min". Ou seja, o app já mira quem sumiu de um restaurante, o que reforça a nossa prioridade para clientes com frequência em queda (seção 6.2).
+- Faixa roxa clara de comemoração: "Uhuu! Você aproveitou um cupom exclusivo do Clube!".
+- Entrega grátis aparece como "Grátis" em verde, com o valor antigo riscado. A barra fixa vira "Total com **entrega grátis**".
+- Carregamento com ilustração de personagens e frases leves ("Revisando os itens do pedido na velocidade da luz...", "Por favor, aguarde") e uma linha verde de progresso.
+
+### Pedido confirmado e acompanhamento (vídeo novo)
+
+Era a tela que faltava, e é onde o convite vai aparecer.
+
+1. **Notificação:** "Pedido confirmado. [Restaurante] já começou a preparar o pedido."
+2. **Tela de acompanhamento:** mapa ocupando o topo, botões "Ajuda" (pílula branca) e chat no canto. Cartão branco flutuante com o status em destaque ("Seu pedido está sendo preparado"), barra de progresso em segmentos verdes e "Previsão de entrega: 20:41 - 20:51" com seta para expandir.
+3. **Abaixo do status, uma pilha de cartões brancos:** resumo do pedido (logo, nome, "1 item · R$ 121,79 · forma de pagamento", endereço), um cartão de doação com valores em pílulas cinzas ("R$ 5", "R$ 7", "R$ 10", "Outro valor"), um carrossel **"Populares no pós-pedido"** (itens com desconto de outra vertical), banners de ofertas e uma linha de pontos de programa parceiro.
+4. **Histórico do pedido:** folha de baixo com linha do tempo vertical verde ("Pedido feito 19:58", "Pedido confirmado e sendo preparado 19:58", "Previsão de entrega" em cinza).
+
+Leitura importante: **o app já usa o espaço pós-pedido para oferecer outras coisas** (outra vertical, doação, parceiros). O convite pro salão entra como mais um cartão nessa pilha, logo abaixo do resumo do pedido, sem atrapalhar o acompanhamento. Isso confirma a decisão de mostrar o convite só depois do pedido confirmado.
+
+### Check-in no salão (prints novos)
+
+1. **Tela de benefício:** fundo escuro desfocado (a foto do restaurante borrada), título "Benefícios pra você" e a frase "Faça o check-in para ativar o benefício e aproveitar". No centro, **um cartão em forma de tíquete** (recortes nas laterais): foto no topo, logo + nome do restaurante + distância ("595 m"), título do benefício, subtítulo curto e um bloco **"Recado do [restaurante]"** com a mensagem do dono. Embaixo, botão branco em pílula "Continuar" e o link "Ver as promoções".
+2. **Cadastro:** folha de baixo "Complete seu cadastro" pedindo CPF e data de nascimento, com **uma única caixa de termos já marcada** e o botão "Check-in" desabilitado até preencher.
+3. **Sucesso:** fundo desfocado, selo vermelho de adesivo (com a pontinha dobrada) no centro, "Check-in feito com sucesso" pequeno e "Você desbloqueou uma recompensa!" grande, botão branco "Ver recompensa".
+4. **Lista de cupons:** cartões brancos dentro de uma moldura cinza, com foto do produto à esquerda, pílula rosa clara com texto vermelho **"Só no Comer Fora"**, nome do produto, preço, botão cinza "Usar agora" e, no rodapé cinza, "Código: XXXXX".
+
+Leituras importantes:
+
+- O bloco **"Recado do restaurante"** é um lugar natural para o texto gerado pela IA (seção 7.2/7.3), com o dono como autor.
+- O check-in real pede **um consentimento só, já marcado**, junto com CPF. O nosso faz diferente, como pede a seção 6.7: dois consentimentos separados, nenhum pré-marcado, o desconto nunca depende do de marketing, e sem pedir CPF (coleta mínima). Isso vira um ponto a favor na apresentação.
+- O padrão visual do check-in é **escuro e imersivo**, diferente do resto do app (branco). É um momento de "celebração".
+
 ## Tom dos textos
 
 - Informal e curto, com "pra": "Benefícios pra você", "Pra ganhar recompensas", "Peça também", "Perto de você".
@@ -83,14 +119,15 @@ O bloco **Resumo de valores** é a base perfeita para a comparação delivery ve
 
 ## O que não aparece nas referências (lacunas)
 
-- **Tela de acompanhamento do pedido (pedido confirmado).** O vídeo para em "Revise o seu pedido". É justamente onde o convite aparece no nosso produto. Vamos desenhar essa tela seguindo os padrões acima (folha branca, ícones em lista, tempo de entrega em destaque).
-- **O fluxo de check-in em si** (o que acontece depois de tocar em "Check-in"). Só vemos o botão.
+- ~~Tela de acompanhamento do pedido~~ e ~~fluxo de check-in~~: cobertos pelos vídeos e prints novos.
+- **Check-in por QR da mesa.** O check-in real é feito pelo botão na página do restaurante; não vimos leitura de QR. Vamos desenhar a leitura do QR reaproveitando as telas de benefício, sucesso e cupom acima.
 - **Telas do lado do restaurante** (portal do parceiro). Vamos usar o mesmo vocabulário visual em versão de computador.
 
 ## Como aplicar no protótipo
 
 - Tokens de cor acima como variáveis do Tailwind.
 - Moldura de celular com largura de 390 px para as telas do cliente.
-- Convite pós-pedido: cartão branco no estilo de "Benefícios pra você", selo verde, e a comparação no formato do "Resumo de valores".
+- Convite pós-pedido: mais um cartão branco na pilha da tela de acompanhamento, logo abaixo do resumo do pedido, com selo e a comparação no formato do "Resumo de valores".
+- Convite salvo e check-in: cartão em forma de tíquete (recortes laterais), fundo escuro desfocado, selo de adesivo vermelho no sucesso e pílula "Só no Comer Fora".
 - Botões do lado Comer Fora em preto; vermelho fica para marca, destaques e o mundo do delivery.
 - Fotos de restaurantes substituídas por ilustrações simples ou blocos de cor com ícone, já que não podemos usar fotos reais.

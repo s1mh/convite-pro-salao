@@ -113,9 +113,48 @@ Leituras importantes:
 
 ## Tom dos textos
 
-- Informal e curto, com "pra": "Benefícios pra você", "Pra ganhar recompensas", "Peça também", "Perto de você".
-- Benefícios em fórmulas fixas: "2 por 1", "Leve 2, pague 1", "Ganhe cortesia", "Doce grátis", "Desconto no Local".
-- Sem pressão e sem exclamação em excesso. Rótulos de botão são verbos simples: "Continuar", "Reservar", "Confirmar", "Check-in".
+Não existe guia público de tom de voz do iFood (pesquisado em 11/12/2026; as vagas de UX Writing citam um "Content Guide" interno). Este guia foi montado a partir dos textos das telas gravadas.
+
+### Como o app fala
+
+- **Títulos de seção são expressões curtas, quase sempre sem verbo:** "Benefícios pra você", "Perto de você", "Peça também", "Resumo de valores", "O que você pode aproveitar", "Populares no pós-pedido", "Itens adicionados".
+- **"Pra" e "você", sempre.** Nunca "para o senhor", nunca terceira pessoa.
+- **Benefício é uma fórmula fixa, não uma frase:** "2 por 1", "Leve 2, pague 1", "Ganhe cortesia", "Doce grátis", "Ofertas a R$1", "Desconto no Local".
+- **Benefício é apresentado como presente, nunca como comparação:** "Clube: presente de até R$ 10", "Cupom aplicado", "Grátis" (em verde, com o valor antigo riscado só na taxa de entrega). O app **nunca** compara um canal com outro nem diz que algo "sai mais caro".
+- **Condição em linguagem de fato, curta:** "25% off onde você não pede há 1 mês", "Acaba em 4h 01min", "1 disponível", "Válido até 25/12". Os detalhes ficam escondidos em "Regras ▾".
+- **Botão é um verbo, no máximo duas palavras:** "Continuar", "Reservar", "Check-in", "Usar agora", "Ver recompensa", "Salvar benefício", "Fazer pedido".
+- **Humor leve só em espera e comemoração:** "Revisando os itens do pedido na velocidade da luz...", "Validando seu pagamento bem rapidinho...", "Uhuu! Você aproveitou um cupom exclusivo do Clube!", "Chegou, sentou, comeu: Reserve mesa direto no iFood", "Você desbloqueou uma recompensa!".
+- **Nada de parágrafo explicando.** A tela mostra; o texto só nomeia.
+
+### O que evitar (texto "com cara de IA")
+
+- Frases que explicam o raciocínio ("Você pede daqui toda semana e mora a 1,2 km, então...").
+- Títulos em forma de pergunta retórica ("Que tal conhecer o salão?").
+- Comparar com o delivery de forma negativa ("R$ 20,98 a menos", preço do delivery riscado).
+- Excesso de exclamação, travessões e palavras como "incrível", "exclusivo", "especial" juntas.
+
+## Estética: o que faz parecer iFood e o que parece IA
+
+**Parece iFood:**
+- Fundo branco, texto quase preto, cinza `#F2F2F2` para separar. Quase nenhuma cor.
+- **Foto de comida grande** é o que dá cor à tela. Sem gradientes.
+- Vermelho só na marca e na ação do delivery; preto na ação do Comer Fora; verde só para "Grátis", selos e "Aberto agora"; roxo só para o Clube.
+- Hierarquia pelo peso e tamanho da fonte, não por caixas coloridas.
+- Divisores finos e listas simples; cartão só quando precisa.
+
+**Parece IA (evitar):**
+- Ícone de brilho (✨) para indicar IA, bolinhas roxas de "assistente".
+- Gradientes coloridos no lugar de foto.
+- Vários blocos de cor (verde, vermelho, cinza) lado a lado com números grandes.
+- Muitos selos em pílula na mesma tela.
+- Tudo dentro de cartões com cantos muito arredondados e sombra.
+
+## O Comer Fora real (pesquisa de 11/12/2026)
+
+- Nome usado nas matérias: "iFood para Comer Fora" ou "iFood Pra Comer Fora". No app: "ifood pra comer fora".
+- O check-in "ativa a oferta" (descontos na conta, cashback, 2 por 1). O botão é "Fazer check-in".
+- Segundo uma matéria de 11/2026, o produto já tem **ofertas para a primeira visita** e **cartela de selos digital**, e dá ao restaurante dados de frequência de visitas, pedidos do último ano e pratos preferidos. O que **não** aparece nas matérias: convite a partir do delivery, foco em horário ocioso e grupo de controle. É aí que este case se diferencia.
+- Fontes: [Canaltech](https://canaltech.com.br/apps/alem-do-delivery-ifood-vai-oferecer-desconto-para-visitar-restaurantes/), [Diário do Rio](https://diariodorio.com/rio-de-janeiro/2026/11/12/ifood-lanca-no-rio-aplicativo-de-descontos-para-quem-prefere-comer-fora.html).
 
 ## O que não aparece nas referências (lacunas)
 

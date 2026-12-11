@@ -57,3 +57,13 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - **Copiloto do restaurante:** portal com menu lateral da A, diagnóstico da IA visível, barra de desconto com a trava de margem da B, mapa de calor e quadro de regras.
 
 **Por quê:** a A faz o convite parecer nativo e não atrapalha o acompanhamento do pedido. Os recibos da B respondem direto à dor de "o delivery parece sempre mais vantajoso". A escolha de dia da D resolve o "quando" sem tela extra. E a trava de margem em reais mostra para o restaurante (e para o avaliador) que o desconto passa por uma regra do código, não pela IA. A direção C ficou de fora porque exigiria regras novas (selo de 2ª visita), que não estão no plano.
+
+## 11/12/2026: opção E, versão 2 (menos cara de IA, tom do app)
+
+**Decisão:** refazer a opção E seguindo o guia de tom e de estética do `docs/REFERENCIAS.md`:
+- Convite em formato de cartão de benefício ("Convite pro salão", "R$ 15 pra conhecer o salão", etiquetas "Ter e Qua" e "18h às 20h"), sem parágrafo explicando e sem botões "Agora não"/"Ver convite".
+- Detalhe com três blocos que já existem no app: "Benefício pra você", "Quando ir" (como na reserva de mesa) e "Resumo de valores". Regras escondidas em "Regras ▾".
+- **Comparação com o delivery em tom neutro:** o total do salão é o destaque; o valor do delivery aparece numa linha cinza de referência ("No delivery de hoje foram R$ 52,78, com entrega e serviço. No salão, R$ 20,98 de economia."). Sem preço riscado e sem "a menos".
+- Copiloto sem ícone de brilho nem cores de "assistente": a sugestão da IA aparece num bloco cinza com o rótulo "Sugestão do copiloto", o mapa de calor em tons de cinza com os horários da campanha marcados em vermelho e as regras numa lista simples.
+
+**Por quê:** o Samuel achou a versão 1 com "cara de IA" e fora da estética do iFood, e apontou o risco de o convite parecer desvalorizar o pedido de delivery de hoje. O app nunca compara um canal com outro: trata benefício como presente. A regra 6.4 continua atendida (os dois valores e a economia aparecem), só que como referência, não como argumento.

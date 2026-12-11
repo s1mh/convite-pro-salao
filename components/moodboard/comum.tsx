@@ -158,7 +158,13 @@ export function BotaoVoltar({ escuro = false }: { escuro?: boolean }) {
 
 /* ---------- Mapa de calor da ocupação ---------- */
 
-function corOcupacao(v: number, tema: "vermelho" | "neutro") {
+function corOcupacao(v: number, tema: "vermelho" | "neutro" | "cinza") {
+  if (tema === "cinza") {
+    if (v < 0.4) return "bg-white text-cinza ring-1 ring-inset ring-cinza-linha";
+    if (v >= 0.75) return "bg-tinta text-white";
+    if (v >= 0.55) return "bg-cinza-medio text-white";
+    return "bg-cinza-linha text-tinta";
+  }
   if (tema === "neutro") {
     if (v < 0.4) return "bg-verde-icone/80 text-white";
     if (v >= 0.75) return "bg-preto text-white";
@@ -170,7 +176,7 @@ function corOcupacao(v: number, tema: "vermelho" | "neutro") {
   return "bg-vermelho/25 text-tinta";
 }
 
-export function MapaDeCalor({ tema = "vermelho", compacto = false, destaque }: { tema?: "vermelho" | "neutro"; compacto?: boolean; destaque?: { dia: number; horas: number[] }[] }) {
+export function MapaDeCalor({ tema = "vermelho", compacto = false, destaque }: { tema?: "vermelho" | "neutro" | "cinza"; compacto?: boolean; destaque?: { dia: number; horas: number[] }[] }) {
   const alvo = (d: number, h: number) => destaque?.some((x) => x.dia === d && x.horas.includes(h));
   return (
     <div className="grid w-full gap-[3px]" style={{ gridTemplateColumns: `30px repeat(${horas.length}, minmax(0, 1fr))` }}>
@@ -188,7 +194,7 @@ export function MapaDeCalor({ tema = "vermelho", compacto = false, destaque }: {
             return (
               <span
                 key={h}
-                className={`flex items-center justify-center rounded ${compacto ? "h-5" : "h-8"} text-[9px] font-medium ${corOcupacao(v, tema)} ${alvo(d, h) ? "outline-2 outline-offset-1 outline-preto" : ""}`}
+                className={`flex items-center justify-center rounded ${compacto ? "h-5" : "h-8"} text-[9px] font-medium ${corOcupacao(v, tema)} ${alvo(d, h) ? "outline-2 outline-offset-1 outline-vermelho" : ""}`}
               >
                 {Math.round(v * 100)}
               </span>

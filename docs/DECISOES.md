@@ -23,3 +23,28 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 
 **Decisão:** o `.gitignore` padrão do Next ignora todos os arquivos `.env*`; foi adicionada a exceção `!.env.example`.
 **Por quê:** o `.env.example` (sem valores) precisa estar no repositório para quem clonar saber quais variáveis preencher. Os `.env` com valores reais continuam ignorados.
+
+## 11/12/2026: projeto fora do iCloud
+
+**Decisão:** mover o projeto de `~/Documents/Dev/case-ifood` para `~/Projetos/case-ifood`.
+**Por quê:** a pasta Documentos é sincronizada com o iCloud com "otimizar armazenamento" ligado e o disco está 90% cheio. O macOS tirava do disco milhares de arquivos do projeto (inclusive o `node_modules`), e o Next e o TypeScript travavam esperando o download. Fora do iCloud o problema some.
+
+## 11/12/2026: fonte DM Sans
+
+**Decisão:** usar a DM Sans (Google Fonts, licença livre) em todo o produto.
+**Por quê:** o app usa uma fonte própria, que não podemos usar. A DM Sans é geométrica e arredondada, parecida o bastante para o protótipo parecer parte do app.
+
+## 11/12/2026: ícones com lucide-react
+
+**Decisão:** usar a biblioteca `lucide-react` para os ícones.
+**Por quê:** ícones de traço fino, parecidos com os do app, sem precisar desenhar SVG à mão nem usar ícones de marca.
+
+## 11/12/2026: valores em reais com e sem centavos
+
+**Decisão:** em texto corrido, valores redondos aparecem sem centavos ("R$ 15"); em recibos e resumos de valores, sempre com centavos ("- R$ 15,00").
+**Por quê:** segue o app de referência, que usa "R$ 10" nos textos de cupom e "- R$ 10,00" no resumo de valores.
+
+## 11/12/2026: moodboard com dados fictícios fixos
+
+**Decisão:** o moodboard usa dados estáticos em `lib/demo/moodboard.ts` (Lucas, Pizzaria Forno da Vila, R$ 52,78 no delivery contra R$ 31,80 no salão). Ticket médio de R$ 68, custo médio de R$ 30 e margem mínima de 30% foram escolhidos para que R$ 15 passe na trava de margem (34%) e R$ 20 seja bloqueado (26%), mostrando a trava funcionando.
+**Por quê:** a Etapa 1 é só visual. Esses números serão substituídos pelos do banco e das regras nas Etapas 2 e 3.

@@ -1,26 +1,46 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Tokens observados no app (ver docs/REFERENCIAS.md). */
+@theme {
+  --color-vermelho: #ea1d2c;
+  --color-vermelho-escuro: #b8101d;
+  --color-vermelho-claro: #ffe5e8;
+  --color-preto: #151515;
+  --color-tinta: #1a1a1a;
+  --color-cinza: #717171;
+  --color-cinza-medio: #a6a6a6;
+  --color-cinza-linha: #e6e6e6;
+  --color-cinza-claro: #f2f2f2;
+  --color-verde: #00612d;
+  --color-verde-icone: #0c9b47;
+  --color-verde-claro: #e9fbf1;
+  --color-roxo: #952fef;
+  --color-roxo-claro: #f6e5fe;
+  --color-azul: #1f6feb;
+  --color-azul-claro: #e8f0fe;
+  --color-amarelo: #ffb800;
+  --color-amarelo-claro: #fff6dd;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-tinta);
+}
+
+/* Recorte de tíquete (cartão com meias-luas nas laterais). */
+.ticket {
+  --furo: 10px;
+  --altura-furo: 50%;
+  mask:
+    radial-gradient(circle var(--furo) at 0 var(--altura-furo), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--furo) at 100% var(--altura-furo), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+.sem-barra::-webkit-scrollbar {
+  display: none;
+}
+.sem-barra {
+  scrollbar-width: none;
 }

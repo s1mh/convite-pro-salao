@@ -3,7 +3,7 @@ import { BotaoVoltar, Celular, LogoRestaurante, MapaDeCalor, MapaFalso, Navegado
 import { cliente, convite, economia, explicacaoIa, ocupacao, reais, regrasOk, restaurante } from "@/lib/demo/moodboard";
 
 // Próximos 7 dias a partir de sexta, 11/12 (data fixa da demo).
-const proximosDias = [
+export const proximosDias = [
   { sigla: "Sáb", num: 12, vale: false },
   { sigla: "Dom", num: 13, vale: false },
   { sigla: "Seg", num: 14, vale: false },
@@ -15,7 +15,7 @@ const proximosDias = [
 const horasNoite = [17, 18, 19, 20, 21, 22];
 const dentro = (h: number) => h >= convite.horaInicio && h < convite.horaFim;
 
-function BarrasLotacao({ dia, alto = 56 }: { dia: number; alto?: number }) {
+export function BarrasLotacao({ dia, alto = 56 }: { dia: number; alto?: number }) {
   return (
     <div className="flex items-end gap-1.5" style={{ height: alto }}>
       {horasNoite.map((h) => {

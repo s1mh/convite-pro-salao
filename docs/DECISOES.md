@@ -48,3 +48,12 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 
 **Decisão:** o moodboard usa dados estáticos em `lib/demo/moodboard.ts` (Lucas, Pizzaria Forno da Vila, R$ 52,78 no delivery contra R$ 31,80 no salão). Ticket médio de R$ 68, custo médio de R$ 30 e margem mínima de 30% foram escolhidos para que R$ 15 passe na trava de margem (34%) e R$ 20 seja bloqueado (26%), mostrando a trava funcionando.
 **Por quê:** a Etapa 1 é só visual. Esses números serão substituídos pelos do banco e das regras nas Etapas 2 e 3.
+
+## 11/12/2026: direção visual escolhida (opção E, mistura)
+
+**Decisão:** seguir com a opção E do moodboard, uma mistura das quatro direções:
+- **Convite** (tela de acompanhamento): o cartão da direção A, discreto, como mais um cartão da pilha pós-pedido.
+- **Detalhe do convite:** topo de página de restaurante da A, economia em destaque e dois recibos lado a lado (delivery hoje e salão) da B, e escolha de dia e horário da D.
+- **Copiloto do restaurante:** portal com menu lateral da A, diagnóstico da IA visível, barra de desconto com a trava de margem da B, mapa de calor e quadro de regras.
+
+**Por quê:** a A faz o convite parecer nativo e não atrapalha o acompanhamento do pedido. Os recibos da B respondem direto à dor de "o delivery parece sempre mais vantajoso". A escolha de dia da D resolve o "quando" sem tela extra. E a trava de margem em reais mostra para o restaurante (e para o avaliador) que o desconto passa por uma regra do código, não pela IA. A direção C ficou de fora porque exigiria regras novas (selo de 2ª visita), que não estão no plano.

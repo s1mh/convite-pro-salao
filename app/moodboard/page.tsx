@@ -4,11 +4,24 @@ import { ConviteA, CopilotoA, DetalheA } from "@/components/moodboard/a-nativo";
 import { ConviteB, CopilotoB, DetalheB } from "@/components/moodboard/b-comparador";
 import { ConviteC, CopilotoC, DetalheC } from "@/components/moodboard/c-missao";
 import { ConviteD, CopilotoD, DetalheD } from "@/components/moodboard/d-horario";
+import { ConviteE, CopilotoE, DetalheE } from "@/components/moodboard/e-mistura";
 import { Nota } from "@/components/moodboard/comum";
 
 export const metadata: Metadata = { title: "Moodboard · Convite pro Salão" };
 
 const prototipos = [
+  {
+    letra: "E",
+    nome: "Mistura escolhida",
+    escolhida: true,
+    ideia:
+      "Convite da A (parece nativo), detalhe com os recibos da B e a escolha de dia da D, copiloto da B dentro do portal da A, com o diagnóstico da IA à vista.",
+    telas: [<ConviteE key="1" />, <DetalheE key="2" />, <CopilotoE key="3" />],
+    fortes:
+      "Junta o que cada direção tinha de melhor: o convite não atrapalha o acompanhamento do pedido, o detalhe prova a economia com a conta do pedido de hoje e já resolve o quando, e o copiloto mostra que o desconto passa por uma trava de margem calculada pelo código, não pela IA.",
+    riscos:
+      "O detalhe concentra muita coisa numa tela só (conta, dias, horários e regras), o que pode cansar no celular, e a comparação com o delivery ainda pode soar como se o app desvalorizasse o pedido de hoje.",
+  },
   {
     letra: "A",
     nome: "Nativo iFood",
@@ -67,9 +80,9 @@ export default function Moodboard() {
     <main className="bg-[#fafafa] pb-16">
       <header className="mx-auto max-w-5xl px-6 pb-6 pt-12">
         <p className="text-sm font-medium text-vermelho">Etapa 1 · Moodboard</p>
-        <h1 className="mt-1 text-3xl font-semibold">Quatro direções para o Convite pro Salão</h1>
+        <h1 className="mt-1 text-3xl font-semibold">Direções visuais do Convite pro Salão</h1>
         <p className="mt-3 max-w-3xl text-cinza">
-          Cada direção mostra as mesmas três telas, com os mesmos dados fictícios: o Lucas pediu uma pizza da Pizzaria Forno da Vila
+          As quatro direções (A a D) e a mistura escolhida (E) mostram as mesmas três telas, com os mesmos dados fictícios: o Lucas pediu uma pizza da Pizzaria Forno da Vila
           e recebe um convite para comer no salão na terça ou quarta, das 18h às 20h, com R$ 15 de desconto. As telas são estáticas.
         </p>
         <nav className="mt-5 flex flex-wrap gap-2">
@@ -87,6 +100,9 @@ export default function Moodboard() {
             <h2 className="text-2xl font-semibold">
               <span className="mr-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-preto text-lg text-white">{p.letra}</span>
               {p.nome}
+              {"escolhida" in p && p.escolhida && (
+                <span className="ml-3 rounded-full bg-verde-claro px-3 py-1 align-middle text-sm font-semibold text-verde">Direção escolhida</span>
+              )}
             </h2>
             <p className="mt-2 text-cinza">{p.ideia}</p>
           </div>

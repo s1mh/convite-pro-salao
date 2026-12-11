@@ -37,7 +37,7 @@ export function ConviteB() {
   );
 }
 
-function Recibo({ titulo, linhas, total, destaque }: { titulo: string; linhas: [string, string, boolean?][]; total: number; destaque?: boolean }) {
+export function Recibo({ titulo, linhas, total, destaque }: { titulo: string; linhas: [string, string, boolean?][]; total: number; destaque?: boolean }) {
   return (
     <div className={`rounded-2xl p-4 ${destaque ? "bg-white ring-2 ring-verde-icone" : "bg-white"}`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-cinza">{titulo}</p>

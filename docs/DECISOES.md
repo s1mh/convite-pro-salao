@@ -67,3 +67,12 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - Copiloto sem ícone de brilho nem cores de "assistente": a sugestão da IA aparece num bloco cinza com o rótulo "Sugestão do copiloto", o mapa de calor em tons de cinza com os horários da campanha marcados em vermelho e as regras numa lista simples.
 
 **Por quê:** o Samuel achou a versão 1 com "cara de IA" e fora da estética do iFood, e apontou o risco de o convite parecer desvalorizar o pedido de delivery de hoje. O app nunca compara um canal com outro: trata benefício como presente. A regra 6.4 continua atendida (os dois valores e a economia aparecem), só que como referência, não como argumento.
+
+## 11/12/2026: opção E, versão 3 (ajustes do Samuel)
+
+**Decisão:**
+- O convite na tela de acompanhamento volta a ser o da direção A ("Lucas, que tal conhecer o salão?", com o motivo do convite e os botões "Agora não" e "Ver convite").
+- No detalhe, o "Resumo de valores" vira **"O mesmo pedido no salão"**, com três linhas: "No delivery, hoje: R$ 52,78", "No salão, com o convite: R$ 31,80" e "Você economiza: R$ 20,98", mais uma nota curta explicando de onde vem a diferença (sem taxa de entrega nem de serviço, e R$ 15 de desconto).
+- O ícone de IA (brilho numa bolinha roxa) volta ao copiloto, no bloco "Sugestão do copiloto" e no botão "Analisar meu salão".
+
+**Por quê:** o Samuel preferiu o cartão anterior, não entendeu a conta na versão 2 (a lista começava pelo subtotal e o delivery só aparecia numa frase no fim) e achou o ícone de IA mais simpático. A conta em três linhas compara direto os dois totais do mesmo pedido, que é o que a regra 6.4 pede.

@@ -15,12 +15,12 @@ const prototipos = [
     nome: "Mistura escolhida",
     escolhida: true,
     ideia:
-      "Versão 2. Convite como mais um cartão do pós-pedido, detalhe no formato da página de benefício do Comer Fora (benefício, quando ir, resumo de valores) e copiloto sóbrio. Menos cor, textos curtos no tom do app, delivery só como referência.",
+      "Versão 3. Convite igual ao da direção A, detalhe no formato da página de benefício do Comer Fora (benefício, quando ir e a conta do mesmo pedido no salão) e copiloto sóbrio, com o ícone de IA. Menos cor e textos curtos no tom do app.",
     telas: [<ConviteE key="1" />, <DetalheE key="2" />, <CopilotoE key="3" />],
     fortes:
       "Usa os mesmos blocos que o app já tem (benefício, escolha de dia da reserva, resumo de valores), então parece nativo, e o copiloto mostra que o desconto passa por uma trava de margem calculada pelo código.",
     riscos:
-      "Sem foto de comida as telas ficam apagadas (no produto final entra foto), e com a comparação mais discreta a economia pesa menos na decisão do cliente.",
+      "Sem foto de comida as telas ficam apagadas (no produto final entra foto), e o convite na tela de acompanhamento ainda usa um parágrafo explicando o motivo, mais longo que os textos do app.",
   },
   {
     letra: "A",

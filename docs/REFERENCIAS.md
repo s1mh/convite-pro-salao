@@ -143,7 +143,7 @@ Não existe guia público de tom de voz do iFood (pesquisado em 11/12/2026; as v
 - Divisores finos e listas simples; cartão só quando precisa.
 
 **Parece IA (evitar):**
-- Ícone de brilho (✨) para indicar IA, bolinhas roxas de "assistente".
+- Ícone de brilho (✨) espalhado pela tela. **Exceção decidida pelo Samuel:** no copiloto, o ícone de brilho numa bolinha roxa marca a sugestão da IA e o botão "Analisar meu salão" (uma vez cada).
 - Gradientes coloridos no lugar de foto.
 - Vários blocos de cor (verde, vermelho, cinza) lado a lado com números grandes.
 - Muitos selos em pílula na mesma tela.

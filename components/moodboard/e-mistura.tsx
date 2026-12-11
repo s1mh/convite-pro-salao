@@ -1,8 +1,8 @@
-// Opção E: mistura escolhida pelo Samuel, versão 2.
-// v2: menos cor e menos caixas, sem ícone de "IA", textos no tom do app
-// (ver "Tom dos textos" e "Estética" em docs/REFERENCIAS.md) e comparação
-// com o delivery em tom neutro, só como referência.
-import { Check, ChevronDown, ChevronRight, Heart, Pizza, Share } from "lucide-react";
+// Opção E: mistura escolhida pelo Samuel, versão 3.
+// v2: menos cor e menos caixas, textos no tom do app (docs/REFERENCIAS.md).
+// v3: convite igual ao da direção A, conta do salão mais clara, ícone de IA de volta no copiloto.
+import { Check, ChevronDown, Heart, Pizza, Share, Sparkles } from "lucide-react";
+import { ConviteA } from "./a-nativo";
 import { BotaoVoltar, Celular, LogoRestaurante, MapaDeCalor, Navegador, TopoAcompanhamento } from "./comum";
 import { proximosDias } from "./d-horario";
 import {
@@ -35,49 +35,9 @@ function SoNoComerFora() {
   );
 }
 
-function Etiqueta({ children }: { children: string }) {
-  return <span className="rounded bg-cinza-claro px-1.5 py-0.5 text-[10px] text-cinza">{children}</span>;
-}
-
+// O convite na tela de acompanhamento é o mesmo da direção A (pedido do Samuel).
 export function ConviteE() {
-  return (
-    <Celular fundo="bg-cinza-claro">
-      <TopoAcompanhamento />
-      <div className="space-y-3 px-3 pb-6">
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium">Convite pro salão</p>
-              <p className="text-[11px] text-cinza">Pra quem pede daqui toda semana</p>
-            </div>
-            <ChevronRight size={16} className="text-cinza" />
-          </div>
-          <div className="mt-3 flex gap-3">
-            <Foto className="h-[72px] w-[72px] shrink-0 rounded-xl" />
-            <div className="min-w-0">
-              <SoNoComerFora />
-              <p className="mt-1 text-[15px] font-semibold">{reais(convite.desconto)} pra conhecer o salão</p>
-              <p className="text-xs text-cinza">
-                Forno da Vila · {cliente.distanciaKm.toLocaleString("pt-BR")} km
-              </p>
-              <div className="mt-1.5 flex gap-1">
-                <Etiqueta>Ter e Qua</Etiqueta>
-                <Etiqueta>18h às 20h</Etiqueta>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="rounded-2xl bg-white p-4 opacity-50 shadow-sm">
-          <p className="text-sm font-medium">Populares no pós-pedido</p>
-          <div className="mt-3 flex gap-2">
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} className="h-16 flex-1 rounded-lg bg-cinza-claro" />
-            ))}
-          </div>
-        </div>
-      </div>
-    </Celular>
-  );
+  return <ConviteA />;
 }
 
 export function DetalheE() {
@@ -140,24 +100,25 @@ export function DetalheE() {
           ))}
         </div>
 
-        <p className="mt-5 font-semibold">Resumo de valores</p>
-        <div className="mt-2 space-y-1.5 text-xs text-cinza">
-          <p className="flex justify-between">
-            <span>{pedido.itens.map((i) => i.nome).join(" + ")}</span>
-            <span>{centavos(pedido.subtotal)}</span>
+        <p className="mt-5 font-semibold">O mesmo pedido no salão</p>
+        <p className="text-[11px] text-cinza">{pedido.itens.map((i) => i.nome).join(" + ")}</p>
+        <div className="mt-2 space-y-2 text-sm">
+          <p className="flex justify-between text-cinza">
+            <span>No delivery, hoje</span>
+            <span>{centavos(totalDelivery)}</span>
           </p>
-          <p className="flex justify-between">
-            <span>Convite do salão</span>
-            <span className="text-verde">- {centavos(convite.desconto)}</span>
-          </p>
-          <p className="flex justify-between pt-1 text-sm font-semibold text-tinta">
-            <span>Total no salão</span>
+          <p className="flex justify-between font-semibold">
+            <span>No salão, com o convite</span>
             <span>{centavos(totalSalao)}</span>
           </p>
-          <p className="pt-1 text-[11px]">
-            No delivery de hoje foram {centavos(totalDelivery)}, com entrega e serviço. No salão, {centavos(economia)} de economia.
+          <p className="flex justify-between border-t border-cinza-linha pt-2 font-semibold text-verde">
+            <span>Você economiza</span>
+            <span>{centavos(economia)}</span>
           </p>
         </div>
+        <p className="mt-2 text-[11px] text-cinza">
+          No salão não tem taxa de entrega nem de serviço, e o convite tira {reais(convite.desconto)} da conta.
+        </p>
       </div>
       <div className="absolute inset-x-0 bottom-0 border-t border-cinza-linha bg-white p-3 pb-6">
         <span className="block rounded-lg bg-preto py-3 text-center text-sm font-medium text-white">Quero ir</span>
@@ -206,12 +167,19 @@ export function CopilotoE() {
               <p className="text-xl font-semibold">Copiloto</p>
               <p className="text-xs text-cinza">Encontre os horários vazios do salão e crie um convite</p>
             </div>
-            <span className="rounded-lg bg-vermelho px-4 py-2 text-[13px] font-medium text-white">Analisar meu salão</span>
+            <span className="flex items-center gap-1.5 rounded-lg bg-vermelho px-4 py-2 text-[13px] font-medium text-white">
+              <Sparkles size={14} /> Analisar meu salão
+            </span>
           </div>
 
-          <div className="mt-5 rounded-lg bg-cinza-claro p-4">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-cinza">Sugestão do copiloto</p>
-            <p className="mt-1 text-[13px] leading-relaxed">{explicacaoIa}</p>
+          <div className="mt-5 flex gap-3 rounded-lg bg-cinza-claro p-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-roxo-claro text-roxo">
+              <Sparkles size={16} />
+            </span>
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-cinza">Sugestão do copiloto</p>
+              <p className="mt-1 text-[13px] leading-relaxed">{explicacaoIa}</p>
+            </div>
           </div>
 
           <div className="mt-5 grid grid-cols-[1.35fr_1fr] gap-6">

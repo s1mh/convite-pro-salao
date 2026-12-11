@@ -3,7 +3,7 @@
 // v3: convite igual ao da direção A, conta do salão mais clara, ícone de IA de volta no copiloto.
 import { Check, ChevronDown, Heart, Pizza, Share, Sparkles } from "lucide-react";
 import { ConviteA } from "./a-nativo";
-import { BotaoVoltar, Celular, LogoRestaurante, MapaDeCalor, Navegador, TopoAcompanhamento } from "./comum";
+import { BotaoVoltar, Celular, LogoRestaurante, MapaDeCalor, Navegador } from "./comum";
 import { proximosDias } from "./d-horario";
 import {
   centavos,

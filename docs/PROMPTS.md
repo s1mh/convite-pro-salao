@@ -5,8 +5,8 @@ Histórico de cada versão dos prompts: o que mudou e por qual motivo. Os arquiv
 | Função | Arquivo atual | Versão | Código |
 | --- | --- | --- | --- |
 | Diagnóstico e campanha sugerida | `prompts/diagnostico.v1.md` | v1 | `lib/ia/diagnostico.ts` |
-| Materiais do salão | `prompts/materiais.v1.md` | v1 | `lib/ia/materiais.ts` |
-| Mensagem personalizada do convite | `prompts/convite.v1.md` | v1 | `lib/ia/convite.ts` |
+| Materiais do salão | `prompts/materiais.v2.md` | v2 | `lib/ia/materiais.ts` |
+| Mensagem personalizada do convite | `prompts/convite.v2.md` | v2 | `lib/ia/convite.ts` |
 | Resumo semanal | `prompts/resumo.v1.md` | v1 | `lib/ia/resumo.ts` |
 
 Como toda chamada funciona (`lib/ia/executar.ts`):
@@ -42,6 +42,17 @@ Como foi testado: testes de `conferir`; na tela, o convite aparece com o texto p
 O que mudou: o prompt continua o mesmo; a conferência no código passou a recusar "hoje" e "amanhã" nos três textos.
 Por quê: no primeiro teste com a IA de verdade, o roteiro do garçom começava com "Hoje você tem R$ 15 de desconto". O garçom usa o roteiro em qualquer dia, e numa sexta isso seria mentira.
 Como foi testado: teste automático de `usaDiaRelativo`; gerando de novo, a IA escreveu "Às terças e quartas, das 18h às 20h".
+
+### Convite v2 (12/12/2026)
+O que mudou: a comida nunca é o sujeito da frase (nada de prato que "espera" ou "chama" o cliente); sem trocadilhos, gírias, duplo sentido ou tom de cantada; o prato aparece como "o que você sempre pede"; variar a forma de escrever.
+Por quê: a v1 escreveu "Lucas, sua calabresa te espera no salão". Na primeira tentativa da v2 eu coloquei frases de exemplo, e a IA copiou o exemplo em todos os convites; troquei as frases prontas por uma descrição do tom.
+Junto: limite de tokens do convite subiu de 800 para 2000 (uma nova tentativa voltou vazia, cortada antes do JSON); mensagens de tamanho em português ("o texto passou de 160 caracteres; encurte"); o log avisa quando a resposta é cortada.
+Como foi testado: 8 convites com clientes e pratos diferentes, todos aprovados na primeira tentativa, sem duplo sentido e sem repetir o mesmo texto.
+
+### Materiais v2 (12/12/2026)
+O que mudou: tom simpático mas simples; sem trocadilhos (com o nome do restaurante, com "forno"), gírias ou frases de efeito; post fecha com uma frase simples ("Esperamos você no salão."); o garçom trata o cliente por "você"; a regra de não usar "hoje" e "amanhã" também foi para o prompt.
+Por quê: a v1 fechou o post com "Chama a turma e vem pro forno!". Num teste intermediário, um roteiro usou "o senhor", que supõe o gênero do cliente.
+Como foi testado: 6 conjuntos de materiais gerados, todos aprovados, sem trocadilho nem "o senhor".
 
 ### Resumo semanal v1 (12/12/2026)
 O que mudou: primeira versão. O CLAUDE.md não traz o texto deste prompt, então ele foi escrito seguindo a regra da seção 7.4: a IA não calcula nada.

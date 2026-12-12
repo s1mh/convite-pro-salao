@@ -7,9 +7,12 @@ import { textoPadraoConvite, type DadosConvite } from "@/lib/textos/convite";
 import { conferirTexto } from "./conferir";
 import { chamarIA } from "./executar";
 
-export const VERSAO_CONVITE = "v1";
+export const VERSAO_CONVITE = "v2";
 
-const esquema = z.object({ titulo: z.string().min(3).max(50), texto: z.string().min(10).max(160) });
+const esquema = z.object({
+  titulo: z.string().min(3).max(50, "o título passou de 50 caracteres; encurte"),
+  texto: z.string().min(10).max(160, "o texto passou de 160 caracteres; encurte"),
+});
 
 export async function escreverConvite(d: DadosConvite & { restaurante: string; pratoFavorito: string | null }, origem: "pos_pedido" | "qr_mesa") {
   const { resultado, usouFallback } = await chamarIA({
@@ -30,7 +33,6 @@ export async function escreverConvite(d: DadosConvite & { restaurante: string; p
           : "O cliente acabou de pedir delivery deste restaurante. O convite é para conhecer o salão em outro dia, no horário acima.",
     },
     esquema,
-    maxTokens: 800,
     conferir: (c) =>
       conferirTexto(
         `${c.titulo} ${c.texto}`,

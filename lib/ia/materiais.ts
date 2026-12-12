@@ -8,12 +8,12 @@ import type { Restaurante } from "@/lib/servidor/dados";
 import { conferirTexto, contarFrases, usaDiaRelativo } from "./conferir";
 import { chamarIA } from "./executar";
 
-export const VERSAO_MATERIAIS = "v1";
+export const VERSAO_MATERIAIS = "v2";
 
 const esquema = z.object({
-  display_mesa: z.string().min(10).max(120),
-  roteiro_garcom: z.string().min(10).max(320),
-  post: z.string().min(10).max(280),
+  display_mesa: z.string().min(10).max(120, "passou de 120 caracteres; encurte"),
+  roteiro_garcom: z.string().min(10).max(320, "passou de 320 caracteres; encurte"),
+  post: z.string().min(10).max(280, "passou de 280 caracteres; encurte"),
 });
 export type Materiais = z.infer<typeof esquema> & { usou_fallback: boolean; versao: string; gerado_em: string };
 

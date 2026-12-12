@@ -52,6 +52,7 @@ export async function chamarIA<T>(o: Opcoes<T>): Promise<ResultadoIA<T>> {
 
       const erros: string[] = [];
       if (resposta.stop_reason === "refusal") erros.push("A IA recusou o pedido");
+      else if (resposta.stop_reason === "max_tokens" && !texto.includes("}")) erros.push("A resposta foi cortada antes do JSON (limite de tokens)");
       else {
         try {
           const lido = o.esquema.safeParse(extrairJson(texto));

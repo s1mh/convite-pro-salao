@@ -19,20 +19,25 @@ export const REGRAS = {
     horizonteDias: 7, // precisa haver um horário da campanha nos próximos 7 dias
     intervaloEntreConvitesDias: 7, // no máximo um convite a cada 7 dias por cliente
     janelaQuedaDias: 30, // frequência em queda: últimos 30 dias contra os 30 anteriores
+    diasSemVirParaVolta: 21, // convite de volta: sem check-in neste restaurante há pelo menos 21 dias
+    validadeBeneficioDias: 30, // benefício salvo vale 30 dias (decisão do Samuel, igual à janela da métrica)
   },
 
-  // 6.3 Desconto: a IA sugere um valor e o sistema arredonda para baixo, em reais inteiros.
-  desconto: {
-    arredondarParaReaisInteiros: true,
+  // 6.3 Cartela de selos.
+  cartela: {
+    selosPadrao: 5,
+    selosMinimo: 3,
+    selosMaximo: 10,
+    validadeMeses: 3, // como no app real
   },
 
   // 6.5 Check-in.
   checkin: {
     contasPorAparelhoPorDia: 3, // acima disso, o check-in é marcado como suspeito
-    suspeitoBloqueiaDesconto: false, // decisão do Samuel: só marcar no painel
-    // Palavra do dia: o atendente fala, o cliente digita no check-in. No iFood real a adesão
-    // é opcional para o restaurante; aqui a Forno da Vila aderiu. Mude para false para desligar.
-    palavraDoDia: true,
+    suspeitoBloqueiaBeneficio: false, // decisão do Samuel: só marcar no painel
+    raioGpsMetrosPadrao: 300, // check-in pelo botão do app: mais longe que isso, "Chegue até lá"
+    tentativasPalavraPorDia: 5, // palavra do dia: depois disso, "Peça ajuda ao atendente"
+    // A palavra do dia é opcional por restaurante (coluna usa_palavra_do_dia). A Nonna Rosa usa.
   },
 
   // 6.5 QR fixo impresso na mesa (decisão do Samuel: QR fixo, não muda a cada minuto).
@@ -64,12 +69,11 @@ export const REGRAS = {
     // Efeito do convite no delivery de quem recebeu: -0.01 = 1% dos pedidos a menos.
     // Mude para -0.08 e simule de novo para ver o alerta do guarda-corpo.
     efeitoDelivery: -0.01,
-    descontoMaximoPadrao: 20, // teto usado nas campanhas simuladas dos outros restaurantes
   },
 
   // 6.7 Consentimento (LGPD).
   consentimento: {
-    versaoTexto: "v1-2026-12",
+    versaoTexto: "v2-2026-12",
   },
 
   // Etapa 7: limite de chamadas no link público (por visitante, por IP e no total).

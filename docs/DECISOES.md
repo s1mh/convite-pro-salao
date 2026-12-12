@@ -270,3 +270,21 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 **Seed:** a Cantina Nonna Rosa substitui a pizzaria da v1. Carla, Rafael e Bia entram como clientes fixos dos cenários, com grupo forçado (Bia no controle, os outros no teste). O simulador de 4 semanas passa para a Etapa 11, junto com as regras novas que ele usa.
 
 **Ajuste de número:** o pedido do Lucas fica R$ 73,88 (lasanha R$ 64,90 + entrega R$ 7,99 + serviço R$ 0,99), e não R$ 74,80.
+
+## 12/12/2026: regras da v2 (Etapa 11)
+
+**Padrões aprovados pelo Samuel**, porque o CLAUDE.md não definia:
+- **Benefício salvo vale 30 dias**, a mesma janela da métrica principal.
+- **Convite fora do horário** (ex.: Lucas na sexta 20h): ganha o selo; o 2 por 1 não é gasto e fica guardado para uma visita no horário do convite.
+- **Selo em dobro com a cartela em 4 de 5:** completa a cartela; o selo que sobra não passa para a próxima.
+- **Teto diário atingido:** check-in e selo valem; só os benefícios ficam para outro dia. O prêmio da cartela sai mesmo assim, porque já foi conquistado.
+- **Palavra do dia:** 5 tentativas por dia por cliente; depois, "Peça ajuda ao atendente".
+- **Campanha sem validade:** vale até o restaurante pausar.
+
+**Como ficou o código (`lib/regras/`):**
+- `margem.ts` substitui `desconto.ts`: as três contas da trava (2 por 1, cortesia, selo em dobro) e a do prêmio. A sugestão da IA é conferida item a item; o que não serve é trocado por outro item do cardápio, com o motivo.
+- `beneficios.ts` substitui `checkin.ts`: portas de entrada (QR ou GPS), palavra do dia, consentimento, 2 por 1, cortesia, selos, cartela e prêmio, teto diário e alerta de aparelho.
+- `elegibilidade.ts` decide também o tipo de convite (primeira visita ou volta) e prioriza primeira visita, depois quem está pedindo menos.
+- A cortesia do horário tranquilo vale para quem estiver no salão nesse horário, com ou sem convite (o 2 por 1 é que exige o convite de primeira visita).
+- O simulador usa o mesmo motor de check-in do produto, em ordem de data, para a cartela e os limites saírem certos.
+- O texto padrão do convite deixou de dizer "você pede daqui toda semana" e não usa artigo antes do prato ("Lasanha na mesa do salão"), porque o código não adivinha o gênero.

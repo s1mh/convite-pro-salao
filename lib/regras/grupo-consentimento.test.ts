@@ -24,12 +24,12 @@ describe("6.6 grupo de controle", () => {
 
 describe("6.7 consentimento", () => {
   const agora = new Date("2026-12-15T22:00:00Z");
-  it("o desconto não depende do marketing", () => {
-    expect(avaliarConsentimento({ registro_visita: true, marketing: false }, agora).podeUsarDesconto).toBe(true);
-    expect(avaliarConsentimento({ registro_visita: true, marketing: true }, agora).podeUsarDesconto).toBe(true);
+  it("o benefício não depende do marketing", () => {
+    expect(avaliarConsentimento({ registro_visita: true, marketing: false }, agora).podeUsarBeneficio).toBe(true);
+    expect(avaliarConsentimento({ registro_visita: true, marketing: true }, agora).podeUsarBeneficio).toBe(true);
   });
-  it("sem o consentimento obrigatório, não há desconto, mesmo aceitando marketing", () => {
-    expect(avaliarConsentimento({ registro_visita: false, marketing: true }, agora).podeUsarDesconto).toBe(false);
+  it("sem o consentimento obrigatório, não há benefício, mesmo aceitando marketing", () => {
+    expect(avaliarConsentimento({ registro_visita: false, marketing: true }, agora).podeUsarBeneficio).toBe(false);
   });
   it("guarda a versão do texto e a data do aceite", () => {
     expect(avaliarConsentimento({ registro_visita: true, marketing: false }, agora).registro).toEqual({

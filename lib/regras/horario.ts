@@ -98,33 +98,30 @@ export function validarHorariosCampanha(campanha: Pick<Campanha, "dias" | "hora_
   };
 }
 
-// Último momento em que a campanha vale: aprovação + validade.
-export function fimDaValidade(campanha: Pick<Campanha, "aprovada_em" | "validade_dias">) {
-  if (!campanha.aprovada_em) return null;
-  return new Date(new Date(campanha.aprovada_em).getTime() + campanha.validade_dias * DIA_MS);
-}
-
 // O momento está dentro da janela da campanha (dia e hora certos)?
 export function dentroDaJanela(momento: Date, campanha: Pick<Campanha, "dias" | "hora_inicio" | "hora_fim">) {
   const { dia, hora } = momentoLocal(momento);
   return campanha.dias.includes(dia) && hora >= campanha.hora_inicio && hora < campanha.hora_fim;
 }
 
-// Próxima janela da campanha a partir de agora, dentro do horizonte e da validade.
+// Próxima janela da campanha a partir de agora, dentro do horizonte.
 export function proximaJanela(
   agora: Date,
-  campanha: Pick<Campanha, "dias" | "hora_inicio" | "hora_fim" | "aprovada_em" | "validade_dias">,
+  campanha: Pick<Campanha, "dias" | "hora_inicio" | "hora_fim">,
   horizonteDias: number = REGRAS.convite.horizonteDias,
 ) {
-  const fim = fimDaValidade(campanha);
   for (let d = 0; d < horizonteDias; d++) {
     const { data, dia } = momentoLocal(new Date(agora.getTime() + d * DIA_MS));
     if (!campanha.dias.includes(dia)) continue;
     const inicioJanela = instanteLocal(data, campanha.hora_inicio);
     const fimJanela = instanteLocal(data, campanha.hora_fim);
     if (fimJanela <= agora) continue;
-    if (fim && inicioJanela >= fim) return null;
     return { dia, data, inicio: inicioJanela, fim: fimJanela };
   }
   return null;
+}
+
+// Mesmo dia local (São Paulo) para dois momentos.
+export function mesmoDia(a: Date | string, b: Date | string) {
+  return momentoLocal(new Date(a)).data === momentoLocal(new Date(b)).data;
 }

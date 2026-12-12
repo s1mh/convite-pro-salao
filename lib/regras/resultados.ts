@@ -4,10 +4,11 @@ import { REGRAS } from "./config";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-export type LinhaElegivel = { customer_id: string; restaurant_id: string; grupo: "teste" | "controle"; criado_em: string; simulado: boolean };
-export type LinhaConvite = { customer_id: string; restaurant_id: string; mostrado_em: string; aceito_em: string | null; simulado: boolean };
+export type LinhaElegivel = { customer_id: string; restaurant_id: string; grupo: "teste" | "controle"; tipo: "primeira_visita" | "volta"; criado_em: string; simulado: boolean };
+export type LinhaConvite = { customer_id: string; restaurant_id: string; mostrado_em: string; salvo_em: string | null; simulado: boolean };
 export type LinhaCheckin = { customer_id: string; restaurant_id: string; criado_em: string; em_horario_ocioso: boolean; simulado: boolean };
-export type LinhaUso = { restaurant_id: string; criado_em: string; desconto_reais: number; simulado: boolean };
+// custo: custo do item dado (prato do 2 por 1, cortesia ou prêmio), do cardápio.
+export type LinhaUso = { restaurant_id: string; usado_em: string; tipo: "dois_por_um" | "cortesia" | "premio"; custo: number; simulado: boolean };
 export type LinhaPedido = { customer_id: string; restaurant_id: string; criado_em: string };
 export type LinhaCampanha = { restaurant_id: string; aprovada_em: string | null };
 
@@ -34,7 +35,9 @@ export function calcularResultados(e: EntradaResultados) {
   const doRest = <T extends { restaurant_id: string }>(l: T[]) => (e.restauranteId ? l.filter((x) => x.restaurant_id === e.restauranteId) : l);
   const noPeriodo = (iso: string) => t(iso) >= inicio && t(iso) <= fim;
 
-  const elegiveis = doRest(e.elegiveis).filter((x) => noPeriodo(x.criado_em));
+  // Métrica principal e incrementalidade: só convites de primeira visita (seção 10).
+  const elegiveis = doRest(e.elegiveis).filter((x) => noPeriodo(x.criado_em) && x.tipo === "primeira_visita");
+  const elegiveisVolta = doRest(e.elegiveis).filter((x) => noPeriodo(x.criado_em) && x.tipo === "volta");
   const checkins = doRest(e.checkins).filter((x) => t(x.criado_em) <= fim);
   const chave = (c: string, r: string) => `${c}|${r}`;
 
@@ -89,7 +92,7 @@ export function calcularResultados(e: EntradaResultados) {
   const elegTeste = new Set(elegiveis.filter((x) => x.grupo === "teste").map((x) => chave(x.customer_id, x.restaurant_id)));
   const salvaram = new Set(
     doRest(e.convites)
-      .filter((c) => c.aceito_em && noPeriodo(c.mostrado_em) && elegTeste.has(chave(c.customer_id, c.restaurant_id)))
+      .filter((c) => c.salvo_em && noPeriodo(c.mostrado_em) && elegTeste.has(chave(c.customer_id, c.restaurant_id)))
       .map((c) => chave(c.customer_id, c.restaurant_id)),
   ).size;
 
@@ -101,10 +104,13 @@ export function calcularResultados(e: EntradaResultados) {
   const clientesComVisita = porCliente.size;
   const clientesComDuas = [...porCliente.values()].filter((n) => n >= 2).length;
 
-  // Custo: descontos dados divididos pelas visitas a mais.
-  const usos = doRest(e.usos).filter((u) => noPeriodo(u.criado_em));
-  const totalDescontos = usos.reduce((s, u) => s + Number(u.desconto_reais), 0);
-  const custoPorVisitaAMais = visitasAMais && visitasAMais > 0 ? totalDescontos / visitasAMais : null;
+  // Custo: custo dos itens dados (2 por 1, cortesias e prêmios) dividido pelas visitas a mais.
+  // Esse custo é do restaurante; para o iFood, o canal é quase de graça.
+  const usos = doRest(e.usos).filter((u) => noPeriodo(u.usado_em));
+  const custoBeneficios = usos.reduce((s, u) => s + Number(u.custo), 0);
+  const custoPorTipo = { dois_por_um: 0, cortesia: 0, premio: 0 };
+  for (const u of usos) custoPorTipo[u.tipo] += Number(u.custo);
+  const custoPorVisitaAMais = visitasAMais && visitasAMais > 0 ? custoBeneficios / visitasAMais : null;
 
   // Ativação: restaurantes com campanha aprovada e pelo menos 1 check-in na última semana.
   const semana = fim - R.semanaAtivaDias * DIA_MS;
@@ -127,8 +133,10 @@ export function calcularResultados(e: EntradaResultados) {
     taxaPrimeiraVisita: teste.taxaVisita,
     segundaVisita: { clientes: clientesComDuas, de: clientesComVisita, taxa: taxa(clientesComDuas, clientesComVisita) },
     eficiencia: { ociosos, total: checkinsPeriodo.length, taxa: taxa(ociosos, checkinsPeriodo.length) },
-    totalDescontos,
+    custoBeneficios,
+    custoPorTipo,
     usos: usos.length,
+    convitesVolta: elegiveisVolta.filter((x) => x.grupo === "teste").length,
     custoPorVisitaAMais,
     ativacao: { ativos: restaurantesAtivos, total: e.restaurantesComSalao },
   };

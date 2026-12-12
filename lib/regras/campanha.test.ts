@@ -1,39 +1,83 @@
 import { describe, expect, it } from "vitest";
-import { validarCampanha } from "./campanha";
-import { financeiroForno } from "./exemplos";
-import type { Ocupacao } from "./tipos";
+import { validarCampanha, type CampanhaEditavel } from "./campanha";
+import { campanhaNonna, cardapioNonna, financeiroNonna, ocupacaoNonna } from "./exemplos";
+import { ajustarSugestaoOfertas, margemCortesia, margemDoisPorUm, margemPremio, margemSeloDobro } from "./margem";
 
-// Terça e quarta: 18h e 19h vazias (30%), 20h normal (50%). Sexta 19h: pico (90%).
-const ocupacoes: Ocupacao[] = [
-  ...[2, 3].flatMap((dia) => [
-    { dia_semana: dia, hora: 18, ocupacao_media: 0.3 },
-    { dia_semana: dia, hora: 19, ocupacao_media: 0.3 },
-    { dia_semana: dia, hora: 20, ocupacao_media: 0.5 },
-  ]),
-  { dia_semana: 5, hora: 19, ocupacao_media: 0.9 },
-];
-const boa = { dias: [2, 3], hora_inicio: 18, hora_fim: 20, desconto_reais: 15, desconto_maximo: 20, validade_dias: 21, limite_diario: 10, teto_diario_usos: 10 };
-const falhas = (c: typeof boa) => validarCampanha(c, ocupacoes, financeiroForno).verificacoes.filter((v) => !v.ok).map((v) => v.regra);
+const boa: CampanhaEditavel = campanhaNonna;
+const falhas = (c: CampanhaEditavel, f = financeiroNonna) =>
+  validarCampanha(c, ocupacaoNonna, cardapioNonna, f).verificacoes.filter((v) => !v.ok).map((v) => v.regra);
+
+describe("6.3 trava de margem (mesa de 2: ticket R$ 180, custo R$ 70)", () => {
+  it("2 por 1 na lasanha (R$ 59,90 no salão): (180 − 59,90 − 70) ÷ (180 − 59,90) = 42%", () => {
+    expect(margemDoisPorUm(59.9, financeiroNonna)).toBeCloseTo(50.1 / 120.1);
+  });
+  it("cortesia de tiramisù (custo R$ 6): (180 − 70 − 6) ÷ 180 = 58%", () => {
+    expect(margemCortesia(6, financeiroNonna)).toBeCloseTo(104 / 180);
+  });
+  it("selo em dobro com a pizza (custo R$ 28) em 5 selos: R$ 5,60 por visita", () => {
+    expect(margemSeloDobro(28, 5, financeiroNonna)).toBeCloseTo((180 - 70 - 5.6) / 180);
+  });
+  it("prêmio pizza de burrata: (180 − 70 − 28) ÷ 180 = 46%", () => {
+    expect(margemPremio(28, financeiroNonna)).toBeCloseTo(82 / 180);
+  });
+});
 
 describe("validarCampanha (quadro do copiloto)", () => {
-  it("aprova a campanha da Forno da Vila", () => {
-    expect(validarCampanha(boa, ocupacoes, financeiroForno).ok).toBe(true);
+  it("aprova a campanha da Nonna Rosa", () => {
+    const r = validarCampanha(boa, ocupacaoNonna, cardapioNonna, financeiroNonna);
+    expect(r.ok).toBe(true);
+    expect(r.margens.dois_por_um).toBeCloseTo(0.417, 3);
   });
-  it("bloqueia hora que não é ociosa", () => {
-    expect(falhas({ ...boa, hora_fim: 21 })).toEqual(["ocioso"]);
+  it("falha da demo: campanha bloqueada pela trava de margem", () => {
+    // Restaurante com margem mínima de 45%: o 2 por 1 na lasanha não cabe mais.
+    const r = validarCampanha(boa, ocupacaoNonna, cardapioNonna, { ...financeiroNonna, margem_minima: 0.45 });
+    expect(r.ok).toBe(false);
+    const bloqueio = r.verificacoes.find((v) => v.regra === "dois_por_um_margem")!;
+    expect(bloqueio.ok).toBe(false);
+    expect(bloqueio.detalhe).toContain("abaixo do mínimo de 45%");
   });
-  it("bloqueia horário de pico", () => {
-    expect(falhas({ ...boa, dias: [5], hora_inicio: 19 })).toEqual(["ocioso", "sem_pico"]);
+  it("bloqueia hora que não é ociosa e horário de pico", () => {
+    expect(falhas({ ...boa, hora_inicio: 17 })).toEqual(["ocioso"]);
+    expect(falhas({ ...boa, dias: [5] })).toEqual(["ocioso"]);
   });
-  it("bloqueia desconto que derruba a margem", () => {
-    expect(falhas({ ...boa, desconto_reais: 18 })).toEqual(["margem_minima"]);
+  it("2 por 1 precisa ser prato do salão; cortesia não pode ser prato", () => {
+    expect(falhas({ ...boa, item_2por1: "item_nonna_13" })).toEqual(["dois_por_um_item"]);
+    expect(falhas({ ...boa, bonus_item: "item_nonna_02" })).toEqual(["bonus_item"]);
   });
-  it("bloqueia desconto acima do teto por visita", () => {
-    expect(falhas({ ...boa, desconto_maximo: 10 })).toEqual(["desconto_maximo"]);
+  it("prêmio não pode ser o mesmo item da cortesia", () => {
+    expect(falhas({ ...boa, premio_item: "item_nonna_13" })).toEqual(["premio_diferente"]);
   });
-  it("bloqueia campanha sem dias, com horário invertido ou limites zerados", () => {
-    expect(falhas({ ...boa, dias: [] })).toEqual(["dias", "ocioso", "sem_pico"]);
-    expect(falhas({ ...boa, hora_inicio: 20, hora_fim: 18 })).toEqual(["faixa", "ocioso", "sem_pico"]);
-    expect(falhas({ ...boa, validade_dias: 0, limite_diario: 0, teto_diario_usos: 0 })).toEqual(["validade", "limite_diario", "teto_diario"]);
+  it("selo em dobro: sem item de cortesia, com a margem do selo extra", () => {
+    const r = validarCampanha({ ...boa, bonus_tipo: "selo_dobro", bonus_item: null }, ocupacaoNonna, cardapioNonna, financeiroNonna);
+    expect(r.ok).toBe(true);
+    expect(r.margens.bonus).toBeCloseTo((180 - 70 - 5.6) / 180);
+  });
+  it("cartela fora de 3 a 10 selos e limites zerados", () => {
+    expect(falhas({ ...boa, selos_cartela: 2 })).toContain("selos");
+    expect(falhas({ ...boa, limite_diario: 0, teto_diario: 0 })).toEqual(["limite_diario", "teto_diario"]);
+  });
+  it("campanha sem dias ou com horário invertido", () => {
+    expect(falhas({ ...boa, dias: [] })).toEqual(["dias", "ocioso"]);
+    expect(falhas({ ...boa, hora_inicio: 22, hora_fim: 19 })).toEqual(["faixa", "ocioso"]);
+  });
+});
+
+describe("7.1 o código confere a sugestão da IA", () => {
+  it("sugestão boa passa sem mudança", () => {
+    expect(ajustarSugestaoOfertas(boa, cardapioNonna, financeiroNonna)).toMatchObject({ ajustado: false, ofertas: boa });
+  });
+  it("item inventado pela IA é trocado por um do cardápio, e o motivo aparece", () => {
+    const r = ajustarSugestaoOfertas({ ...boa, bonus_item: "item_que_nao_existe" }, cardapioNonna, financeiroNonna);
+    expect(r.ajustado).toBe(true);
+    expect(cardapioNonna.some((i) => i.id === r.ofertas.bonus_item)).toBe(true);
+    expect(r.motivos[0]).toContain("Cortesia: item fora do cardápio não serve");
+  });
+  it("2 por 1 que derruba a margem é trocado pelo prato mais caro que cabe", () => {
+    // Com margem mínima de 41,5%, a lasanha (41,7%) ainda cabe; o fettuccine (R$ 57,90) também.
+    const r = ajustarSugestaoOfertas({ ...boa, item_2por1: "item_nonna_07" }, cardapioNonna, { ...financeiroNonna, margem_minima: 0.415 });
+    expect(r.ofertas.item_2por1).toBe("item_nonna_01");
+  });
+  it("cartela com selos fora da faixa é ajustada", () => {
+    expect(ajustarSugestaoOfertas({ ...boa, selos_cartela: 15 }, cardapioNonna, financeiroNonna).ofertas.selos_cartela).toBe(10);
   });
 });

@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { campanhaForno, em, ocupacaoForno } from "./exemplos";
+import { campanhaNonna, em, ocupacaoNonna } from "./exemplos";
 import {
   classificarOcupacao,
   dentroDaJanela,
   faixasOciosas,
-  fimDaValidade,
   instanteLocal,
   momentoLocal,
   proximaJanela,
@@ -40,7 +39,7 @@ describe("dia e hora no fuso de São Paulo", () => {
 
 describe("faixa da campanha: cada hora precisa ser ociosa", () => {
   it("terça das 18h às 20h é ociosa", () => {
-    expect(verificarFaixa(ocupacaoForno, 2, 18, 20).ociosa).toBe(true);
+    expect(verificarFaixa(ocupacaoNonna, 2, 18, 20).ociosa).toBe(true);
   });
   it("bloqueia se uma única hora da faixa não for ociosa, mesmo com média baixa", () => {
     const ocupacao = [
@@ -53,60 +52,54 @@ describe("faixa da campanha: cada hora precisa ser ociosa", () => {
     expect(r.foraDoLimite.map((h) => h.hora)).toEqual([20]);
   });
   it("hora sem dado não conta como ociosa", () => {
-    expect(verificarFaixa(ocupacaoForno, 2, 9, 11).ociosa).toBe(false);
+    expect(verificarFaixa(ocupacaoNonna, 2, 9, 11).ociosa).toBe(false);
   });
   it("campanha em horário de pico é bloqueada", () => {
-    const r = validarHorariosCampanha({ dias: [5], hora_inicio: 19, hora_fim: 21 }, ocupacaoForno);
+    const r = validarHorariosCampanha({ dias: [5], hora_inicio: 19, hora_fim: 21 }, ocupacaoNonna);
     expect(r.ok).toBe(false);
     expect(r.semPico).toBe(false);
   });
   it("campanha com um dia bom e um dia ruim é bloqueada", () => {
-    expect(validarHorariosCampanha({ dias: [2, 5], hora_inicio: 18, hora_fim: 20 }, ocupacaoForno).ok).toBe(false);
+    expect(validarHorariosCampanha({ dias: [2, 5], hora_inicio: 18, hora_fim: 20 }, ocupacaoNonna).ok).toBe(false);
   });
   it("campanha sem dias é bloqueada", () => {
-    expect(validarHorariosCampanha({ dias: [], hora_inicio: 18, hora_fim: 20 }, ocupacaoForno).ok).toBe(false);
+    expect(validarHorariosCampanha({ dias: [], hora_inicio: 18, hora_fim: 20 }, ocupacaoNonna).ok).toBe(false);
   });
   it("campanha da demo passa", () => {
-    expect(validarHorariosCampanha(campanhaForno, ocupacaoForno).ok).toBe(true);
+    expect(validarHorariosCampanha(campanhaNonna, ocupacaoNonna).ok).toBe(true);
   });
 });
 
 describe("faixas ociosas da semana", () => {
   it("junta horas seguidas numa faixa só", () => {
-    const terca = faixasOciosas(ocupacaoForno).filter((f) => f.dia_semana === 2);
+    const terca = faixasOciosas(ocupacaoNonna).filter((f) => f.dia_semana === 2);
     expect(terca).toEqual([{ dia_semana: 2, hora_inicio: 18, hora_fim: 22, ocupacao_media: 0.25 }]);
   });
 });
 
-describe("janela e validade da campanha", () => {
-  it("terça 19h está dentro; terça 20h já está fora (fim exclusivo)", () => {
-    expect(dentroDaJanela(em("2026-12-15T19:00:00-03:00"), campanhaForno)).toBe(true);
-    expect(dentroDaJanela(em("2026-12-15T20:00:00-03:00"), campanhaForno)).toBe(false);
-    expect(dentroDaJanela(em("2026-12-15T17:59:00-03:00"), campanhaForno)).toBe(false);
+describe("janela da campanha", () => {
+  it("terça 19h está dentro; terça 22h já está fora (fim exclusivo)", () => {
+    expect(dentroDaJanela(em("2026-12-15T19:00:00-03:00"), campanhaNonna)).toBe(true);
+    expect(dentroDaJanela(em("2026-12-15T21:59:00-03:00"), campanhaNonna)).toBe(true);
+    expect(dentroDaJanela(em("2026-12-15T22:00:00-03:00"), campanhaNonna)).toBe(false);
+    expect(dentroDaJanela(em("2026-12-15T18:59:00-03:00"), campanhaNonna)).toBe(false);
   });
   it("sexta 19h está fora", () => {
-    expect(dentroDaJanela(em("2026-12-18T19:00:00-03:00"), campanhaForno)).toBe(false);
+    expect(dentroDaJanela(em("2026-12-18T19:00:00-03:00"), campanhaNonna)).toBe(false);
   });
-  it("validade termina 21 dias depois da aprovação", () => {
-    expect(fimDaValidade(campanhaForno)?.toISOString()).toBe("2027-01-01T15:00:00.000Z");
-    expect(fimDaValidade({ ...campanhaForno, aprovada_em: null })).toBeNull();
-  });
-  it("na sexta, a próxima janela é a terça seguinte às 18h", () => {
-    const j = proximaJanela(em("2026-12-11T21:00:00-03:00"), campanhaForno);
+  it("na sexta, a próxima janela é a terça seguinte às 19h", () => {
+    const j = proximaJanela(em("2026-12-11T21:00:00-03:00"), campanhaNonna);
     expect(j?.data).toBe("2026-12-15");
-    expect(j?.inicio.toISOString()).toBe("2026-12-15T21:00:00.000Z");
+    expect(j?.inicio.toISOString()).toBe("2026-12-15T22:00:00.000Z");
   });
   it("durante a janela, a próxima é a própria janela de hoje", () => {
-    expect(proximaJanela(em("2026-12-15T19:30:00-03:00"), campanhaForno)?.data).toBe("2026-12-15");
+    expect(proximaJanela(em("2026-12-15T20:30:00-03:00"), campanhaNonna)?.data).toBe("2026-12-15");
   });
   it("depois da janela de terça, a próxima é a quarta", () => {
-    expect(proximaJanela(em("2026-12-15T20:30:00-03:00"), campanhaForno)?.data).toBe("2026-12-16");
-  });
-  it("não devolve janela depois que a campanha vence", () => {
-    expect(proximaJanela(em("2026-12-30T21:00:00-03:00"), campanhaForno)).toBeNull();
+    expect(proximaJanela(em("2026-12-15T22:30:00-03:00"), campanhaNonna)?.data).toBe("2026-12-16");
   });
   it("respeita o horizonte de 7 dias", () => {
-    const soDomingo = { ...campanhaForno, dias: [0], aprovada_em: "2026-12-14T12:00:00-03:00" };
+    const soDomingo = { ...campanhaNonna, dias: [0] };
     // segunda 14/12: o domingo 20/12 está a 6 dias, dentro do horizonte
     expect(proximaJanela(em("2026-12-14T21:00:00-03:00"), soDomingo)?.data).toBe("2026-12-20");
     // horizonte de 3 dias não chega ao domingo

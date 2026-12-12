@@ -217,3 +217,22 @@ O Samuel testou o link e trouxe dois materiais públicos do iFood pra Comer Fora
 - O 2 por 1 do Comer Fora traz quem **ainda não conhece** o restaurante, a partir da busca no app. O Convite pro Salão fala com quem **já pede delivery e mora perto**, e só nos horários vazios. São complementares: o mesmo check-in, a mesma vitrine, públicos diferentes.
 - O material diz que, quando a pessoa escaneia o QR já sentada, o app não gasta a oferta de primeira visita com quem já decidiu vir. É a mesma lógica da nossa segunda porta de entrada: quem chega sem convite ganha um convite de volta para um horário vazio, não um desconto na hora.
 - O Comer Fora real é pago por mensalidade, sem comissão sobre o salão. O convite aparece só depois do pedido de delivery confirmado, então não tira comissão do iFood, e o grupo de controle mede se o delivery cai.
+
+## 13/12/2026: virada para a v2, o canal do Comer Fora dentro do delivery
+
+**O que aconteceu:** o Samuel estudou o iFood pra Comer Fora real (página para consumidores, blog de parceiros, vídeos e prints do app) e descobriu que o produto já tem a mecânica completa: 2 por 1 na primeira visita, cortesia e doce grátis, check-in pelo app ou pelo QR fixo do kit, código do cupom em "Meus cupons", cartela de selos e CRM 1:1. Aquisição e fidelidade ficam numa campanha só.
+
+**O problema da v1:** criamos um desconto próprio em reais, que não existe no Comer Fora. O avaliador perguntaria por que inventar um benefício se o iFood já tem dois.
+
+**Decisões do Samuel:**
+- **Nova tese:** o Convite pro Salão vira o **canal de aquisição do Comer Fora dentro do delivery**. O problema real é distribuição: 2,5 milhões de usuários ativos contra 65 milhões no iFood (segundo o briefing), e as pessoas não conhecem o programa. O convite leva as ofertas que o restaurante já tem até quem já pede dele, no horário em que o salão tem mesa sobrando.
+- **Só mecânicas reais:** 2 por 1 na primeira visita; bônus do horário tranquilo (cortesia de um item **ou** selo em dobro, à escolha do restaurante); cartela de selos com prêmio. A sugestão do Gemini de "isca" (bebida, entrada ou sobremesa) entrou como cortesia e como prêmio da cartela, mas só no horário tranquilo, porque no pico ela prende uma mesa que outro cliente usaria. "Segunda a quinta" fixo ficou de fora: o copiloto lê o mapa de calor de cada restaurante. Happy hour com menu executivo ficou como próximo passo (outro público e mexe no cardápio).
+- **Dois tipos de convite** pelo histórico no salão: primeira visita (nunca fez check-in) e volta (cartela incompleta e sem visita recente).
+- **Cantina italiana no lugar da pizzaria:** pizza é comida de delivery; massa fresca, vinho e ambiente são melhores à mesa. Restaurante: Cantina Nonna Rosa (fictício). Lucas passa a pedir lasanha.
+- **Redesenho das telas do cliente**, fiel às referências, com o **fluxo completo do pedido** (início, loja, item, sacola, entrega, pagamento, acompanhamento) em vez de começar na sacola.
+- **App de um lado, bastidores do outro:** nada de demo dentro do celular. Um painel ao lado mostra as decisões do sistema e guarda os atalhos da demo.
+- **Fora do escopo, como próximos passos:** reserva de mesa integrada, happy hour para quem pede almoço no trabalho e a lista de restaurantes com salão que ainda não estão no Comer Fora.
+
+**O que fica da v1:** convite depois do pedido confirmado, regras de distância e frequência, grupo de controle, simulador e painel de resultados, QR fixo, palavra do dia, consentimentos, um Lucas por visitante, limites e a forma de chamar a IA (validação, nova tentativa, texto padrão, log).
+
+O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Git.

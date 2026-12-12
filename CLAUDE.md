@@ -1,8 +1,10 @@
-# Convite pro Salão: plano de construção do case iFood Comer Fora
+# Convite pro Salão: plano de construção do case iFood Comer Fora (v2)
 
 Este arquivo é o guia do projeto. Leia tudo antes de começar e volte a ele sempre que tiver dúvida. Ele foi escrito pelo Samuel, candidato ao programa GenAI 2027 do iFood na trilha AI Builder, para orientar você, Claude Code, na construção do case.
 
-Nome do produto: **Convite pro Salão** (nome provisório, pode mudar depois).
+Nome do produto: **Convite pro Salão**.
+
+> **Versão 2 (13/12/2026).** A versão 1 (no histórico do Git) foi construída e publicada inteira (Etapas 0 a 7). Depois, o Samuel estudou como o iFood pra Comer Fora funciona de verdade e mudamos a estratégia: o produto deixa de criar um desconto próprio e passa a ser **o canal que leva as ofertas reais do Comer Fora até quem já pede delivery**. A virada está registrada em `docs/DECISOES.md`. A Fase 2 (seção 12) reaproveita a maior parte do que já existe.
 
 ---
 
@@ -16,17 +18,30 @@ Siga estas regras durante todo o projeto:
 4. Se algo neste arquivo estiver confuso ou contraditório, me pergunte. Não invente uma regra de negócio por conta própria.
 5. Mantenha dois arquivos de registro, porque eles vão virar o slide do processo:
    - `docs/DECISOES.md`: cada decisão importante, com data, o que foi decidido e por quê.
-   - `docs/PROMPTS.md`: cada versão dos prompts de IA do produto, o que mudou e por qual motivo (por exemplo, "v2: a IA inventava valores, adicionei validação").
-6. Faça commits pequenos e com mensagens claras em português.
+   - `docs/PROMPTS.md`: cada versão dos prompts de IA do produto, o que mudou e por qual motivo.
+6. Faça commits pequenos e com mensagens claras em português. Push só quando eu pedir (o push publica na Vercel).
 7. Nunca coloque chaves, senhas ou tokens no código. Use variáveis de ambiente e um arquivo `.env.example` sem valores reais.
 
 ---
 
 ## 2. Contexto do case
 
-O iFood pediu uma solução que alavanque o **iFood Comer Fora**: a parte do app para quem sai para comer, com reservas de mesa, benefícios (como 2 por 1, cortesia e doce grátis), check-in e programa de fidelidade.
+O iFood pediu uma solução que alavanque o **iFood pra Comer Fora**: a parte do app para quem sai para comer.
 
-O que será avaliado:
+### Como o Comer Fora funciona de verdade
+
+Fontes: página para consumidores (ifood.com.br/comer-fora), post do blog de parceiros (blog-parceiros.ifood.com.br/comer-fora) e prints do app.
+
+- **Atrair:** o restaurante aparece na aba Comer Fora com uma **oferta 2 por 1 na primeira visita**. Também existem cortesia ("Ganhe cortesia") e doce grátis.
+- **Salvar e ir:** o cliente salva o benefício na carteira do app e decide quando ir.
+- **Check-in:** pelo app, na página do restaurante, ou pelo **QR Code fixo** do display da mesa ou do balcão. Quem escaneia o QR já sentado não gasta a oferta de primeira visita; a jornada de fidelidade ganha destaque.
+- **Pagar:** o cliente mostra o **código** do cupom em "Meus cupons" e o atendente aplica na conta. Sem integração com o caixa.
+- **Fidelizar:** **cartela de selos digital** (um selo por check-in; prêmio liberado na visita do último selo) e **CRM 1:1** para o restaurante falar com o cliente.
+- **Antifraude:** a equipe confere data e horário do check-in. Existe uma **palavra-chave do dia**, de adesão opcional.
+- **Para o restaurante:** kit de materiais com displays e QR (chega em 5 a 7 dias), sem comissão no salão, só mensalidade (3 primeiros meses isentos, depois R$ 99).
+- Aquisição e fidelidade ficam numa campanha só: o 2 por 1 e a cartela estão sempre ligados.
+
+### O que será avaliado
 
 - **Diagnóstico do problema:** para quem resolvemos, qual é a dor e como medimos sucesso.
 - **Solução funcionando:** o fluxo roda do começo ao fim, em um link público, sem depender do Samuel.
@@ -34,18 +49,40 @@ O que será avaliado:
 - **Visão de negócio:** que resultado a solução gera para o iFood e para quem usa.
 - **Domínio da solução:** o Samuel precisa explicar e mudar qualquer parte na hora.
 
-Regras obrigatórias do case:
+### Regras obrigatórias do case
 
 - Usar apenas dados fictícios criados por nós. Nenhum dado interno do iFood e nenhum dado pessoal real.
 - A IA deve estar onde faz sentido. Uma conversa com IA, sozinha, não é um produto.
 - Precisa ter interface, lógica e dados guardados.
 
-Números do briefing (são fictícios, fornecidos pelo iFood, e devem ser citados como "segundo o briefing"):
+### Números
 
-- Só 20% dos restaurantes ativos divulgam o Comer Fora no salão.
-- 75% dos 400 mil restaurantes parceiros operam só com delivery.
-- Meta de usuários ativos do Comer Fora: de 2,5 milhões para 5 milhões até 2028.
-- Jornada: descoberta, reserva, chegada, consumo e retorno.
+**Do briefing** (fictícios, fornecidos pelo iFood; cite como "segundo o briefing"):
+
+| Número | O que significa |
+| --- | --- |
+| 2,5 mi para 5 mi até 2028 | Meta de usuários ativos do Comer Fora |
+| 65 milhões | Usuários do iFood hoje |
+| 400 mil | Restaurantes parceiros |
+| 75% | Dos parceiros operam só com delivery |
+| 20% | Dos restaurantes ativos divulgam o Comer Fora no salão |
+| +500 mil | Reservas de mesa por mês |
+| Até 30 min | Redução máxima no tempo de espera em filas |
+| +15% | Faturamento dos restaurantes nos primeiros testes do totem |
+| 50% | Dos usuários aceitaram compartilhar o telefone no totem |
+
+**Públicos** (cite a fonte):
+
+| Número | Fonte | Cuidado |
+| --- | --- | --- |
+| Comer Fora lançado em 29/04/2026, com a compra da Get In | Exame | |
+| Mais de 50 cidades, com investimento na Tagme | Central do Varejo | |
+| Menos de 45% dos restaurantes oferecem reserva de mesa | Exame | |
+| Sem comissão no salão, mensalidade de R$ 99 após 3 meses | Blog de parceiros do iFood | Conferido no PDF do blog |
+| 63% de quem usou no Rio voltou em menos de um mês | Jornal Agito (imprensa regional) | Citar "segundo o iFood, via imprensa" |
+| 78% usam a mesma cozinha para salão e delivery; 33% operam no limite no pico | Abrasel | |
+| Só 42% dos restaurantes operaram com lucro em julho de 2026 | Abrasel | |
+| 38% dos consumidores usam promoções e cupons para economizar | Diário do Comércio | |
 
 ---
 
@@ -53,33 +90,33 @@ Números do briefing (são fictícios, fornecidos pelo iFood, e devem ser citado
 
 ### O problema
 
-Do lado do restaurante:
-
-- O restaurante tem salão, mas o salão fica vazio em alguns dias e horários (por exemplo, terça às 19h).
-- Ele já tem ferramentas do Comer Fora, mas não usa bem: quase não divulga no salão e dá o mesmo desconto para todo mundo, inclusive para quem viria de qualquer jeito.
-
-Do lado do cliente:
-
-- O cliente pede delivery daquele restaurante toda semana e mora perto, mas nunca foi ao salão.
-- Ele não tem um motivo concreto para ir. Com frete grátis ou cupom, o delivery parece sempre mais vantajoso.
+- **O Comer Fora é pouco conhecido.** São 2,5 milhões de usuários ativos contra 65 milhões no iFood (segundo o briefing). A oferta existe, mas fica numa aba que a pessoa precisa ir procurar. Nos vídeos que o Samuel assistiu, as pessoas não sabiam que o programa existia.
+- **O restaurante não divulga.** Só 20% divulgam no salão (segundo o briefing). E o salão fica vazio em alguns dias e horários, enquanto lota em outros.
+- **Mandar gente no pico prejudica o restaurante:** 78% usam a mesma cozinha para salão e delivery, e 33% já operam no limite no pico (Abrasel).
+- **A margem é apertada:** só 42% dos restaurantes tiveram lucro em julho de 2026 (Abrasel). Desconto à toa não é opção.
 
 ### A ideia central
 
-O iFood é o único que sabe, ao mesmo tempo, **quem pede delivery de qual restaurante, com que frequência e de onde**. Vamos usar isso para convidar o cliente certo a visitar o salão no horário em que o restaurante tem mesa sobrando.
+O iFood é o único que sabe, ao mesmo tempo, **quem pede delivery de qual restaurante, com que frequência e de onde**. O Convite pro Salão usa isso para virar o **canal de aquisição do Comer Fora dentro do delivery**:
 
-Como funciona:
+1. **O restaurante**, com um copiloto de IA, descobre os horários vazios do salão e monta a campanha do Comer Fora: o 2 por 1 da primeira visita, um bônus para o horário tranquilo e a cartela de selos. Tudo dentro da margem.
+2. **O cliente**, depois de fazer um pedido de delivery, vê um convite na tela de acompanhamento: o restaurante de que ele já gosta tem 2 por 1 no salão, e na terça à noite ainda ganha um bônus.
+3. **O cliente salva o benefício**, vai ao salão, faz check-in pelo QR fixo da mesa (com a palavra do dia, se o restaurante usa), mostra o código do cupom e ganha o primeiro selo da cartela.
+4. **O restaurante e o iFood** acompanham o resultado comparando quem recebeu o convite com um grupo de controle.
 
-1. **O restaurante**, com ajuda de um copiloto de IA, descobre os horários ociosos do salão e cria uma campanha com um desconto que cabe na margem dele.
-2. **O cliente**, depois de fazer um pedido de delivery, vê um convite na tela de acompanhamento: "Você pede daqui toda semana e mora a 1,2 km. Na terça, das 18h às 20h, o salão está tranquilo. Vá lá e ganhe R$ 15."
-3. **O cliente vai ao salão**, faz check-in pelo QR da mesa e o desconto é aplicado.
-4. **O restaurante e o iFood** acompanham o resultado em um painel, comparando quem recebeu o convite com um grupo de controle que não recebeu.
+A frase do case: **"Para dobrar os usuários ativos do Comer Fora, o caminho mais barato é a base de delivery que o iFood já tem. O Convite pro Salão converte quem já pede de um restaurante em visitante do salão, no horário em que esse restaurante tem mesa sobrando, usando as ofertas que o Comer Fora já tem."**
 
-Uma segunda porta de entrada usa o mesmo motor: o **QR na mesa** para quem já está no salão. A pessoa faz check-in e ganha um convite de retorno para um horário ocioso.
+### Por que depois do pedido
+
+- A tela de acompanhamento é atenção de graça: a pessoa fica nela de 30 a 50 minutos.
+- O pedido de hoje já foi pago: o convite não atrapalha a venda nem a comissão do delivery. O convite é para outro dia.
+- A confiança já existe: o cliente conhece a comida.
 
 ### Decisões importantes, e por quê
 
-- **O convite aparece depois do pedido confirmado, nunca antes.** Assim não atrapalhamos o pedido de hoje e não perdemos a comissão do delivery. O convite é para outro dia.
-- **Quem decide valor, horário e quem recebe é uma regra fixa no código, não a IA.** A IA ajuda a analisar, sugerir e escrever. Isso evita que a IA invente descontos.
+- **Não inventamos benefício.** Usamos só mecânicas do Comer Fora real: 2 por 1, cortesia, selos e código em "Meus cupons".
+- **O convite aparece depois do pedido confirmado, nunca antes.**
+- **Quem decide oferta, horário e quem recebe é uma regra fixa no código, não a IA.** A IA ajuda a analisar, sugerir e escrever.
 - **Sempre existe um grupo de controle.** É assim que provamos que o convite gera visitas novas e que o delivery não cai.
 
 ---
@@ -88,236 +125,160 @@ Uma segunda porta de entrada usa o mesmo motor: o **QR na mesa** para quem já e
 
 | Persona | Quem é | O que quer |
 | --- | --- | --- |
-| Dona Márcia, dona de restaurante | Tem uma pizzaria com salão de 40 lugares em Osasco. Usa o iFood para delivery. | Encher o salão nos dias fracos sem dar desconto à toa. Não tem tempo para planejar marketing. |
-| Lucas, cliente frequente | Pede pizza da Dona Márcia quase toda semana. Mora a 1,2 km. | Comer bem e economizar. Topa sair de casa se valer a pena. |
+| Dona Márcia, dona de restaurante | Dona da **Cantina Nonna Rosa**, cantina italiana com salão de 40 lugares em Osasco. Já está no Comer Fora, mas quase não divulga. Usa o iFood para delivery. | Encher o salão nos dias fracos sem dar desconto à toa e sem atrasar o delivery no pico. Não tem tempo para planejar marketing. |
+| Lucas, cliente frequente | Pede a lasanha da Nonna Rosa quase toda semana. Mora a 1,2 km. Nunca foi ao salão e não conhece o Comer Fora. | Comer bem e economizar. Topa sair de casa se valer a pena, de preferência acompanhado. |
 | Avaliador do iFood | Gestor que vai testar o link. | Entender o produto em poucos minutos, usar do começo ao fim e ver números que fazem sentido. |
+
+Por que uma cantina e não uma pizzaria: pizza é comida de delivery, chega bem em 30 minutos. Massa fresca, vinho e ambiente são melhores à mesa. O convite ganha um motivo além do preço.
 
 ---
 
 ## 5. Stack técnica
 
-Use esta stack, a não ser que exista um motivo forte para mudar. Se mudar, registre em `docs/DECISOES.md`.
+Sem mudança em relação à v1:
 
-| Peça | Escolha | Por quê |
-| --- | --- | --- |
-| Aplicação | Next.js (App Router) com TypeScript | Front e back no mesmo projeto, deploy simples. |
-| Estilo | Tailwind CSS | Rápido para prototipar e fácil de imitar o visual de referência. |
-| Banco de dados | Supabase (Postgres) | Dados guardados de verdade, painel visual para mostrar na apresentação, plano gratuito. |
-| IA no produto | API da Anthropic (Claude), modelo definido na variável `ANTHROPIC_MODEL` (padrão `claude-sonnet-5-5`) | Saída estruturada confiável, bom em português. |
-| QR Code | Biblioteca `qrcode` | Gera o QR da mesa no servidor. |
-| Validação | `zod` | Valida tudo que vem da IA antes de usar. |
-| Deploy | Vercel | Link público estável e gratuito. |
+| Peça | Escolha |
+| --- | --- |
+| Aplicação | Next.js 16 (App Router) com TypeScript |
+| Estilo | Tailwind CSS 4 |
+| Banco de dados | Supabase (Postgres), migrations versionadas, RLS ligado sem políticas |
+| IA no produto | Claude pela Vercel AI Gateway (`AI_GATEWAY_API_KEY`, `AI_MODEL`), SDK oficial da Anthropic |
+| QR Code | Biblioteca `qrcode` |
+| Validação | `zod` |
+| Testes | Vitest |
+| Deploy | Vercel (região São Paulo) |
 
-Variáveis de ambiente esperadas (`.env.example`):
-
-```
-ANTHROPIC_API_KEY=
-ANTHROPIC_MODEL=claude-sonnet-5-5
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-QR_SECRET=
-```
-
-Toda chamada à IA acontece no servidor. A chave da API nunca vai para o navegador.
+Variáveis de ambiente: veja `.env.example`. Toda chamada à IA e ao banco acontece no servidor.
 
 ---
 
 ## 6. Regras de negócio
 
-Esta é a parte mais importante do produto. Tudo aqui é código determinístico, testável e sem IA. Coloque todas as regras em `lib/regras/` e escreva testes automáticos para cada uma.
+Tudo aqui é código determinístico, testável e sem IA, em `lib/regras/`, com testes automáticos. Todos os números ficam em `lib/regras/config.ts`, para o Samuel mudar na hora durante a apresentação.
 
-Todos os números abaixo devem ficar em um único arquivo de configuração (`lib/regras/config.ts`), para o Samuel conseguir mudar na hora durante a apresentação.
+### 6.1 Horário tranquilo (ocioso)
 
-### 6.1 Horário ocioso
+- Uma hora é **ociosa** quando a ocupação média do salão naquele dia da semana e hora é menor que **40%**.
+- Uma hora é **pico** quando a ocupação média é maior ou igual a **75%**.
+- Uma faixa só é ociosa se cada hora dela estiver abaixo de 40%.
+- Os **horários do convite** da campanha só podem ter horas ociosas.
 
-- Um horário é **ocioso** quando a ocupação média do salão naquele dia da semana e faixa de hora é menor que **40%**.
-- Um horário é **pico** quando a ocupação média é maior ou igual a **75%**.
-- O convite e o desconto só valem em horários ociosos.
+### 6.2 Quem recebe o convite depois do pedido
 
-### 6.2 Quem pode receber o convite depois do pedido
+Condições comuns (todas verdadeiras):
 
-Todas as condições precisam ser verdadeiras:
-
-1. O cliente está no **grupo de teste** (veja 6.6).
+1. O cliente está no **grupo de teste** (6.6).
 2. O pedido atual já foi **confirmado**.
-3. O cliente fez pelo menos **2 pedidos de delivery** desse restaurante nos últimos **60 dias**.
-4. A distância entre o cliente e o restaurante é de no máximo **3 km**.
-5. O restaurante tem uma **campanha ativa** e aprovada.
-6. Existe pelo menos um horário ocioso da campanha nos próximos **7 dias**.
+3. O restaurante participa do Comer Fora, tem salão e uma **campanha ativa**.
+4. O cliente fez pelo menos **2 pedidos de delivery** desse restaurante nos últimos **60 dias**.
+5. A distância entre o cliente e o restaurante é de no máximo **3 km**.
+6. Existe pelo menos um **horário do convite** nos próximos **7 dias**.
 7. O cliente não recebeu nenhum convite nos últimos **7 dias**.
-8. O restaurante ainda não atingiu o **limite diário de convites** definido na campanha.
+8. O restaurante ainda não atingiu o **limite diário de convites** da campanha.
 
-**Prioridade:** quando houver mais clientes elegíveis do que convites disponíveis, priorize quem tem **frequência de delivery em queda** (pediu menos nos últimos 30 dias do que nos 30 dias anteriores). Para esse cliente, a alternativa ao salão não é pedir mais delivery, é sumir do app. Por isso ele tem menos risco de canibalização.
+Dois tipos de convite, pelo histórico do cliente **no salão** (não no delivery):
 
-### 6.3 Valor do desconto
+| Tipo | Quem | O que o convite oferece |
+| --- | --- | --- |
+| **Primeira visita** | Nunca fez check-in neste restaurante | 2 por 1 na primeira visita + bônus do horário tranquilo |
+| **Volta** | Já fez check-in, a cartela não está completa e não visita há pelo menos **21 dias** | Lembrete da cartela ("faltam 2 selos") + bônus do horário tranquilo |
 
-- O restaurante define na campanha: o **valor do desconto em reais**, o **desconto máximo por visita** e a **margem mínima** que aceita.
-- O sistema calcula a margem depois do desconto usando o ticket médio do salão e o custo médio informado. Se ficar abaixo da margem mínima, a campanha é **bloqueada** com uma mensagem clara.
-- A IA pode sugerir um valor, mas o validador sempre ajusta para o limite permitido e mostra o que foi ajustado.
+**Prioridade**, quando houver mais elegíveis que convites: primeiro "primeira visita", depois "volta". Dentro de cada tipo, primeiro quem tem **frequência de delivery em queda** (pediu menos nos últimos 30 dias que nos 30 anteriores), porque para ele a alternativa ao salão não é pedir mais delivery, é sumir do app.
 
-### 6.4 Comparação delivery versus salão
+### 6.3 Ofertas da campanha
 
-No convite, mostre ao cliente quanto ele economiza indo ao salão, usando o pedido que ele acabou de fazer:
+O restaurante monta a campanha (o copiloto sugere, 7.1). Ela tem:
 
-- **No delivery:** subtotal + taxa de entrega + taxa de serviço menos cupons já usados.
-- **No salão, no horário do convite:** subtotal menos desconto do convite.
-- **Economia:** a diferença entre os dois, em reais.
+- **Horários do convite:** dias e faixa de hora, só ociosos (6.1).
+- **2 por 1 da primeira visita:** um prato principal do cardápio. Vale **uma vez por cliente por restaurante**. O restaurante escolhe se vale **só nos horários do convite** (padrão) ou em qualquer horário ("regra da casa").
+- **Bônus do horário tranquilo:** vale só nos horários do convite. O restaurante escolhe um:
+  - **cortesia:** um item do cardápio (bebida, entrada ou sobremesa) grátis na compra de um prato principal; ou
+  - **selo em dobro:** o check-in no horário tranquilo vale 2 selos.
+- **Cartela de selos:** número de selos (padrão **5**) e o prêmio (um item do cardápio). Um selo por check-in, no máximo um check-in com selo por dia por restaurante. O prêmio é liberado na visita do último selo e usado na hora.
+- **Limite diário** de convites e **teto diário** de benefícios usados.
 
-Exemplo: "No delivery você pagou R$ 52,78. No salão, na terça das 18h às 20h, sairia por R$ 31,80."
+**Trava de margem** (bloqueia a campanha com mensagem clara se falhar), para uma mesa de 2 pessoas:
 
-### 6.5 Check-in e uso do desconto (antifraude)
+- `ticket` = ticket médio da mesa no salão; `custo` = custo médio da mesa.
+- **2 por 1:** margem = (ticket − preço do prato grátis − custo) ÷ (ticket − preço do prato grátis).
+- **Cortesia:** margem = (ticket − custo − custo do item da cortesia) ÷ ticket.
+- **Selo em dobro:** custo do prêmio ÷ número de selos, por visita.
+- A margem de cada oferta tem de ficar **acima da margem mínima** do restaurante. A IA pode sugerir itens e números, mas o validador sempre confere e mostra o que ajustou.
 
-- Cada mesa tem um QR com um **token que muda a cada 60 segundos** (HMAC com `QR_SECRET`, id da mesa e janela de tempo). Um QR fotografado não funciona depois.
-- O desconto só é aplicado se o check-in acontecer **dentro do horário ocioso** do convite.
-- **Um uso por cliente por campanha.**
-- O restaurante tem um **teto diário** de descontos usados.
-- Se o mesmo dispositivo fizer check-in em mais de 3 contas no mesmo dia, marque como **suspeito** e mostre no painel.
+### 6.4 Comparação no convite
+
+No detalhe do convite, mostre o que a pessoa leva, sem falar mal do delivery (o app nunca compara canais de forma negativa):
+
+- **Seu pedido de hoje:** o item favorito e o total pago com entrega.
+- **No salão, com o 2 por 1:** dois pratos pelo preço de um, no cardápio do salão.
+
+Exemplo: "Hoje: 1 lasanha, R$ 74,80 com entrega. No salão: 2 lasanhas por R$ 59,90."
+
+### 6.5 Check-in e uso dos benefícios (antifraude)
+
+- **Duas portas de check-in:** o **QR fixo** do display da mesa (assinado com HMAC do id da mesa e `QR_SECRET`, impresso uma vez só) e o botão **"Check-in"** na página do restaurante.
+- **Palavra do dia** (opcional por restaurante; ligada na Nonna Rosa): o atendente fala, o cliente digita. Muda todo dia, é diferente por restaurante, aceita maiúsculas e acentos. Tentativas limitadas.
+- Cada benefício gera um **cupom com código de 6 caracteres** em "Meus cupons", válido só no dia do check-in. O atendente confere o código.
+- 2 por 1: uma vez por cliente por restaurante. Bônus: uma vez por dia. Prêmio da cartela: uma vez por cartela completa.
+- O restaurante tem um **teto diário** de benefícios usados.
+- Se o mesmo aparelho fizer check-in em mais de **3 contas** no mesmo dia, marque como **suspeito** e mostre no painel (sem bloquear).
+- Quem chega **sem convite** (escaneou o QR já sentado): faz check-in, ganha o selo e um convite de volta para um horário tranquilo. **Não gasta o 2 por 1**, porque já decidiu vir.
 
 ### 6.6 Grupo de controle
 
-- Na criação dos dados de exemplo, cada cliente é sorteado uma vez: **80% no grupo de teste** e **20% no grupo de controle**.
-- Clientes do grupo de controle nunca recebem o convite, mas continuam sendo medidos.
+- Cada cliente é sorteado uma vez: **80% no grupo de teste** e **20% no grupo de controle**.
+- Clientes do controle nunca recebem o convite, mas continuam sendo medidos (eles ainda podem achar o Comer Fora sozinhos).
 - O painel de resultados sempre compara os dois grupos.
 
 ### 6.7 Consentimento (LGPD)
 
-- No check-in, o cliente vê dois consentimentos separados:
-  1. Obrigatório para usar o desconto: registrar a visita.
-  2. Opcional: receber ofertas do restaurante.
-- O desconto **nunca depende** do consentimento opcional.
-- Guarde a versão do texto de consentimento e a data de aceite.
+- No check-in, dois consentimentos separados e **nenhum pré-marcado**:
+  1. Obrigatório para usar o benefício: registrar a visita.
+  2. Opcional: receber ofertas do restaurante (CRM).
+- O benefício **nunca depende** do consentimento opcional. Não pedimos CPF (coleta mínima).
+- Guarde a versão do texto e a data de aceite.
 
 ---
 
 ## 7. Onde a IA entra
 
-A IA tem quatro funções no produto. Em todas elas:
+Em todas as funções:
 
-- A resposta sempre volta em **JSON**, validado com `zod`.
-- Se a resposta for inválida, tente **uma** vez de novo. Se falhar de novo, use o **texto padrão** (fallback) e registre no log.
-- Nenhum número que a IA escreve é usado sem passar pelo validador das regras.
-- Toda chamada é registrada na tabela `ai_logs`, com a versão do prompt.
-- Os prompts ficam em arquivos separados em `prompts/`, com versão no nome (por exemplo, `prompts/diagnostico.v1.md`), para mostrar a evolução na apresentação.
+- A resposta volta em **JSON**, validado com `zod` e por uma **conferência de conteúdo** (valores, dias, horários e itens têm de bater com a campanha).
+- Se for inválida, tenta **uma** vez de novo, recebendo os erros. Se falhar de novo, usa o **texto padrão** e registra no log.
+- Nenhum número da IA é usado sem passar pelo validador das regras.
+- Toda chamada vai para `ai_logs`, com a versão do prompt. Prompts versionados em `prompts/`.
+- Limite de chamadas por visitante, por IP e no total.
 
-### 7.1 Diagnóstico e campanha sugerida (copiloto do restaurante)
+### 7.1 Copiloto da campanha
 
 **Quando:** o restaurante clica em "Analisar meu salão".
-**Entrada:** ocupação média por dia e hora, ticket médio, custo médio, margem mínima e número de clientes de delivery próximos.
-**Saída:** horários ociosos encontrados, uma campanha sugerida e uma explicação simples.
-
-Prompt de sistema (v1):
-
-```
-Você é um consultor de restaurantes que ajuda donos de pequenos restaurantes brasileiros a encher o salão nos horários vazios.
-
-Você recebe dados de ocupação do salão por dia da semana e faixa de hora, além de informações financeiras do restaurante.
-
-Sua tarefa:
-1. Identificar até 3 faixas de horário com ocupação abaixo de 40%.
-2. Sugerir uma única campanha de convite para essas faixas.
-3. Explicar a sugestão em linguagem simples, como se falasse com o dono, em no máximo 3 frases.
-
-Regras:
-- Use apenas os dados recebidos. Não invente números.
-- Nunca sugira campanha em faixas com ocupação de 75% ou mais.
-- O desconto sugerido não pode passar do limite informado em <limites>.
-- Escreva em português do Brasil, sem jargão.
-- Responda somente com o JSON no formato pedido, sem texto antes ou depois.
-```
-
-Mensagem do usuário (modelo):
-
-```
-<restaurante>
-Nome: {{nome}}
-Categoria: {{categoria}}
-Ticket médio no salão: R$ {{ticket_medio}}
-Custo médio por pedido: R$ {{custo_medio}}
-Margem mínima aceita: {{margem_minima}}%
-Clientes de delivery a até 3 km com 2 ou mais pedidos em 60 dias: {{clientes_proximos}}
-</restaurante>
-
-<ocupacao>
-{{tabela_ocupacao_dia_hora}}
-</ocupacao>
-
-<limites>
-Desconto máximo por visita: R$ {{desconto_maximo}}
-</limites>
-
-Formato de resposta:
-{
-  "faixas_ociosas": [{"dia_semana": "terca", "hora_inicio": 18, "hora_fim": 20, "ocupacao_media": 0.28}],
-  "campanha": {"dias": ["terca"], "hora_inicio": 18, "hora_fim": 20, "desconto_reais": 15, "validade_dias": 21, "limite_diario": 10},
-  "explicacao": "texto curto"
-}
-```
+**Entrada:** ocupação por dia e hora, ticket e custo médios da mesa, margem mínima, cardápio (preço e custo de cada item), número de clientes de delivery próximos (primeira visita e volta).
+**Saída:** até 3 faixas ociosas; a campanha sugerida (horários do convite, prato do 2 por 1, tipo e item do bônus, selos e prêmio da cartela, limite diário); e uma explicação simples, em até 3 frases, de por que essas escolhas (por exemplo: "tiramisù custa R$ 6 e cabe na margem; selo em dobro custa menos, mas puxa menos a primeira visita").
+O restaurante edita tudo, vê cada regra conferida (verde ou vermelho) e aprova. Nada vai ao ar sem aprovação.
 
 ### 7.2 Materiais do salão
 
 **Quando:** depois que o restaurante aprova a campanha.
-**Saída:** texto do display de mesa, roteiro de 15 segundos para o garçom e texto para post nas redes do restaurante.
+O display impresso da mesa vem no kit do iFood e é fixo: não é gerado pela IA. A IA escreve:
 
-Prompt de sistema (v1):
+- **Roteiro do garçom:** até 3 frases, 15 segundos de fala; lembra a palavra do dia, se o restaurante usa.
+- **Recado do restaurante:** até 140 caracteres, assinado pela Dona Márcia. Aparece no cartão do benefício no check-in (como no app real).
+- **Mensagem do CRM 1:1:** até 160 caracteres, para clientes que vieram uma vez e não voltaram. A Dona Márcia revisa antes de enviar.
 
-```
-Você escreve materiais curtos de divulgação para o salão de um restaurante brasileiro.
+Validação: qualquer valor, dia, horário ou item que não bata com a campanha descarta o texto.
 
-Regras:
-- Use somente os valores, dias e horários informados em <campanha>. Não crie outros números, preços ou promoções.
-- Tom simpático, direto e informal, como um garçom conversando.
-- Display de mesa: até 120 caracteres.
-- Roteiro do garçom: até 3 frases, que caibam em 15 segundos de fala.
-- Post: até 280 caracteres, sem hashtags inventadas.
-- Responda somente com o JSON pedido.
-```
+### 7.3 Mensagem do convite
 
-Formato de resposta:
+**Quando:** o convite aparece depois do pedido.
+**Entrada:** primeiro nome fictício, prato favorito, restaurante, tipo de convite, oferta e horários já validados.
+**Saída:** título com até 40 caracteres e texto com até 120.
+**Tom:** o do app (veja `docs/REFERENCIAS.md`): nomeia, não explica. Nada de "vimos que você pede toda semana". Sem pressão ("corra", "última chance"). Cache por cliente e campanha.
 
-```
-{
-  "display_mesa": "texto",
-  "roteiro_garcom": "texto",
-  "post": "texto"
-}
-```
-
-Validação obrigatória: procure qualquer valor em reais, porcentagem, dia ou horário no texto gerado. Se algum não bater com a campanha aprovada, descarte e use o fallback.
-
-### 7.3 Mensagem personalizada do convite
-
-**Quando:** no momento em que o convite aparece para o cliente depois do pedido.
-**Entrada:** primeiro nome fictício do cliente, prato que ele mais pede, nome do restaurante, distância, dia, horário e valor já validados.
-**Saída:** título e texto curto.
-
-Prompt de sistema (v1):
-
-```
-Você escreve convites curtos e calorosos para um cliente visitar o salão de um restaurante de que ele já gosta.
-
-Regras:
-- Use somente os dados de <convite>. Não altere valores, dias ou horários.
-- Mencione o prato favorito do cliente de forma natural.
-- Título com até 50 caracteres. Texto com até 160 caracteres.
-- Não use pressão ("última chance", "corra").
-- Responda somente com o JSON pedido.
-```
-
-Formato de resposta:
-
-```
-{ "titulo": "texto", "texto": "texto" }
-```
-
-Para não deixar a tela lenta, gere a mensagem no servidor e use cache por cliente e campanha.
-
-### 7.4 Resumo semanal para o restaurante
+### 7.4 Resumo semanal
 
 **Quando:** na tela de resultados, botão "Resumir minha semana".
-**Entrada:** os números do painel (já calculados pelo código).
-**Saída:** até 4 frases explicando o que aconteceu e uma sugestão de ajuste.
-**Regra:** a IA não calcula nada. Ela só explica números que recebeu prontos.
+**Saída:** até 4 frases e uma sugestão de ajuste. **A IA não calcula nada:** só explica números que recebeu prontos.
 
 ---
 
@@ -325,68 +286,79 @@ Para não deixar a tela lenta, gere a mensagem no servidor e use cache por clien
 
 ### 8.1 Tabelas
 
-| Tabela | Campos principais |
+Mantêm-se as da v1 (`restaurants`, `tables`, `occupancy`, `customers`, `delivery_orders`, `campaigns`, `invites`, `checkins`, `redemptions`, `consents`, `ai_logs`, `elegiveis`, `limites`), com estas mudanças:
+
+| Tabela | Mudança |
 | --- | --- |
-| `restaurants` | id, nome, categoria, endereço fictício, latitude, longitude, tem_salao, lugares, ticket_medio, custo_medio, margem_minima, taxa_entrega |
-| `tables` | id, restaurant_id, numero |
-| `occupancy` | restaurant_id, dia_semana, hora, ocupacao_media (de 0 a 1) |
-| `customers` | id, primeiro_nome fictício, latitude, longitude, grupo (teste ou controle), device_id |
-| `delivery_orders` | id, customer_id, restaurant_id, criado_em, subtotal, taxa_entrega, taxa_servico, cupom, itens |
-| `campaigns` | id, restaurant_id, status (rascunho, ativa, pausada), dias, hora_inicio, hora_fim, desconto_reais, validade_dias, limite_diario, explicacao_ia, materiais, aprovada_em |
-| `invites` | id, campaign_id, customer_id, origem (pos_pedido ou qr_mesa), titulo, texto, mostrado_em, aceito_em, expira_em, status |
-| `checkins` | id, customer_id, restaurant_id, table_id, invite_id, criado_em, em_horario_ocioso, device_id, suspeito |
-| `redemptions` | id, invite_id, checkin_id, desconto_reais, ticket_reais |
-| `consents` | id, customer_id, versao_texto, registro_visita, marketing, aceito_em |
-| `ai_logs` | id, tipo, versao_prompt, entrada, saida, valido, usou_fallback, criado_em |
+| `restaurants` | + `participa_comer_fora`, `usa_palavra_do_dia`, `ticket_mesa`, `custo_mesa`, foto de capa e logo fictícios |
+| `menu_items` (nova) | id, restaurant_id, nome, descrição, categoria (prato, bebida, entrada, sobremesa), preço no delivery, preço no salão, custo, foto |
+| `campaigns` | troca `desconto_reais` por: `item_2por1`, `dois_por_um_so_no_horario`, `bonus_tipo` (cortesia ou selo_dobro), `bonus_item`, `selos_cartela`, `premio_item`, `teto_diario` |
+| `invites` | + `tipo` (primeira_visita ou volta) |
+| `coupons` (nova) | id, código, customer_id, restaurant_id, campaign_id, checkin_id, tipo (dois_por_um, cortesia, premio), item, valido_ate, usado_em |
+| `stamps` (nova) | id, customer_id, restaurant_id, checkin_id, quantidade (1 ou 2), criado_em |
+| `redemptions` | passa a apontar para o cupom usado |
 
 ### 8.2 Dados de exemplo (seed)
 
-Crie um script `npm run seed` que apaga e recria tudo:
+`npm run seed` apaga e recria tudo:
 
-- 10 restaurantes fictícios em Osasco e região, com nomes inventados (não use marcas reais). Categorias variadas: pizzaria, hamburgueria, japonês, comida brasileira, açaí, bar.
-- 4 semanas de ocupação por dia e hora, com padrão realista: picos na sexta e no sábado à noite e no almoço de semana; vales na segunda, terça e quarta à noite.
-- 300 clientes fictícios espalhados num raio de 5 km, sorteados entre teste (80%) e controle (20%).
-- 3 meses de pedidos de delivery, com alguns clientes com frequência em queda.
-- Um restaurante principal para a demo, a **Pizzaria Forno da Vila**, com o salão vazio na terça e na quarta à noite.
-- Um cliente principal para a demo, o **Lucas**, que pede da Forno da Vila toda semana e mora a 1,2 km.
+- 10 restaurantes fictícios em Osasco e região, categorias variadas. Restaurante principal: **Cantina Nonna Rosa** (italiana, 40 lugares), salão vazio na terça e na quarta à noite e no fim de tarde. Cardápio com 12 a 15 itens (massas, entradas, vinho em taça, sobremesas).
+- 4 semanas de ocupação por dia e hora, com picos na sexta e no sábado à noite e no almoço de semana.
+- 300 clientes fictícios num raio de 5 km, 80% teste e 20% controle.
+- 3 meses de pedidos de delivery, alguns clientes com frequência em queda.
+- Alguns clientes com check-ins e selos anteriores (para o convite de "volta").
+- **Lucas:** pede a lasanha toda semana, mora a 1,2 km, nunca fez check-in.
 
 ### 8.3 Simulador de resultados
 
-Como não teremos clientes reais, crie um botão "Simular 4 semanas" no modo demo. Ele gera convites, aceites, check-ins e usos com taxas configuráveis, e também gera visitas espontâneas no grupo de controle. **Todo número simulado deve aparecer com a etiqueta "simulado"** no painel.
+Botão "Simular 4 semanas": gera convites, benefícios salvos, check-ins, cupons, selos e visitas espontâneas no grupo de controle, com taxas configuráveis. **Todo número simulado aparece com a etiqueta "simulado"** no painel.
 
 ---
 
 ## 9. Telas
 
-Visual de referência: o app do iFood (veja a seção 11). A interface do cliente aparece dentro de uma moldura de celular. A interface do restaurante é uma tela de computador.
+Visual: o app do iFood, seguindo `docs/REFERENCIAS.md` à risca. O cliente aparece numa moldura de celular; o restaurante, numa tela de computador.
 
-Em todas as telas, mostre uma faixa discreta no rodapé: "Protótipo de case para o processo seletivo GenAI. Dados fictícios. Não é um produto oficial do iFood."
+Em todas as telas, a faixa no rodapé: "Protótipo de case para o processo seletivo GenAI. Dados fictícios. Não é um produto oficial do iFood." Sem o logo do iFood.
+
+### Regra de ouro: app de um lado, bastidores do outro
+
+- **Dentro do celular, só o que o app real mostraria.** Nenhum botão "Demo", nenhum selo "escrito pela IA", nenhum texto explicando o sistema.
+- **Ao lado do celular, o painel "Bastidores"** mostra, a cada tela, o que o sistema decidiu e por quê. Por exemplo: "Regra 6.2: elegível, convite de primeira visita (4 pedidos em 60 dias, 1,2 km, grupo de teste, nunca fez check-in)" ou "IA escreveu o convite (prompt v3) e o código conferiu". Os atalhos da demo moram ali: relógio, "Recomeçar minha demo", "Ir ao salão", modo demo.
+- No celular de verdade (tela pequena), os bastidores viram um botão flutuante que abre uma folha.
 
 ### Entrada
 
-- **`/` Início:** explica o produto em 2 frases e mostra três botões: "Sou cliente", "Sou restaurante" e "Modo demo". Não exige login.
+- **`/` Início:** explica o produto em 2 frases, um roteiro curto de teste e três botões: "Sou cliente", "Sou restaurante" e "Modo demo".
 
-### Cliente (moldura de celular)
+### Cliente: fluxo completo do pedido
 
-1. **Pedido confirmado:** imita a tela de acompanhamento do pedido (tempo de entrega, restaurante, itens). Logo abaixo aparece o **cartão do convite**. É a porta de entrada principal.
-2. **Detalhe do convite:** comparação delivery versus salão, dias e horários válidos, distância, regras em linguagem simples e o botão "Quero ir".
-3. **Meus convites:** lista de convites salvos, com validade e status.
-4. **Check-in pelo QR da mesa:** abre pelo QR. Mostra os consentimentos, confirma a visita e mostra o desconto aplicado. Se estiver fora do horário, explica de forma gentil quando o desconto vale.
-5. **QR da mesa para quem chegou sem convite:** check-in, mensagem de boas-vindas e um convite de retorno para um horário ocioso.
+As telas 1 a 6 são fiéis e rápidas, com tudo pré-selecionado: o avaliador só toca em "Continuar". O capricho vai para as telas 7 a 10.
+
+1. **Início do app:** endereço fictício, atalhos de categoria, banner, "Últimas lojas" com a Nonna Rosa.
+2. **Loja (delivery):** foto de capa, logo redondo, nota, "Padrão · 40-50 min · R$ 7,99", cardápio em lista com foto à direita.
+3. **Item:** lasanha à bolonhesa, grupos "Obrigatório" ou "Concluído", quantidade e "Adicionar R$ ...".
+4. **Sacola:** "SACOLA", itens, "Peça também", cupom, "Resumo de valores", barra "Total com a entrega" e "Continuar".
+5. **Entrega e pagamento:** endereço fictício, "Padrão" ou "Rápida", "Pix", "Revisar pedido". Depois, a folha "Revise o seu pedido" e "Fazer pedido".
+6. **Carregando:** "Revisando os itens do pedido...". Depois, a notificação "Pedido confirmado".
+7. **Acompanhamento com o convite:** mapa, "Seu pedido está sendo preparado", previsão, resumo do pedido e, logo abaixo, **o cartão do convite**, no padrão dos cartões dessa tela.
+8. **Página da Nonna Rosa no Comer Fora:** foto, "1,2 km · Italiana · $$", "Aberto agora", abas "Benefícios / Fotos / Sobre", "Benefícios pra você" (2 por 1, bônus da terça, cartela), comparação de 6.4, horários tranquilos. Barra: "Avaliar" (cinza) e "Salvar benefício" (preto).
+9. **No salão:** abre pelo QR da mesa ou pelo botão "Check-in". Fundo escuro desfocado, cartão em forma de tíquete com o "Recado do restaurante", palavra do dia, dois consentimentos, "Check-in". Sucesso: "Você desbloqueou uma recompensa!" e "Ver recompensa".
+10. **Meus cupons e cartela:** cupom com foto, "Só no Comer Fora", "Usar agora" e "Código: XXXXXX"; cartela com os selos e o prêmio.
+
+Quem chega sem convite (QR da mesa) cai na tela 9, ganha o selo e um convite de volta.
 
 ### Restaurante (computador)
 
-1. **Painel:** mapa de calor da ocupação (dias da semana por horas), com os horários ociosos destacados, e indicadores rápidos.
-2. **Copiloto:** botão "Analisar meu salão", diagnóstico da IA, campanha sugerida **editável**, quadro mostrando cada regra validada (verde ou vermelho), e o botão "Aprovar campanha". Nada vai ao ar sem aprovação.
-3. **Materiais:** textos gerados pela IA e o QR de cada mesa pronto para imprimir.
-4. **Resultados:** funil e comparação teste versus controle (seção 10), lista de check-ins suspeitos e botão "Resumir minha semana".
+1. **Painel:** mapa de calor da ocupação com os horários ociosos destacados, palavra do dia, campanha no ar e indicadores rápidos.
+2. **Copiloto:** "Analisar meu salão", diagnóstico da IA, campanha sugerida **editável** (horários, 2 por 1, bônus, cartela), quadro de regras conferidas e "Aprovar campanha".
+3. **Materiais:** roteiro do garçom, recado do restaurante, mensagem do CRM e o display de mesa com QR (fixo, para imprimir uma vez).
+4. **Resultados:** os números da seção 10, check-ins suspeitos e "Resumir minha semana".
 
 ### Modo demo
 
-- Seletor de persona (Lucas, Dona Márcia).
-- **Relógio da demo:** permite escolher dia e hora simulados (por exemplo, terça 19h) para testar o check-in em horário ocioso.
-- Botões "Simular 4 semanas" e "Resetar dados".
-- Atalho para abrir o check-in do QR da mesa no mesmo navegador (para a demo funcionar sem celular).
+- Seletor de persona, relógio da demo, "Simular 4 semanas", "Resetar dados" e "Recomeçar minha demo" (só o Lucas de quem clicou).
+- Cada visitante do link ganha a sua própria cópia do Lucas.
 
 ---
 
@@ -394,111 +366,47 @@ Em todas as telas, mostre uma faixa discreta no rodapé: "Protótipo de case par
 
 | Tipo | Métrica | Como calcular |
 | --- | --- | --- |
-| Principal | Taxa de primeira visita ao salão | Clientes do grupo de teste que receberam convite e fizeram check-in em até 30 dias, dividido pelos que receberam convite |
-| Incrementalidade | Visitas a mais por causa do convite | Taxa de visita do grupo de teste menos a taxa do grupo de controle |
-| Guarda-corpo | Variação do delivery | Pedidos de delivery por cliente no grupo de teste comparado ao grupo de controle. Se cair mais de 5%, mostre um alerta |
-| Retorno | Segunda visita | Clientes com 2 ou mais check-ins em 30 dias |
-| Eficiência | % das visitas em horário ocioso | Check-ins em horário ocioso dividido pelo total de check-ins |
-| Custo | Custo por visita a mais | Total de descontos dados dividido pelas visitas a mais |
-| Ativação | Restaurantes ativos | Restaurantes com pelo menos 1 campanha aprovada e 1 check-in na semana |
+| Meta da empresa | Usuários ativos do Comer Fora | Contexto: de 2,5 para 5 milhões até 2028 |
+| **Principal** | Taxa de primeira visita | Clientes do teste que receberam convite de primeira visita e fizeram o primeiro check-in em até 30 dias, dividido pelos que receberam |
+| Incrementalidade | Visitas a mais por causa do convite | Taxa de primeira visita do teste menos a do controle (que pode achar o Comer Fora sozinho) |
+| Guarda-corpo | Variação do delivery | Pedidos de delivery por cliente, teste contra controle. Se cair mais de 5%, alerta |
+| Guarda-corpo | % de visitas em horário tranquilo | Check-ins em horário ocioso dividido pelo total. Protege a cozinha no pico |
+| Retorno | Segunda visita | Clientes com 2 ou mais check-ins em 30 dias (comparar, com ressalva, aos 63% do Rio) |
+| Custo | Custo por visita a mais | Custo dos benefícios (2 por 1, cortesia, prêmios) dividido pelas visitas a mais. Lembrar que esse custo já é do restaurante hoje: para o iFood, o canal é quase de graça |
+| Ativação | Restaurantes ativos | Restaurantes com campanha aprovada e pelo menos 1 check-in na semana |
 
-No painel de resultados, a primeira coisa que aparece são dois números lado a lado: **visitas a mais geradas** e **variação do delivery contra o controle**.
+No topo do painel de resultados, lado a lado: **visitas a mais geradas** e **variação do delivery contra o controle**.
 
 ---
 
 ## 11. Referências visuais
 
-O Samuel gravou dois vídeos do app do iFood e tirou prints. Eles ficam na pasta `referencias/`:
-
-- `referencias/video_comer_fora.mp4`: fluxo do Comer Fora (menu, home do Comer Fora, mapa, lista, página do restaurante, check-in).
-- `referencias/video_pedido.mp4`: fluxo de um pedido de delivery (página do restaurante, montagem do item, sacola, entrega, pagamento e revisão do pedido).
-- `referencias/prints/`: prints avulsos.
-
-Como usar:
-
-1. Extraia quadros dos vídeos com ffmpeg, por exemplo um a cada 2 segundos:
-   `ffmpeg -i referencias/video_pedido.mp4 -vf fps=0.5 referencias/quadros/pedido_%02d.png`
-2. Olhe os quadros e anote em `docs/REFERENCIAS.md` o que observou: cores, fontes, cantos arredondados, espaçamentos, estrutura de cartões, posição dos botões e tom dos textos.
-3. Use essas observações na construção. O objetivo é que o protótipo pareça uma funcionalidade natural do app, não um site à parte.
+O material bruto fica em `referencias/` (no `.gitignore`, nunca vai para o repositório). As observações estão em `docs/REFERENCIAS.md`, incluindo a revisão de 13/12/2026 sobre o que deixou o protótipo com "cara de IA".
 
 Cuidados obrigatórios:
 
-- **Um dos quadros do vídeo de pedido mostra um CPF real. Nunca copie, transcreva ou use esse dado.** Use apenas dados fictícios.
-- Não use logos, fotos ou nomes de restaurantes reais que aparecem nos vídeos. Crie nomes e imagens fictícios (ilustrações simples, ícones ou blocos de cor).
-- Adicione `referencias/` ao `.gitignore`. Os vídeos e quadros não podem ir para um repositório público.
+- **Os quadros `pedido_13`, `finalizacao_10` e `finalizacao_15` mostram um CPF real. Nunca copie, transcreva ou use.** Alguns quadros mostram o nome e o endereço reais do Samuel: também não usar.
+- Não use logos, fotos ou nomes de restaurantes ou marcas reais. Fotos de comida vêm de banco de imagens com licença livre ou de ilustrações.
 
 ---
 
 ## 12. Etapas de construção
 
-Faça uma etapa por vez. Ao fim de cada uma, pare e me mostre.
+### Fase 1 (concluída e publicada em 12/12/2026)
 
-### Etapa 0: preparar o projeto
+Etapas 0 a 7 da v1: projeto, moodboard, banco e seed, regras, telas do cliente, restaurante e IA, resultados e demo, revisão e publicação. Depois vieram: display fixo, palavra do dia e "Recomeçar minha demo".
 
-- Crie o projeto Next.js com TypeScript e Tailwind, a estrutura de pastas, o `.gitignore`, o `.env.example` e os arquivos `docs/DECISOES.md`, `docs/PROMPTS.md` e `docs/REFERENCIAS.md`.
-- Extraia os quadros dos vídeos e preencha `docs/REFERENCIAS.md`.
-- **Pare e me mostre** o resumo das referências.
+### Fase 2
 
-### Etapa 1: moodboard com quatro protótipos
+Uma etapa por vez. Ao fim de cada uma, pare e me mostre.
 
-Antes de qualquer lógica, crie uma página `/moodboard` com **quatro protótipos visuais diferentes**. Cada protótipo mostra três telas estáticas, com dados fictícios:
-
-1. O cartão do convite na tela de pedido confirmado.
-2. O detalhe do convite.
-3. O copiloto do restaurante.
-
-As quatro direções:
-
-| Protótipo | Direção | Ideia principal |
-| --- | --- | --- |
-| A | Nativo iFood | Parece uma funcionalidade que já existe no app. Cartões brancos, vermelho como destaque, mesma linguagem visual dos vídeos. |
-| B | Comparador de economia | O centro de tudo é a comparação delivery versus salão em reais, com o valor economizado em destaque. |
-| C | Missão e conquista | O convite vira uma missão com progresso (primeira visita, segunda visita), selos e recompensa. |
-| D | Horário e mapa | O destaque é quando e onde: uma faixa de horários com os momentos tranquilos do salão e um mini mapa com a distância. |
-
-Regras do moodboard:
-
-- Os quatro usam as referências da seção 11, mas cada um com uma personalidade própria.
-- Embaixo de cada protótipo, escreva em 2 frases os pontos fortes e os riscos daquela direção.
-- **Pare e me mostre.** Eu escolho uma direção (ou uma mistura) e só então seguimos.
-
-### Etapa 2: banco de dados e seed
-
-- Crie as tabelas da seção 8 no Supabase, usando migrations versionadas.
-- Crie o script de seed com os dados da seção 8.2.
-- **Pare e me mostre** algumas linhas de cada tabela.
-
-### Etapa 3: regras de negócio
-
-- Implemente tudo da seção 6 em `lib/regras/`, com a configuração em um único arquivo.
-- Escreva testes automáticos para cada regra, incluindo casos que devem ser bloqueados.
-- **Pare e me mostre** os testes passando.
-
-### Etapa 4: telas do cliente
-
-- Implemente as telas do cliente na direção visual escolhida, ligadas ao banco e às regras.
-- O fluxo completo precisa funcionar: pedido confirmado, convite, aceitar, check-in pelo QR, desconto aplicado.
-- **Pare e me mostre** o fluxo funcionando.
-
-### Etapa 5: telas do restaurante e IA
-
-- Implemente o painel, o copiloto, os materiais e o QR das mesas.
-- Implemente as quatro funções de IA da seção 7, com validação, nova tentativa, fallback e log.
-- Registre a versão 1 de cada prompt em `docs/PROMPTS.md`.
-- **Pare e me mostre** uma campanha sendo criada do zero.
-
-### Etapa 6: resultados e modo demo
-
-- Implemente o painel de resultados da seção 10, o simulador e o modo demo.
-- **Pare e me mostre** o painel com dados simulados.
-
-### Etapa 7: revisão e publicação
-
-- Teste o fluxo inteiro como um avaliador que nunca viu o produto, no computador e em tela de celular.
-- Teste o que acontece se a API de IA falhar (o produto tem que continuar funcionando com os textos padrão).
-- Proteja as rotas de IA contra uso abusivo (limite de chamadas por minuto).
-- Publique na Vercel e confira o link em uma janela anônima.
-- **Pare e me mostre** o link final e uma lista de problemas conhecidos, se houver.
+- **Etapa 8: plano v2.** Este arquivo, `docs/REFERENCIAS.md` e `docs/DECISOES.md` atualizados. **Pare e me mostre.**
+- **Etapa 9: protótipo visual das telas 7 a 10.** Telas estáticas, com dados fictícios, numa direção só (fiel ao iFood), mais o painel de bastidores. Pode usar `/moodboard`. **Pare e me mostre** para aprovar o visual antes de ligar ao banco.
+- **Etapa 10: dados e seed.** Migrations novas (seção 8.1), seed da Cantina Nonna Rosa com cardápio, simulador ajustado. **Pare e me mostre** algumas linhas.
+- **Etapa 11: regras e testes.** Tipos de convite, ofertas, trava de margem, cupons com código, selos, antifraude. **Pare e me mostre** os testes passando.
+- **Etapa 12: fluxo completo do cliente e bastidores.** Telas 1 a 10, ligadas ao banco e às regras. **Pare e me mostre** o fluxo do começo ao fim.
+- **Etapa 13: restaurante e IA.** Copiloto com as ofertas novas, materiais (roteiro, recado, CRM), prompts novos registrados em `docs/PROMPTS.md`. **Pare e me mostre** uma campanha criada do zero.
+- **Etapa 14: resultados, revisão e publicação.** Métricas da seção 10, teste como avaliador no computador e no celular, IA fora do ar, README atualizado. Push só com a minha aprovação. **Pare e me mostre** o link e os problemas conhecidos.
 
 ---
 
@@ -506,37 +414,36 @@ Regras do moodboard:
 
 | Risco | Como tratamos no produto |
 | --- | --- |
-| A IA inventar descontos, preços ou horários | A IA só sugere dentro de um formato fechado. Todo número passa pelo validador. Textos com números que não batem são descartados. Nada vai ao ar sem aprovação do restaurante. |
-| Canibalizar o delivery | O convite aparece só depois do pedido confirmado e vale para outro dia. Grupo de controle mede a variação do delivery. Prioridade para clientes com frequência em queda. |
-| Desconto que destrói a margem do restaurante | Desconto só em horário ocioso, com teto por visita, teto diário e trava de margem mínima. |
-| Fraude no check-in | QR com token que muda a cada 60 segundos, um uso por cliente por campanha, alerta para dispositivos com várias contas. |
-| Privacidade (LGPD) | Consentimentos separados, desconto não depende de aceitar marketing, coleta mínima, registro da versão do consentimento, apenas dados fictícios. |
-| Falha da API de IA na demo | Nova tentativa automática e textos padrão para cada função. |
-| Confusão com o app oficial | Faixa fixa informando que é um protótipo com dados fictícios. Nomes e imagens fictícios. |
+| A IA inventar ofertas, preços ou horários | A IA só sugere dentro de um formato fechado, com itens do cardápio. Todo número passa pelo validador. Textos que não batem são descartados. Nada vai ao ar sem aprovação. |
+| Canibalizar o delivery | Convite só depois do pedido confirmado e para outro dia. Grupo de controle mede a variação do delivery. Prioridade para quem está pedindo menos. |
+| Lotar a cozinha no pico | Convite e bônus só nos horários tranquilos. Guarda-corpo de % de visitas em horário tranquilo. |
+| Benefício que destrói a margem | Trava de margem para o 2 por 1, a cortesia e o prêmio. Teto diário de benefícios. |
+| Fraude no check-in | QR assinado, palavra do dia, código do cupom válido só no dia, um 2 por 1 por cliente, alerta de aparelho com várias contas. |
+| Privacidade (LGPD) | Consentimentos separados e não marcados, benefício não depende de marketing, sem CPF, versão do consentimento guardada, só dados fictícios. |
+| Falha da API de IA | Nova tentativa automática e texto padrão para cada função. |
+| Confusão com o app oficial | Faixa fixa de protótipo, sem logo do iFood, nomes e imagens fictícios. |
 
 ---
 
 ## 14. Roteiro da demo (8 minutos)
 
-Use este roteiro para garantir que o produto tenha tudo que a apresentação precisa:
-
-1. **Problema (1 min):** o salão fica vazio em alguns horários e o cliente de delivery que mora perto nunca foi lá.
-2. **Restaurante (2 min):** Dona Márcia abre o painel, vê o mapa de calor, pede a análise ao copiloto, ajusta e aprova a campanha. Os materiais e o QR aparecem.
-3. **Cliente (2 min):** Lucas faz um pedido, vê o convite na tela de acompanhamento, compara delivery e salão, aceita. No relógio da demo, vira terça 19h, ele faz check-in pelo QR e o desconto é aplicado.
-4. **Resultados (1,5 min):** simular 4 semanas, mostrar visitas a mais, variação do delivery contra o controle e custo por visita.
-5. **Riscos e próximos passos (1,5 min):** como a IA é controlada, antifraude, LGPD e o que faria num piloto real.
+1. **Problema (1 min):** o Comer Fora é pouco conhecido (2,5 mi de 65 mi, segundo o briefing), o salão fica vazio em alguns horários e o cliente de delivery que mora perto nunca foi lá.
+2. **Cliente (2,5 min):** Lucas pede a lasanha do começo ao fim. Na tela de acompanhamento aparece o convite. Ele abre a página da Nonna Rosa, vê o 2 por 1 e o bônus da terça, salva o benefício. Nos bastidores, vira terça 19h; ele escaneia o QR, digita a palavra do dia, faz check-in, ganha o cupom com código e o primeiro selo.
+3. **Restaurante (2 min):** Dona Márcia vê o mapa de calor, pede a análise ao copiloto, ajusta o bônus e aprova. Os materiais aparecem.
+4. **Resultados (1 min):** simular 4 semanas; visitas a mais, variação do delivery contra o controle e custo por visita.
+5. **Riscos e próximos passos (1,5 min):** como a IA é controlada, antifraude, LGPD e o que vem depois: reserva de mesa integrada (Get In e Tagme), happy hour para quem pede almoço no trabalho, e a lista de restaurantes com salão que ainda não estão no Comer Fora, para o time comercial.
 
 ---
 
-## 15. Definição de pronto
-
-O projeto está pronto quando:
+## 15. Definição de pronto (Fase 2)
 
 - [ ] Qualquer pessoa abre o link e entende o que fazer sem ajuda.
-- [ ] O fluxo do cliente e o fluxo do restaurante funcionam do começo ao fim.
+- [ ] O fluxo completo do cliente (pedido, convite, benefício salvo, check-in, cupom e selo) e o fluxo do restaurante funcionam do começo ao fim.
+- [ ] As telas do cliente seguem `docs/REFERENCIAS.md` e não têm nada de demo dentro do celular.
+- [ ] Só mecânicas reais do Comer Fora: 2 por 1, cortesia, selos e código em "Meus cupons".
 - [ ] Os dados ficam guardados no banco e aparecem no painel.
 - [ ] As quatro funções de IA funcionam, e o produto continua funcionando se a IA falhar.
 - [ ] Todas as regras da seção 6 têm testes passando.
-- [ ] O painel mostra a métrica principal, o grupo de controle e o guarda-corpo do delivery.
+- [ ] O painel mostra a métrica principal, o grupo de controle e os dois guarda-corpos.
 - [ ] `docs/DECISOES.md` e `docs/PROMPTS.md` estão preenchidos.
 - [ ] Nenhum dado pessoal real, logo ou nome de restaurante real aparece no produto ou no repositório.

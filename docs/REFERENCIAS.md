@@ -170,3 +170,31 @@ Não existe guia público de tom de voz do iFood (pesquisado em 11/12/2026; as v
 - Convite salvo e check-in: cartão em forma de tíquete (recortes laterais), fundo escuro desfocado, selo de adesivo vermelho no sucesso e pílula "Só no Comer Fora".
 - Botões do lado Comer Fora em preto; vermelho fica para marca, destaques e o mundo do delivery.
 - Fotos de restaurantes substituídas por ilustrações simples ou blocos de cor com ícone, já que não podemos usar fotos reais.
+
+## Revisão de 13/12/2026: por que o protótipo ficou com "cara de IA"
+
+O Samuel achou que as telas da v1 pareciam feitas por IA, sem a identidade do iFood. Revendo os quadros e prints, as observações acima estavam certas; o problema foi **não aplicá-las**. O que a v1 errou, tela por tela:
+
+| Na v1 | O que a referência mostra | Como corrigir na v2 |
+| --- | --- | --- |
+| Botões "Demo: ..." tracejados e selos "escrito pela IA" dentro do celular | O app nunca fala de si mesmo | Tudo isso vai para o painel **Bastidores**, fora do celular |
+| Fluxo começava na sacola, com um botão "Pedir de novo" | Início, loja, item, sacola, entrega, pagamento, revisão, carregando, acompanhamento | Fluxo completo, enxuto e pré-preenchido |
+| Convite com título "Lucas, venha conhecer nosso salão" e texto explicando o porquê | Cartões da tela de acompanhamento nomeiam, não explicam ("Populares no pós-pedido") | Título curto, foto grande, fórmula do benefício ("2 por 1 no salão"), um botão |
+| Check-in em tela branca com círculo verde | Fundo escuro desfocado, cartão em forma de tíquete, selo vermelho de adesivo, "Você desbloqueou uma recompensa!" e pílula branca | Copiar a estrutura do check-in real |
+| Desconto aplicado com "mostre esta tela ao atendente" | Lista "Cupons" com foto, pílula "Só no Comer Fora", "Usar agora" e "Código: XXXXXX" | Cupom com código, em "Meus cupons" |
+| Cartões grandes, cantos muito redondos, muito espaço e muitos blocos de cor | Densidade: listas com divisórias finas, cinza `#F2F2F2` separando seções, foto de comida dando cor | Reduzir cartões e espaçamento; foto no lugar de bloco colorido |
+| Botões vermelhos também no mundo Comer Fora | Delivery é vermelho; Comer Fora é **preto** ("Check-in", "Salvar benefício"), com "Avaliar" em cinza ao lado | Separar as duas cores por mundo |
+
+### Detalhes a reproduzir na v2
+
+- **Cabeçalhos de tela:** título em caixa alta, pequeno e centralizado ("SACOLA", "CUPONS"), seta ou chevron à esquerda, ação em vermelho à direita ("Limpar").
+- **Barra fixa de rodapé no delivery:** à esquerda "Total com a entrega" pequeno e o valor em negrito com "/ 1 item"; à direita o botão vermelho ("Ver sacola", "Continuar", "Revisar pedido · R$ ...").
+- **Montagem do item:** cabeçalho de grupo em cinza claro com título, "Escolha 1 opção" e pílula preta "Obrigatório", que vira verde "Concluído". Opções com rádio à direita e preço "+ R$ 8,50" abaixo do nome.
+- **Loja:** foto de capa ocupando o topo, logo redondo sobreposto à folha branca, nome com seta, linha de nota "★ 4,8 (1,3 mil avaliações)" e a linha "Padrão · 27-42 min · R$ 14,99".
+- **Revise o seu pedido:** folha de baixo com linhas de ícone (entrega, endereço, cupom, pagamento), botão vermelho "Fazer pedido" e link vermelho "Alterar pedido".
+- **Comer Fora, página do restaurante:** "594 m · Sorvetes · $$", "Aberto agora · 10:00-21:30" em verde, botão cinza "Como chegar", abas sublinhadas, cartão do benefício com etiquetas ("Todos os dias", "Dia e Noite").
+- **Etiquetas de benefício nas fotos:** pílula verde clara com texto verde escuro ("2 por 1", "Cortesia") no canto superior esquerdo da foto.
+
+### Fotos
+
+Fotos de comida e de salão são o que dá cor ao app real. Usar fotos de banco de imagens com licença livre (massas, vinho, salão de cantina), nunca de restaurantes reais, e nada de gradiente no lugar de foto.

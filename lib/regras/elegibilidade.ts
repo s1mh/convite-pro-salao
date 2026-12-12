@@ -1,0 +1,93 @@
+// 6.2 Quem pode receber o convite depois do pedido, e quem vem primeiro.
+import { REGRAS } from "./config";
+import { fimDaValidade, proximaJanela } from "./horario";
+import type { Campanha, Verificacao } from "./tipos";
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+export type EntradaElegibilidade = {
+  agora: Date;
+  grupo: "teste" | "controle";
+  statusPedidoAtual: "confirmado" | "entregue" | "cancelado";
+  // Datas dos pedidos de delivery do cliente NESTE restaurante (pode incluir o pedido atual).
+  datasPedidos: string[];
+  distanciaKm: number;
+  campanha: Campanha | null; // campanha ativa do restaurante, se houver
+  ultimoConviteEm: string | null; // último convite que o cliente recebeu, de qualquer restaurante
+  convitesHojeDoRestaurante: number; // convites já mostrados hoje nesta campanha
+};
+
+function pedidosEntre(datas: string[], agora: Date, deDiasAtras: number, ateDiasAtras: number) {
+  return datas.filter((d) => {
+    const dias = (agora.getTime() - new Date(d).getTime()) / DIA_MS;
+    return dias >= ateDiasAtras && dias < deDiasAtras;
+  }).length;
+}
+
+// Frequência em queda: pediu menos nos últimos 30 dias do que nos 30 anteriores.
+export function frequenciaEmQueda(datasPedidos: string[], agora: Date) {
+  const j = REGRAS.convite.janelaQuedaDias;
+  const recentes = pedidosEntre(datasPedidos, agora, j, 0);
+  const anteriores = pedidosEntre(datasPedidos, agora, 2 * j, j);
+  return { emQueda: recentes < anteriores, recentes, anteriores };
+}
+
+// As 8 condições da regra 6.2. Todas precisam ser verdadeiras.
+export function verificarElegibilidade(e: EntradaElegibilidade) {
+  const c = REGRAS.convite;
+  const pedidos60 = pedidosEntre(e.datasPedidos, e.agora, c.janelaPedidosDias, 0);
+  const campanhaValida = !!e.campanha && e.campanha.status === "ativa" && !!e.campanha.aprovada_em;
+  const fim = e.campanha ? fimDaValidade(e.campanha) : null;
+  const vigente = campanhaValida && !!fim && fim > e.agora;
+  const janela = vigente ? proximaJanela(e.agora, e.campanha!, c.horizonteDias) : null;
+  const diasDesdeUltimo = e.ultimoConviteEm ? (e.agora.getTime() - new Date(e.ultimoConviteEm).getTime()) / DIA_MS : Infinity;
+
+  const verificacoes: Verificacao[] = [
+    { regra: "grupo_teste", ok: e.grupo === "teste", detalhe: e.grupo === "teste" ? "Cliente no grupo de teste" : "Cliente no grupo de controle: não recebe convite" },
+    { regra: "pedido_confirmado", ok: e.statusPedidoAtual !== "cancelado", detalhe: e.statusPedidoAtual !== "cancelado" ? "Pedido de hoje confirmado" : "Pedido de hoje cancelado" },
+    {
+      regra: "pedidos_recentes",
+      ok: pedidos60 >= c.pedidosMinimos,
+      detalhe: `${pedidos60} pedido(s) deste restaurante nos últimos ${c.janelaPedidosDias} dias (mínimo ${c.pedidosMinimos})`,
+    },
+    {
+      regra: "distancia",
+      ok: e.distanciaKm <= c.distanciaMaximaKm,
+      detalhe: `Mora a ${e.distanciaKm.toFixed(1).replace(".", ",")} km (máximo ${c.distanciaMaximaKm} km)`,
+    },
+    { regra: "campanha_ativa", ok: vigente, detalhe: vigente ? "Restaurante com campanha ativa e aprovada" : "Restaurante sem campanha ativa e aprovada" },
+    {
+      regra: "horario_proximo",
+      ok: !!janela,
+      detalhe: janela ? `Próximo horário tranquilo em ${janela.data}` : `Nenhum horário da campanha nos próximos ${c.horizonteDias} dias`,
+    },
+    {
+      regra: "intervalo_convites",
+      ok: diasDesdeUltimo >= c.intervaloEntreConvitesDias,
+      detalhe:
+        diasDesdeUltimo >= c.intervaloEntreConvitesDias
+          ? `Nenhum convite nos últimos ${c.intervaloEntreConvitesDias} dias`
+          : `Já recebeu um convite há ${Math.floor(diasDesdeUltimo)} dia(s)`,
+    },
+    {
+      regra: "limite_diario",
+      ok: !!e.campanha && e.convitesHojeDoRestaurante < e.campanha.limite_diario,
+      detalhe: e.campanha
+        ? `${e.convitesHojeDoRestaurante} de ${e.campanha.limite_diario} convites usados hoje`
+        : "Sem campanha, sem limite diário",
+    },
+  ];
+  return { elegivel: verificacoes.every((v) => v.ok), verificacoes, proximaJanela: janela };
+}
+
+// Quando há mais elegíveis que convites, quem pede cada vez menos vem primeiro.
+// Empate: quem mais pediu nos últimos 60 dias; depois o id, para o resultado ser sempre o mesmo.
+export function priorizar<T extends { id: string; datasPedidos: string[] }>(candidatos: T[], vagas: number, agora: Date) {
+  const comInfo = candidatos.map((c) => ({
+    c,
+    queda: frequenciaEmQueda(c.datasPedidos, agora).emQueda,
+    total: pedidosEntre(c.datasPedidos, agora, REGRAS.convite.janelaPedidosDias, 0),
+  }));
+  comInfo.sort((a, b) => Number(b.queda) - Number(a.queda) || b.total - a.total || a.c.id.localeCompare(b.c.id));
+  return comInfo.slice(0, Math.max(0, vagas)).map((x) => x.c);
+}

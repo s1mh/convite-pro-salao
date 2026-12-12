@@ -2,6 +2,9 @@
 // Função pura: mesma semente e mesma data de referência geram os mesmos dados.
 // Nenhum nome, endereço ou marca real. Coordenadas aproximadas de Osasco.
 
+import { distanciaKm } from "../../lib/regras/distancia";
+import { sortearGrupo } from "../../lib/regras/grupo";
+
 export type Restaurante = {
   id: string;
   nome: string;
@@ -69,15 +72,7 @@ export function deslocar(lat: number, lng: number, km: number, graus: number) {
   return { latitude: arred(lat + dLat, 6), longitude: arred(lng + dLng, 6) };
 }
 
-// Distância em km entre dois pontos (fórmula de haversine).
-export function distanciaKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
-  const R = 6371;
-  const rad = (g: number) => (g * Math.PI) / 180;
-  const dLat = rad(b.latitude - a.latitude);
-  const dLng = rad(b.longitude - a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
+export { distanciaKm };
 
 // Centro fictício da demo (região central de Osasco). A Forno da Vila fica aqui.
 const CENTRO = { latitude: -23.5329, longitude: -46.7917 };
@@ -252,7 +247,7 @@ export function gerarDados(referencia: Date, semente = SEMENTE) {
       id: `cli_${String(i).padStart(3, "0")}`,
       primeiro_nome: s.item(NOMES),
       ...deslocar(CENTRO.latitude, CENTRO.longitude, km, s.entre(0, 360)),
-      grupo: s.numero() < 0.8 ? "teste" : "controle",
+      grupo: sortearGrupo(s.numero()), // 80% teste, 20% controle (regra 6.6)
       device_id: `disp_${String(i).padStart(3, "0")}`,
     });
   }

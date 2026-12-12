@@ -99,3 +99,25 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - **Lucas forçado no grupo de teste.** Os outros 299 clientes são sorteados (80/20). Sem isso, a demo poderia cair no grupo de controle e não mostrar o convite.
 - **Quatro clientes no mesmo aparelho** (`disp_compartilhado_01`), para demonstrar o alerta de check-in suspeito (6.5).
 - **Campanhas, convites, check-ins, consentimentos e logs de IA começam vazios.** Eles nascem do fluxo das próximas etapas.
+
+## 11/12/2026: Etapa 3, regras de negócio
+
+**Decisões do Samuel:**
+- **QR fixo e impresso**, no lugar do token que muda a cada 60 segundos (regra 6.5 original). Motivo: o restaurante imprime o QR uma vez e cola na mesa, sem precisar de uma tela por mesa. Para compensar:
+  - O QR leva uma assinatura HMAC do id da mesa com o `QR_SECRET`. Ninguém consegue montar um QR válido para outra mesa ou outro restaurante.
+  - Uma foto do QR usada de casa não dá vantagem: o desconto só vale na conta paga no salão, só no horário do convite e uma vez por campanha. Quem faz check-in de casa só gasta o próprio convite.
+  - Continuam valendo o teto diário de usos e o alerta de aparelho com várias contas.
+- **Check-in suspeito só gera alerta.** Quando o aparelho passa de 3 contas no dia, o check-in é marcado e aparece no painel, mas o desconto não é bloqueado (pode ser um casal no mesmo celular). Fica em `REGRAS.checkin.suspeitoBloqueiaDesconto`, para mudar na hora.
+- **Faixa ociosa hora a hora.** Uma campanha só é aprovada se **cada** hora da faixa estiver abaixo de 40%. A média da faixa não basta.
+
+**Decisões de implementação:**
+- **Uma função pura por regra** em `lib/regras/`, sem banco e sem IA. Cada verificação devolve o motivo em texto, que é o que o copiloto e as telas vão mostrar.
+- **Todos os números em `lib/regras/config.ts`.**
+- **Dia e hora calculados sempre no fuso de São Paulo.** O servidor na Vercel roda em UTC, e terça 19h em São Paulo é 22h UTC.
+- **A faixa da campanha inclui o início e exclui o fim.** "Das 18h às 20h" vale de 18:00 a 19:59.
+- **A validade da campanha conta a partir da aprovação.** Exemplo: aprovada em 11/12 com 21 dias, vale até 01/01.
+- **A sugestão de desconto da IA é arredondada para baixo, em reais inteiros, e limitada ao menor entre o teto e o limite da margem.** Com a Forno da Vila: limite da margem de R$ 17,60, sugestão de R$ 25 vira R$ 17.
+- **Desempate na prioridade:** primeiro quem pede cada vez menos, depois quem mais pediu em 60 dias, depois o id, para o resultado ser sempre o mesmo.
+- **Check-in fora do horário registra a visita, mas não dá desconto,** e a mensagem diz quando é o próximo horário do convite.
+- **O seed usa as mesmas funções das regras** (sorteio de grupo e distância).
+- **Testes com Vitest:** `npm test`, 76 testes.

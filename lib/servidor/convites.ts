@@ -123,6 +123,19 @@ export async function conviteDepoisDoPedido(pedidoId: string, agora: Date) {
     ultimoConviteEm: ultimo,
     convitesHojeDoRestaurante: hoje,
   });
+  // Quem passaria em todas as regras menos a do grupo entra na base de comparação
+  // teste x controle (seção 10). O controle continua sem receber o convite.
+  const passariaSemGrupo = r.verificacoes.every((v) => v.ok || v.regra === "grupo_teste");
+  if (passariaSemGrupo && campanha)
+    ou(
+      await db()
+        .from("elegiveis")
+        .upsert(
+          { customer_id: cliente.id, campaign_id: campanha.id, restaurant_id: restaurante.id, grupo: cliente.grupo, criado_em: agora.toISOString() },
+          { onConflict: "customer_id,campaign_id", ignoreDuplicates: true },
+        ),
+      "registrar elegível",
+    );
   if (!r.elegivel || !campanha) return { convite: null, verificacoes: r.verificacoes };
 
   const convite = await gravarConvite({ campanha, cliente, restaurante, origem: "pos_pedido", pedidoId, pedidos60: datas.length, agora });

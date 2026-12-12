@@ -59,6 +59,12 @@ O que mudou: primeira versão. O CLAUDE.md não traz o texto deste prompt, entã
 Proteções no código: no máximo 4 frases; só pode citar números que recebeu (e os da campanha).
 Como foi testado: testes de `conferirNumeros`; sem chave, o botão mostra o resumo padrão.
 
+### Resumo semanal v2 (12/12/2026)
+O que mudou: o prompt ganhou o período (últimas 4 semanas), uma frase explicando o grupo de controle, a ordem do que dizer primeiro (visitas a mais e delivery) e a regra de avisar quando os dados são simulados.
+Por quê: na Etapa 6 o painel passou a comparar teste e controle. Com os números novos e sem essa explicação, a IA não saberia o que é "grupo de controle" nem que tudo ali é simulado.
+Proteções no código: as mesmas da v1. A conferência de números aceita também o valor sem sinal ("caiu 3%" para -0,03) e os números do período (4 semanas, 28 e 30 dias).
+Como foi testado: com os dados simulados da Forno da Vila, a IA citou as 2 visitas a mais, as taxas de 8% e 0%, a queda leve do delivery, o custo por visita e o check-in suspeito. Disse que os dados são simulados e que a amostra é pequena. Passou na primeira tentativa.
+
 Modelo de registro:
 
 ```

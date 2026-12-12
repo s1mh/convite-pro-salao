@@ -37,9 +37,14 @@ export function MenuRestaurante() {
       <Link href="/cliente" className="mt-auto flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-cinza hover:bg-cinza-claro/60">
         <Smartphone size={14} /> Ver como cliente (Lucas)
       </Link>
-      <Link href="/" className="px-3 py-1 text-xs text-cinza underline">
-        Início
-      </Link>
+      <div className="flex gap-3 px-3 py-1 text-xs text-cinza">
+        <Link href="/demo" className="underline">
+          Modo demo
+        </Link>
+        <Link href="/" className="underline">
+          Início
+        </Link>
+      </div>
     </aside>
   );
 }

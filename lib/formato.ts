@@ -48,3 +48,11 @@ const SIGLAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 export function siglaDia(dia: number) {
   return SIGLAS[dia];
 }
+
+// 0,124 vira "12%". Com sinal: -0,01 vira "−1,0%".
+export function pct(valor: number | null, { sinal = false, casas = 0 } = {}) {
+  if (valor === null || !Number.isFinite(valor)) return "–";
+  const texto = Math.abs(valor * 100).toFixed(casas).replace(".", ",") + "%";
+  if (!sinal) return (valor < 0 ? "−" : "") + texto;
+  return (valor > 0 ? "+" : valor < 0 ? "−" : "") + texto;
+}

@@ -31,10 +31,6 @@ export async function Palco({ children, fundo = "bg-white" }: { children: ReactN
 }
 
 function BarraDemo({ momento, simulado }: { momento: Date; simulado: boolean }) {
-  const real = new Date();
-  // Próximos 7 dias a partir de hoje (data real), para escolher no relógio.
-  const dias = Array.from({ length: 8 }, (_, i) => momentoLocal(new Date(real.getTime() + i * 86400000)));
-  const atual = momentoLocal(momento);
   const segredo = process.env.QR_SECRET;
   return (
     <div className="flex w-full max-w-[760px] flex-wrap items-center justify-center gap-x-4 gap-y-2 px-3 pt-3 text-xs text-cinza sm:pt-0">
@@ -51,30 +47,44 @@ function BarraDemo({ momento, simulado }: { momento: Date; simulado: boolean }) 
             QR da mesa 7
           </Link>
         )}
+        <Link href="/demo" className="underline-offset-2 hover:underline">
+          Modo demo
+        </Link>
       </nav>
-      <form action={definirRelogio} className="flex items-center gap-1.5">
-        <span className={simulado ? "font-semibold text-tinta" : ""}>Relógio:</span>
-        <select name="data" defaultValue={atual.data} className="rounded border border-cinza-linha bg-white px-1 py-0.5 text-tinta" aria-label="Dia">
-          {dias.map((d) => (
-            <option key={d.data} value={d.data}>
-              {siglaDia(d.dia)} {dataCurta(`${d.data}T12:00:00-03:00`)}
-            </option>
-          ))}
-        </select>
-        <select name="hora" defaultValue={atual.hora} className="rounded border border-cinza-linha bg-white px-1 py-0.5 text-tinta" aria-label="Hora">
-          {HORAS_ABERTO_DEMO.map((h) => (
-            <option key={h} value={h}>
-              {String(h).padStart(2, "0")}:00
-            </option>
-          ))}
-        </select>
-        <button className="rounded bg-tinta px-2 py-0.5 font-medium text-white">Mudar</button>
-        {simulado && (
-          <button name="real" value="1" className="underline-offset-2 hover:underline">
-            Hora real
-          </button>
-        )}
-      </form>
+      <FormRelogio momento={momento} simulado={simulado} />
     </div>
+  );
+}
+
+// Relógio da demo: escolhe dia e hora simulados (por exemplo, terça 19h) para testar o check-in.
+export function FormRelogio({ momento, simulado }: { momento: Date; simulado: boolean }) {
+  const real = new Date();
+  // Próximos 7 dias a partir de hoje (data real), para escolher no relógio.
+  const dias = Array.from({ length: 8 }, (_, i) => momentoLocal(new Date(real.getTime() + i * 86400000)));
+  const atual = momentoLocal(momento);
+  return (
+    <form action={definirRelogio} className="flex items-center gap-1.5">
+      <span className={simulado ? "font-semibold text-tinta" : ""}>Relógio:</span>
+      <select name="data" defaultValue={atual.data} className="rounded border border-cinza-linha bg-white px-1 py-0.5 text-tinta" aria-label="Dia">
+        {dias.map((d) => (
+          <option key={d.data} value={d.data}>
+            {siglaDia(d.dia)} {dataCurta(`${d.data}T12:00:00-03:00`)}
+          </option>
+        ))}
+      </select>
+      <select name="hora" defaultValue={atual.hora} className="rounded border border-cinza-linha bg-white px-1 py-0.5 text-tinta" aria-label="Hora">
+        {HORAS_ABERTO_DEMO.map((h) => (
+          <option key={h} value={h}>
+            {String(h).padStart(2, "0")}:00
+          </option>
+        ))}
+      </select>
+      <button className="rounded bg-tinta px-2 py-0.5 font-medium text-white">Mudar</button>
+      {simulado && (
+        <button name="real" value="1" className="underline-offset-2 hover:underline">
+          Hora real
+        </button>
+      )}
+    </form>
   );
 }

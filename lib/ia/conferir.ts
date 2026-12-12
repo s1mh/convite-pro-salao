@@ -67,7 +67,7 @@ export function conferirNumeros(texto: string, permitidos: number[]) {
   const aceitos = new Set<number>();
   for (const n of permitidos) {
     if (!Number.isFinite(n)) continue;
-    for (const v of [n, n * 100]) {
+    for (const v of [n, n * 100, Math.abs(n), Math.abs(n * 100)]) { // "caiu 1%" para -0,01
       aceitos.add(Math.round(v * 100) / 100);
       aceitos.add(Math.round(v));
       aceitos.add(Math.round(v * 10) / 10);

@@ -72,7 +72,7 @@ const mediaFaixa = (ocupacoes: Ocupacao[], dia: number, inicio: number, fim: num
 };
 
 // Sugestão feita só pelo código, usada quando a IA falha.
-function diagnosticoPadrao(r: Restaurante, ocupacoes: Ocupacao[], descontoMaximo: number): Omit<Diagnostico, "ajustes" | "usouFallback"> {
+export function diagnosticoPadrao(r: Restaurante, ocupacoes: Ocupacao[], descontoMaximo: number): Omit<Diagnostico, "ajustes" | "usouFallback"> {
   // Prefere o horário de jantar (18h às 22h), quando o salão costuma ter movimento;
   // só usa outros horários se não houver nenhuma faixa vazia no jantar.
   const todas = faixasOciosas(ocupacoes);

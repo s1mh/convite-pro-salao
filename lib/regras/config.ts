@@ -42,6 +42,28 @@ export const REGRAS = {
     percentualTeste: 0.8,
   },
 
+  // Seção 10: painel de resultados.
+  resultados: {
+    janelaVisitaDias: 30, // visita conta se o check-in acontece até 30 dias depois do convite
+    alertaDeliveryAbaixoDe: -0.05, // delivery do teste mais de 5% abaixo do controle: alerta
+    amostraMinimaControle: 30, // com menos clientes no controle, o painel avisa que é cedo para concluir e não dispara o alerta
+    semanaAtivaDias: 7, // restaurante ativo: campanha aprovada e 1 check-in nos últimos 7 dias
+  },
+
+  // 8.3 Simulador "Simular 4 semanas" (decisões do Samuel: taxas conservadoras, todos os restaurantes com salão).
+  simulador: {
+    semanas: 4,
+    semente: 2027, // mesmo sorteio a cada simulação, para a demo ser previsível
+    taxaAceite: 0.3, // quem recebe o convite e salva
+    taxaVisita: 0.4, // quem salvou e visita o salão em até 30 dias
+    taxaEspontanea: 0.03, // visita sem convite em 30 dias, nos dois grupos
+    taxaSegundaVisita: 0.25, // quem visitou e volta
+    // Efeito do convite no delivery de quem recebeu: -0.01 = 1% dos pedidos a menos.
+    // Mude para -0.08 e simule de novo para ver o alerta do guarda-corpo.
+    efeitoDelivery: -0.01,
+    descontoMaximoPadrao: 20, // teto usado nas campanhas simuladas dos outros restaurantes
+  },
+
   // 6.7 Consentimento (LGPD).
   consentimento: {
     versaoTexto: "v1-2026-12",

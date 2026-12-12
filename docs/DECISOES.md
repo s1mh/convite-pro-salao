@@ -159,3 +159,25 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - **Se a IA recusar o pedido, usamos o texto padrão.** Não há troca automática de modelo.
 - **O quadro de regras do copiloto roda a mesma função (`validarCampanha`) na tela e no servidor.** A tela confere enquanto a Dona Márcia edita, e o servidor confere de novo antes de gravar.
 - **QR das mesas:** fixo e assinado com `QR_SECRET` (o mesmo da Etapa 4), em SVG gerado no servidor, pronto para imprimir.
+
+## 12/12/2026: Etapa 6, resultados e modo demo
+
+**Decisões do Samuel:**
+- **Efeito do convite no delivery: quase nenhum, e configurável.** Por padrão, o grupo de teste pede 1% menos delivery (`REGRAS.simulador.efeitoDelivery = -0.01`). Mudar para -0,08 faz o painel mostrar cerca de -7% e acender o alerta, para mostrar o guarda-corpo funcionando.
+- **A simulação cobre todos os restaurantes com salão.** A Forno da Vila usa a campanha ativa dela; os outros usam a campanha que o diagnóstico sem IA sugeriria.
+- **Taxas conservadoras:** 30% salvam o convite, 40% de quem salvou visita em até 30 dias, 3% visitam sem convite (nos dois grupos) e 25% de quem visitou volta. Tudo em `REGRAS.simulador`.
+
+**Decisões de implementação:**
+- **Tabela nova `elegiveis`:** quem passou em todas as regras do convite, menos a do grupo. É a base da comparação teste x controle: os dois grupos passaram pelas mesmas regras, e só o teste recebeu o convite. O fluxo ao vivo (pedido do cliente) também grava nela.
+- **O simulador passa os pedidos reais do seed, das últimas 4 semanas, pelas mesmas regras do produto** (`verificarElegibilidade`). O sorteio decide só o comportamento do cliente (salvar, visitar, voltar). Ele é previsível: a mesma semente dá o mesmo resultado.
+- **Na simulação, cada cliente recebe no máximo um convite por campanha.** Fica mais simples de ler o funil e não muda a conta da taxa de visita.
+- **O Lucas fica fora da simulação**, para o fluxo ao vivo da demo continuar funcionando.
+- **As campanhas simuladas ficam "pausadas" e marcadas como `simulado`.** Assim não interferem na campanha ativa de verdade, e o botão "Simular 4 semanas" pode apagar e refazer tudo sem tocar no resto.
+- **Todo número que vem da simulação aparece com a etiqueta "simulado"** no painel.
+- **Guarda-corpo do delivery:** cada cliente é comparado com ele mesmo. Para cada um, contamos os pedidos depois do convite e o que ele teria pedido no ritmo das 4 semanas anteriores. A variação é (teste: pedidos/esperado) dividido por (controle: pedidos/esperado), menos 1. A primeira versão comparava ritmos médios dos grupos e dava -28% só por ruído, com o efeito configurado em -1%.
+- **O efeito no delivery é aplicado pela soma de cada grupo, sem sorteio por cliente.** Com um grupo de controle de ~30 clientes, o sorteio por cliente gerava variações de ±20% só por acaso, o que confundiria a apresentação. Os pedidos do seed depois do convite são marcados como `removido_simulacao` e o simulador gera os novos no ritmo de cada cliente. O mesmo vale para as visitas espontâneas.
+- **O alerta do delivery só dispara com pelo menos 30 clientes no controle** (`amostraMinimaControle`). Abaixo disso, o painel mostra o número e avisa que é cedo para concluir. Na Forno da Vila sozinha, o controle tem só 8 clientes.
+- **"Restaurantes ativos"** (seção 10) aparece só na visão iFood do modo demo: para a Dona Márcia, o número é sempre dela.
+- **O resumo semanal agora recebe os números do painel novo** (visitas a mais, teste x controle, delivery, custo) e o prompt passou para a v2.
+- **O simulador usa a hora do relógio da demo**, a mesma que o painel usa.
+- **"Resetar dados" faz o mesmo que o `npm run seed`** e volta o relógio para a hora real.

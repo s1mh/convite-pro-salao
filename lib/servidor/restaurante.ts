@@ -11,7 +11,7 @@ import { db, ou } from "./supabase";
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 // O Supabase devolve no máximo 1000 linhas por vez: buscamos em páginas.
-async function todas<T>(consulta: (de: number, ate: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>, contexto: string) {
+export async function todas<T>(consulta: (de: number, ate: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>, contexto: string) {
   const linhas: T[] = [];
   for (let de = 0; ; de += 1000) {
     const pagina = ou(await consulta(de, de + 999), contexto);

@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { analisarSalao } from "@/lib/ia/diagnostico";
 import { gerarMateriais } from "@/lib/ia/materiais";
-import { resumirSemana } from "@/lib/ia/resumo";
+import { resumirSemana, type Numero } from "@/lib/ia/resumo";
+import { carregarResultados } from "@/lib/servidor/simulacao";
 import { buscarOcupacao, buscarRestaurante, campanhaAtiva, RESTAURANTE_DEMO } from "@/lib/servidor/dados";
 import { agora } from "@/lib/servidor/relogio";
-import { aprovarCampanha, clientesProximos, numerosDaSemana, salvarMateriais } from "@/lib/servidor/restaurante";
+import { aprovarCampanha, clientesProximos, salvarMateriais } from "@/lib/servidor/restaurante";
 
 async function restauranteDemo() {
   const r = await buscarRestaurante(RESTAURANTE_DEMO);
@@ -54,15 +55,19 @@ export async function gerarMateriaisDeNovo() {
 export async function resumirMinhaSemana() {
   const r = await restauranteDemo();
   const momento = await agora();
-  const [campanha, n] = await Promise.all([campanhaAtiva(r.id, momento), numerosDaSemana(r, momento)]);
-  return resumirSemana(r.nome, campanha, [
-    { rotulo: "Convites mostrados", valor: n.convitesMostrados },
-    { rotulo: "Convites salvos pelo cliente", valor: n.convitesAceitos },
-    { rotulo: "Check-ins no salão", valor: n.checkins },
-    { rotulo: "Check-ins de quem tinha convite", valor: n.checkinsComConvite },
-    { rotulo: "Check-ins em horário ocioso", valor: n.checkinsOciosos },
-    { rotulo: "Descontos usados", valor: n.descontosUsados },
+  const [campanha, n] = await Promise.all([campanhaAtiva(r.id, momento), carregarResultados(momento, r.id)]);
+  // A IA recebe só números prontos, calculados pelo código (seção 7.4).
+  const numeros: Numero[] = [
+    { rotulo: "Visitas a mais geradas pelo convite", valor: n.visitasAMais ?? 0 },
+    { rotulo: "Taxa de visita de quem recebeu o convite", valor: n.teste.taxaVisita ?? 0, formato: "pct" },
+    { rotulo: "Taxa de visita do grupo de controle (sem convite)", valor: n.controle.taxaVisita ?? 0, formato: "pct" },
+    { rotulo: "Variação do delivery de quem recebeu, contra o controle", valor: n.variacaoDelivery ?? 0, formato: "pct" },
+    { rotulo: "Clientes que receberam o convite", valor: n.funil.convidados },
+    { rotulo: "Clientes que salvaram o convite", valor: n.funil.salvaram },
+    { rotulo: "Visitas em horário ocioso", valor: n.eficiencia.taxa ?? 0, formato: "pct" },
     { rotulo: "Total dado em descontos", valor: n.totalDescontos, formato: "reais" },
+    { rotulo: "Custo por visita a mais", valor: n.custoPorVisitaAMais ?? 0, formato: "reais" },
     { rotulo: "Check-ins suspeitos", valor: n.suspeitos.length },
-  ]);
+  ];
+  return resumirSemana(r.nome, campanha, numeros, { semanas: n.dias / 7, simulado: n.simulado });
 }

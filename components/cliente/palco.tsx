@@ -1,7 +1,7 @@
 // Regra de ouro (seção 9): o app de um lado, os bastidores do outro.
 // Dentro do celular, só o que o app real mostraria. Ao lado, o que o sistema decidiu e por quê,
 // o roteiro guiado, os cenários, o relógio, os atalhos e as falhas da demo.
-import { Clock, FlaskConical, MapPin, QrCode, RotateCcw, Store } from "lucide-react";
+import { ArrowLeft, Clock, FlaskConical, MapPin, Monitor, QrCode, RotateCcw, Store } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -114,6 +114,14 @@ function Bastidores({
 
   return (
     <div className="space-y-3 font-sans text-[13px] text-zinc-800">
+      <div className="flex items-center justify-between gap-2">
+        <Link href="/" className="flex items-center gap-1.5 rounded-lg px-1 py-1 font-medium text-zinc-600 hover:text-zinc-900">
+          <ArrowLeft size={14} /> Início do case
+        </Link>
+        <Link href="/restaurante" className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-zinc-500 hover:text-zinc-900">
+          <Monitor size={13} /> Lado do restaurante
+        </Link>
+      </div>
       {passo && <Roteiro numero={indice + 1} total={total} faca={passo.faca} repare={passo.repare} />}
 
       <div className="rounded-xl bg-white p-4">

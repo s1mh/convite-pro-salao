@@ -23,7 +23,7 @@ A ideia central: o iFood é o único que sabe, ao mesmo tempo, **quem pede de qu
 
 > Protótipo de case para o processo seletivo GenAI 2027 do iFood (trilha AI Builder). Todos os dados são fictícios. Não é um produto oficial do iFood e não usa nenhum dado interno da empresa.
 
-**Protótipo no ar:** [LINK_DO_DEPLOY](LINK_DO_DEPLOY)
+**Protótipo no ar:** [convite-pro-salao.vercel.app](https://convite-pro-salao.vercel.app)
 
 ### Como é por dentro
 
@@ -146,7 +146,7 @@ The core idea: iFood is the only one that knows, at the same time, **who orders 
 
 > Case prototype for iFood's GenAI 2027 hiring process (AI Builder track). All data is fictitious. This is not an official iFood product and uses no internal company data.
 
-**Live prototype:** [LINK_DO_DEPLOY](LINK_DO_DEPLOY)
+**Live prototype:** [convite-pro-salao.vercel.app](https://convite-pro-salao.vercel.app)
 
 ### What it does
 

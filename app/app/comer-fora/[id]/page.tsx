@@ -17,6 +17,7 @@ import {
   buscarOcupacao,
   buscarRestaurante,
   campanhaAtiva,
+  visitanteDoCliente,
   cartelaAberta,
   conviteAberto,
   totalDoPedido,
@@ -32,7 +33,7 @@ export default async function ComerFora({ params }: PageProps<"/app/comer-fora/[
   const [restaurante, cliente, campanha, cardapio, uso, cartela, pedido, ocupacao, momento] = await Promise.all([
     buscarRestaurante(id),
     buscarCliente(clienteId),
-    campanhaAtiva(id),
+    campanhaAtiva(id, visitanteDoCliente(clienteId)),
     buscarCardapio(id),
     usoDoisPorUm(clienteId, id),
     cartelaAberta(clienteId, id),

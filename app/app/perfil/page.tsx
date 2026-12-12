@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Palco } from "@/components/cliente/palco";
 import { Foto, Logo } from "@/components/cliente/pecas";
 import { dataCurta, siglaDia } from "@/lib/formato";
-import { buscarCardapio, buscarCliente, buscarRestaurante, campanhaAtiva, cartelaAberta, checkinsDoCliente, convitesDoCliente, RESTAURANTE_DEMO } from "@/lib/servidor/dados";
+import { buscarCardapio, buscarCliente, buscarRestaurante, campanhaAtiva, cartelaAberta, checkinsDoCliente, convitesDoCliente, RESTAURANTE_DEMO, visitanteDoCliente } from "@/lib/servidor/dados";
 import { agora } from "@/lib/servidor/relogio";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
@@ -15,7 +15,7 @@ export default async function Perfil() {
   const ids = [...new Set([RESTAURANTE_DEMO, ...checkins.map((c) => c.restaurant_id)])];
   const lojas = await Promise.all(
     ids.map(async (r) => {
-      const [restaurante, cartela, campanha, cardapio] = await Promise.all([buscarRestaurante(r), cartelaAberta(id, r), campanhaAtiva(r), buscarCardapio(r)]);
+      const [restaurante, cartela, campanha, cardapio] = await Promise.all([buscarRestaurante(r), cartelaAberta(id, r), campanhaAtiva(r, visitanteDoCliente(id)), buscarCardapio(r)]);
       const ultima = checkins.find((c) => c.restaurant_id === r);
       return { restaurante, cartela, campanha, cardapio, ultima };
     }),

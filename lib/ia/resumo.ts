@@ -17,17 +17,17 @@ export function resumoPadrao(numeros: Numero[], semanas = 4) {
   const linhas = numeros.slice(0, 3).map((n) => `${n.rotulo.toLowerCase()}: ${mostrar(n)}`);
   return {
     resumo: `Nas últimas ${semanas} semanas, ${linhas.join("; ")}.`,
-    sugestao: "Deixe a campanha rodar mais alguns dias antes de mudar o desconto.",
+    sugestao: "Deixe a campanha rodar mais alguns dias antes de mudar as ofertas.",
   };
 }
 
 export async function resumirSemana(nome: string, campanha: Campanha | null, numeros: Numero[], periodo: { semanas: number; simulado: boolean }) {
   const descricaoCampanha = campanha
-    ? `${listaDias(campanha.dias)}, das ${faixaHoras(campanha.hora_inicio, campanha.hora_fim)}, ${reais(campanha.desconto_reais)} por visita, até ${campanha.limite_diario} convites por dia`
+    ? `${listaDias(campanha.dias)}, das ${faixaHoras(campanha.hora_inicio, campanha.hora_fim)}, 2 por 1 na primeira visita, ${campanha.bonus_tipo === "cortesia" ? "cortesia" : "selo em dobro"} no horário tranquilo, cartela de ${campanha.selos_cartela} selos, até ${campanha.limite_diario} convites por dia`
     : "Sem campanha ativa";
   const permitidos = [
     ...numeros.map((n) => n.valor),
-    ...(campanha ? [campanha.desconto_reais, campanha.hora_inicio, campanha.hora_fim, campanha.limite_diario, campanha.validade_dias] : []),
+    ...(campanha ? [campanha.hora_inicio, campanha.hora_fim, campanha.limite_diario, campanha.selos_cartela] : []),
     7, // "7 dias"
     periodo.semanas, periodo.semanas * 7, 30, // "4 semanas", "28 dias", "30 dias"
   ];

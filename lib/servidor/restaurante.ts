@@ -1,14 +1,32 @@
-// Consultas e gravações do lado do restaurante (painel, copiloto, materiais, resultados).
+// Consultas e gravações do lado do restaurante (painel, copiloto, materiais).
+// A campanha aprovada por um testador vale só para ele (coluna campaigns.visitante).
 import "server-only";
 import { REGRAS } from "@/lib/regras/config";
-import { distanciaKm } from "@/lib/regras/distancia";
 import { validarCampanha, type CampanhaEditavel } from "@/lib/regras/campanha";
-import type { Campanha, Ocupacao } from "@/lib/regras/tipos";
-import type { Materiais } from "@/lib/ia/materiais";
-import { buscarCampanha, type Cliente, type Item, type Mesa, type Restaurante } from "./dados";
+import { distanciaKm } from "@/lib/regras/distancia";
+import type { Financeiro } from "@/lib/regras/tipos";
+import { buscarCardapio, buscarOcupacao, buscarRestaurante, RESTAURANTE_DEMO, type CampanhaCompleta, type Cliente, type Mesa, type Restaurante } from "./dados";
 import { db, ou } from "./supabase";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
+
+// Texto dos materiais do salão (7.2), guardado em campaigns.materiais.
+export type MateriaisSalao = {
+  roteiro_garcom: string;
+  recado: string;
+  crm: string;
+  usou_fallback: boolean;
+  versao: string;
+  gerado_em: string;
+};
+
+export async function restauranteDemo() {
+  const r = await buscarRestaurante(RESTAURANTE_DEMO);
+  if (!r) throw new Error("Restaurante da demo não encontrado. Rode o seed.");
+  return r;
+}
+
+export const financeiro = (r: Restaurante): Financeiro => ({ ticket_mesa: r.ticket_mesa ?? 0, custo_mesa: r.custo_mesa ?? 0, margem_minima: r.margem_minima });
 
 // O Supabase devolve no máximo 1000 linhas por vez: buscamos em páginas.
 export async function todas<T>(consulta: (de: number, ate: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>, contexto: string) {
@@ -20,97 +38,102 @@ export async function todas<T>(consulta: (de: number, ate: number) => PromiseLik
   }
 }
 
-// Clientes de delivery a até 3 km com 2 ou mais pedidos em 60 dias (entrada do copiloto).
+// Clientes de delivery que a regra 6.2 alcançaria (2+ pedidos em 60 dias, até 3 km),
+// separados em primeira visita e volta. Entrada do copiloto. Sem as cópias dos visitantes.
 export async function clientesProximos(r: Restaurante, agora: Date) {
   const desde = new Date(agora.getTime() - REGRAS.convite.janelaPedidosDias * DIA_MS).toISOString();
-  const [pedidos, clientes] = await Promise.all([
+  const [pedidos, clientes, checkins] = await Promise.all([
     todas<{ customer_id: string }>(
-      (de, ate) => db().from("delivery_orders").select("customer_id").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").range(de, ate),
+      (de, ate) =>
+        db().from("delivery_orders").select("customer_id").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").range(de, ate),
       "pedidos do restaurante",
     ),
-    todas<Cliente>((de, ate) => db().from("customers").select("*").not("id", "like", "cli_v_%").range(de, ate) /* sem as cópias do Lucas dos visitantes */, "clientes"),
+    todas<Cliente>((de, ate) => db().from("customers").select("*").not("id", "like", "cli_v_%").range(de, ate), "clientes"),
+    todas<{ customer_id: string }>((de, ate) => db().from("checkins").select("customer_id").eq("restaurant_id", r.id).not("customer_id", "like", "cli_v_%").range(de, ate), "check-ins"),
   ]);
   const porCliente = new Map<string, number>();
   for (const p of pedidos) porCliente.set(p.customer_id, (porCliente.get(p.customer_id) ?? 0) + 1);
-  return clientes.filter(
-    (c) => (porCliente.get(c.id) ?? 0) >= REGRAS.convite.pedidosMinimos && distanciaKm(c, r) <= REGRAS.convite.distanciaMaximaKm,
-  ).length;
+  const jaVieram = new Set(checkins.map((c) => c.customer_id));
+  const alcance = clientes.filter((c) => (porCliente.get(c.id) ?? 0) >= REGRAS.convite.pedidosMinimos && distanciaKm(c, r) <= REGRAS.convite.distanciaMaximaKm);
+  return {
+    primeiraVisita: alcance.filter((c) => !jaVieram.has(c.id)).length,
+    volta: alcance.filter((c) => jaVieram.has(c.id)).length,
+  };
 }
 
-// Prato que o cliente mais pede neste restaurante (entrada do convite personalizado).
-export async function pratoFavorito(clienteId: string, restauranteId: string) {
-  const pedidos = ou(
-    await db().from("delivery_orders").select("itens").eq("customer_id", clienteId).eq("restaurant_id", restauranteId).neq("status", "cancelado"),
-    "itens do cliente",
-  ) as { itens: Item[] }[];
-  const contagem = new Map<string, number>();
-  for (const p of pedidos) for (const i of p.itens) contagem.set(i.nome, (contagem.get(i.nome) ?? 0) + i.quantidade);
-  return [...contagem.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-}
-
-export async function mesasDoRestaurante(restauranteId: string) {
-  return ou(await db().from("tables").select("*").eq("restaurant_id", restauranteId).order("numero"), "mesas") as Mesa[];
-}
-
-// Aprova uma campanha: confere tudo de novo no servidor, pausa a anterior e grava como ativa.
-export async function aprovarCampanha(r: Restaurante, ocupacoes: Ocupacao[], c: CampanhaEditavel, explicacaoIa: string | null, agora: Date) {
-  const validacao = validarCampanha(c, ocupacoes, r);
+// Aprova a campanha: confere tudo de novo no servidor, pausa a campanha anterior DESTE
+// visitante (a da casa continua para os outros) e grava a nova como ativa.
+export async function aprovarCampanha(c: CampanhaEditavel, explicacaoIa: string | null, visitante: string | null, agora: Date) {
+  const r = await restauranteDemo();
+  const [ocupacoes, cardapio] = await Promise.all([buscarOcupacao(r.id), buscarCardapio(r.id)]);
+  const validacao = validarCampanha(c, ocupacoes, cardapio, financeiro(r));
   if (!validacao.ok) return { ok: false as const, verificacoes: validacao.verificacoes };
 
-  ou(await db().from("campaigns").update({ status: "pausada" }).eq("restaurant_id", r.id).eq("status", "ativa").select("id"), "pausar campanha anterior");
+  if (visitante) {
+    ou(await db().from("campaigns").update({ status: "pausada" }).eq("restaurant_id", r.id).eq("visitante", visitante).eq("status", "ativa").select("id"), "pausar campanha anterior");
+  }
   const nova = ou(
     await db()
       .from("campaigns")
-      .insert({ ...c, restaurant_id: r.id, status: "ativa", explicacao_ia: explicacaoIa, aprovada_em: agora.toISOString() })
-      .select("id")
+      .insert({ ...c, restaurant_id: r.id, status: "ativa", visitante, explicacao_ia: explicacaoIa, aprovada_em: agora.toISOString() })
+      .select("*")
       .single(),
     "gravar campanha",
-  ) as { id: string };
-  return { ok: true as const, campanha: (await buscarCampanha(nova.id))! };
+  ) as CampanhaCompleta;
+  return { ok: true as const, campanha: nova };
 }
 
-export async function salvarMateriais(campanhaId: string, materiais: Materiais) {
+export async function salvarMateriais(campanhaId: string, materiais: MateriaisSalao) {
   ou(await db().from("campaigns").update({ materiais }).eq("id", campanhaId).select("id"), "salvar materiais");
 }
 
-export async function materiaisDaCampanha(campanhaId: string) {
-  const c = ou(await db().from("campaigns").select("materiais").eq("id", campanhaId).maybeSingle(), "materiais") as {
-    materiais: (Materiais & { display_mesa?: string }) | null;
-  } | null;
-  const m = c?.materiais;
-  if (!m) return null;
-  // Campanhas da v2 guardaram o texto como "display_mesa": hoje ele é o aviso do balcão.
-  return { ...m, aviso_balcao: m.aviso_balcao ?? m.display_mesa ?? "" };
+export function lerMateriais(c: CampanhaCompleta | null): MateriaisSalao | null {
+  const m = c?.materiais as Partial<MateriaisSalao> | null | undefined;
+  return m && m.roteiro_garcom && m.recado && m.crm ? (m as MateriaisSalao) : null;
 }
 
-// Números simples dos últimos 7 dias. O painel completo, com grupo de controle, vem na Etapa 6.
+// Indicadores rápidos do painel: últimos 7 dias, todos os testadores juntos.
 export async function numerosDaSemana(r: Restaurante, agora: Date) {
   const desde = new Date(agora.getTime() - 7 * DIA_MS).toISOString();
   const ate = agora.toISOString();
   const [convites, checkins, usos] = await Promise.all([
     ou(
-      await db().from("invites").select("status, aceito_em, campaigns!inner(restaurant_id)").eq("campaigns.restaurant_id", r.id).gte("mostrado_em", desde).lte("mostrado_em", ate),
+      await db().from("invites").select("status, campaigns!inner(restaurant_id)", { count: "exact", head: false }).eq("campaigns.restaurant_id", r.id).gte("mostrado_em", desde).lte("mostrado_em", ate),
       "convites da semana",
-    ) as { status: string; aceito_em: string | null }[],
+    ) as { status: string }[],
     ou(
-      await db().from("checkins").select("id, criado_em, invite_id, em_horario_ocioso, suspeito, device_id, customers(primeiro_nome)").eq("restaurant_id", r.id).gte("criado_em", desde).lte("criado_em", ate).order("criado_em", { ascending: false }),
+      await db().from("checkins").select("id, em_horario_ocioso, suspeito").eq("restaurant_id", r.id).gte("criado_em", desde).lte("criado_em", ate),
       "check-ins da semana",
-    ) as unknown as { id: string; criado_em: string; invite_id: string | null; em_horario_ocioso: boolean; suspeito: boolean; device_id: string; customers: { primeiro_nome: string } | null }[],
-    ou(
-      await db().from("redemptions").select("desconto_reais, campaigns!inner(restaurant_id)").eq("campaigns.restaurant_id", r.id).gte("criado_em", desde).lte("criado_em", ate),
-      "usos da semana",
-    ) as { desconto_reais: number }[],
+    ) as { id: string; em_horario_ocioso: boolean; suspeito: boolean }[],
+    ou(await db().from("benefit_uses").select("tipo").eq("restaurant_id", r.id).gte("usado_em", desde).lte("usado_em", ate), "usos da semana") as { tipo: string }[],
   ]);
   return {
-    convitesMostrados: convites.length,
-    convitesAceitos: convites.filter((c) => c.aceito_em).length,
+    convites: convites.length,
+    salvos: convites.filter((c) => c.status !== "mostrado").length,
     checkins: checkins.length,
-    checkinsComConvite: checkins.filter((c) => c.invite_id).length,
-    checkinsOciosos: checkins.filter((c) => c.em_horario_ocioso).length,
-    descontosUsados: usos.length,
-    totalDescontos: usos.reduce((s, u) => s + Number(u.desconto_reais), 0),
-    suspeitos: checkins.filter((c) => c.suspeito),
+    ociosos: checkins.filter((c) => c.em_horario_ocioso).length,
+    suspeitos: checkins.filter((c) => c.suspeito).length,
+    beneficios: usos.length,
   };
 }
 
-export type CampanhaComMateriais = Campanha & { materiais: Materiais | null };
+// Prato principal mais pedido no delivery nos últimos 60 dias (entrada do copiloto):
+// é o que o cliente já conhece, então é o melhor candidato ao 2 por 1.
+export async function pratoMaisPedido(r: Restaurante, agora: Date) {
+  const desde = new Date(agora.getTime() - REGRAS.convite.janelaPedidosDias * DIA_MS).toISOString();
+  const [pedidos, cardapio] = await Promise.all([
+    todas<{ itens: { menu_item_id: string; quantidade: number }[] }>(
+      (de, ate) => db().from("delivery_orders").select("itens").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").range(de, ate),
+      "itens pedidos",
+    ),
+    buscarCardapio(r.id),
+  ]);
+  const pratos = new Set(cardapio.filter((i) => i.categoria === "prato" && i.preco_salao !== null).map((i) => i.id));
+  const conta = new Map<string, number>();
+  for (const p of pedidos) for (const i of p.itens ?? []) if (pratos.has(i.menu_item_id)) conta.set(i.menu_item_id, (conta.get(i.menu_item_id) ?? 0) + i.quantidade);
+  return [...conta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
+
+export async function mesasDoRestaurante(restauranteId: string) {
+  return ou(await db().from("tables").select("id, restaurant_id, numero").eq("restaurant_id", restauranteId).order("numero"), "mesas") as Mesa[];
+}

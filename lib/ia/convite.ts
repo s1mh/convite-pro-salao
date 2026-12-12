@@ -1,45 +1,53 @@
-// 7.3 Mensagem personalizada do convite. Os dados já chegam validados pelas regras;
-// a IA só escreve. Texto com valor, dia ou horário diferente é descartado.
+// 7.3 Mensagem do convite. Oferta, dias e horários já chegam validados pelas regras;
+// a IA só escreve. Texto que cite outra coisa é descartado e vale o texto padrão.
 import "server-only";
 import { z } from "zod";
-import { km, listaDias } from "@/lib/formato";
-import { textoPadraoConvite, type DadosConvite } from "@/lib/textos/convite";
+import { listaDias } from "@/lib/formato";
+import type { Campanha, ItemCardapio } from "@/lib/regras/tipos";
+import { LIMITES_CONVITE, textoPadraoConvite, type DadosConvite } from "@/lib/textos/convite";
 import { conferirTexto } from "./conferir";
 import { chamarIA } from "./executar";
+import { nomesDaCampanha, ofertasDaCampanha } from "./ofertas";
 
-export const VERSAO_CONVITE = "v2";
+export const VERSAO_CONVITE = "v3";
 
 const esquema = z.object({
-  titulo: z.string().min(3).max(50, "o título passou de 50 caracteres; encurte"),
-  texto: z.string().min(10).max(160, "o texto passou de 160 caracteres; encurte"),
+  titulo: z.string().min(3).max(LIMITES_CONVITE.titulo, "o título passou de 40 caracteres; encurte"),
+  texto: z.string().min(10).max(LIMITES_CONVITE.texto, "o texto passou de 120 caracteres; encurte"),
 });
 
-export async function escreverConvite(d: DadosConvite & { restaurante: string; pratoFavorito: string | null }, origem: "pos_pedido" | "qr_mesa") {
-  const { resultado, usouFallback } = await chamarIA({
+export type OrigemTexto = { ia: boolean; versao: string; problemas: string[] };
+
+export async function escreverConvite(d: DadosConvite, restaurante: string, c: Campanha, cardapio: ItemCardapio[], simularFalha = false) {
+  const n = nomesDaCampanha(c, cardapio);
+  const volta = d.tipo === "volta";
+  const { resultado, usouFallback, problemas } = await chamarIA({
     tipo: "convite",
     versao: VERSAO_CONVITE,
+    simularFalha,
     campos: {
       primeiro_nome: d.primeiroNome,
-      prato_favorito: d.pratoFavorito ?? "não sabemos",
-      restaurante: d.restaurante,
-      distancia: origem === "qr_mesa" ? "não informar (o cliente já está no salão)" : km(d.distanciaKm),
+      restaurante,
+      tipo: volta ? "volta (já veio ao salão e não terminou a cartela)" : "primeira visita (nunca foi ao salão)",
+      oferta: volta ? `faltam ${d.faltamSelos} selos na cartela de ${c.selos_cartela} para ganhar ${n.premio}` : `2 por 1 na primeira visita: ${n.prato}`,
+      bonus: n.bonus,
       dias: listaDias(d.dias),
       hora_inicio: d.horaInicio,
       hora_fim: d.horaFim,
-      desconto: d.desconto,
-      situacao:
-        origem === "qr_mesa"
-          ? "O cliente está no salão agora. O convite é para ele voltar em outro dia, no horário acima."
-          : "O cliente acabou de pedir delivery deste restaurante. O convite é para conhecer o salão em outro dia, no horário acima.",
     },
     esquema,
-    conferir: (c) =>
-      conferirTexto(
-        `${c.titulo} ${c.texto}`,
-        { desconto: d.desconto, dias: d.dias, horaInicio: d.horaInicio, horaFim: d.horaFim, distanciaKm: origem === "qr_mesa" ? undefined : d.distanciaKm },
+    conferir: (t) => {
+      const erros = conferirTexto(
+        `${t.titulo}. ${t.texto}`,
+        ofertasDaCampanha(c, cardapio, { dois_por_um: !volta, numeros: [c.selos_cartela, ...(d.faltamSelos ? [d.faltamSelos] : [])] }),
         { semPressao: true },
-      ),
-    padrao: () => textoPadraoConvite(d, origem),
+      );
+      if (/\b(vimos|sabemos|percebemos|notamos)\b/i.test(t.texto)) erros.push("Não diga que o app sabe o que o cliente pede");
+      if (t.titulo.includes(d.primeiroNome)) erros.push("Não use o nome do cliente no título");
+      return erros;
+    },
+    padrao: () => textoPadraoConvite(d),
   });
-  return { ...resultado, usouFallback };
+  const origem: OrigemTexto = { ia: !usouFallback, versao: `convite.${VERSAO_CONVITE}`, problemas };
+  return { ...resultado, origem };
 }

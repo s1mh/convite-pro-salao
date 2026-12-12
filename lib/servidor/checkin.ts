@@ -12,6 +12,7 @@ import {
   buscarMesa,
   buscarRestaurante,
   campanhaAtiva,
+  visitanteDoCliente,
   cartelaAberta,
   chavePalavra,
   checkinHoje,
@@ -54,7 +55,7 @@ export async function lerContextoSalao(e: {
   const [cliente, restaurante, campanha] = await Promise.all([
     buscarCliente(e.clienteId),
     buscarRestaurante(e.restauranteId),
-    campanhaAtiva(e.restauranteId),
+    campanhaAtiva(e.restauranteId, visitanteDoCliente(e.clienteId)),
   ]);
   if (!cliente || !restaurante) return null;
 

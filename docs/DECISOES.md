@@ -308,3 +308,23 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 **Cartela vencida:** se a cartela passou de 3 meses sem completar, ela é encerrada (marcamos `concluida_em`) e o próximo check-in abre uma nova.
 
 **Bastidores no celular:** a aba "Bastidores" fica presa na borda direita, no meio da tela, para não cobrir o cabeçalho nem a barra de botões.
+
+## 12/12/2026: lado do restaurante e IA da v2 (Etapa 13)
+
+**A campanha aprovada por um testador vale só para ele** (decisão do Samuel). A tabela `campaigns` ganhou a coluna `visitante`. A campanha da casa (do seed) tem `visitante` vazio e vale para todo mundo. Quando um testador aprova outra no copiloto, os convites das cópias dele passam a usar a dele, e os outros testadores continuam com a da casa. "Recomeçar minha demo" também apaga as campanhas de quem clicou.
+
+**O copiloto escolhe itens pelo id do cardápio.** A IA recebe a ocupação, o cardápio com a margem de cada oferta já calculada pelo código (para não fazer conta) e o prato mais pedido no delivery. Ela devolve dias, horário, prato do 2 por 1, bônus, cartela e limite diário. O código confere cada hora contra a ocupação, cada id contra o cardápio e cada número da explicação contra os dados. Depois, a trava de margem (`ajustarSugestaoOfertas`) troca o que não couber e o bastidor diz o que mudou. O teto diário de benefícios sai do código: o limite de convites mais 25%.
+
+**Materiais da v2:** roteiro do garçom, recado do restaurante (assinado pela Dona Márcia) e mensagem de CRM. Saíram o aviso do balcão e o post da v1. O display da mesa continua fixo, no código.
+
+**Nenhum preço escrito pela IA.** Na v1 a conferência aceitava o valor do desconto. Na v2 qualquer "R$" ou porcentagem num texto da IA é recusado: a comparação de preço (6.4) é sempre mostrada pelo código. A conferência também recusa itens do cardápio que não estão na campanha, datas, dias e horários de fora e benefícios que a campanha não tem (por exemplo, "selo em dobro" numa campanha de cortesia).
+
+**Cache do convite:** o texto que a IA escreveu fica no próprio convite (coluna `invites.texto_origem`, com a versão do prompt). O mesmo cliente, na mesma campanha e no mesmo tipo de convite, reaproveita o texto. Os bastidores do acompanhamento dizem "IA escreveu (convite.v3)" ou "texto padrão", com o motivo.
+
+**"Simular IA fora do ar"** é um botão nos bastidores do cliente e do restaurante. Ele liga um cookie que vale até desligar (diferente das falhas de check-in, que valem uma tentativa), porque o testador quer ver o produto inteiro funcionando sem IA. Com ele ligado, o cache do convite é ignorado.
+
+**"Campanha bloqueada pela trava de margem"** abre o copiloto com o 2 por 1 no prato mais caro (pizza de burrata, margem de 22% contra o mínimo de 30%). O botão "Aprovar" fica travado e o servidor confere de novo ao aprovar.
+
+**Bastidores também no restaurante.** O portal do restaurante não é o app do cliente, mas a explicação do sistema (regra, IA, texto padrão) fica no painel lateral "Bastidores", como no cliente. O selo "Escrito pela IA" da v1 saiu da tela.
+
+**Limpeza:** saíram as telas da v1 (`app/_restaurante_v1`), o simulador e o painel de resultados da v1. A Etapa 14 refaz resultados, simulador e resumo semanal com as métricas da v2. O `lib/ia/resumo.ts` foi só ajustado para compilar.

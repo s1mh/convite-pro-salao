@@ -108,4 +108,6 @@ export async function apagarCopiasDoVisitante(visitante: string) {
   const prefixo = `${PREFIXO_VISITANTE}${visitante}_`;
   ou(await db().from("customers").delete().like("id", `${prefixo}%`).select("id"), "apagar cópias do visitante");
   ou(await db().from("limites").delete().like("chave", `palavra:${prefixo}%`).select("chave"), "apagar tentativas");
+  // A campanha que este visitante aprovou no copiloto (só ele via). Volta a valer a da casa.
+  ou(await db().from("campaigns").delete().eq("visitante", visitante).select("id"), "apagar campanhas do visitante");
 }

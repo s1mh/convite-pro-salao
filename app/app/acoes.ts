@@ -139,7 +139,7 @@ export async function definirRelogio(formData: FormData) {
 // "Ir ao salão": leva o relógio para o próximo horário tranquilo da campanha (ex.: terça 19h41)
 // e abre o QR da mesa 7, como se o cliente tivesse chegado e sentado.
 export async function irAoSalao() {
-  const [momento, campanha] = await Promise.all([agora(), campanhaAtiva(RESTAURANTE_DEMO)]);
+  const [momento, campanha] = await Promise.all([agora(), campanhaAtiva(RESTAURANTE_DEMO, await idVisitante())]);
   const janela = campanha ? proximaJanela(new Date(momento.getTime() + 60 * 60 * 1000), campanha, REGRAS.convite.horizonteDias + 1) : null;
   if (janela) (await cookies()).set(COOKIE_RELOGIO, new Date(janela.inicio.getTime() + 41 * 60000).toISOString(), OPCOES);
   redirect(caminhoCheckin(MESA_DEMO, process.env.QR_SECRET ?? ""));

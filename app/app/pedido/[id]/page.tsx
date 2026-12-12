@@ -8,7 +8,7 @@ import { Palco, Verificacoes, type Decisao } from "@/components/cliente/palco";
 import { BotaoRedondo, EtiquetaVerde, Foto, FOTOS, Logo, MapaFalso } from "@/components/cliente/pecas";
 import { centavos, dataCurta, horaMinuto, km } from "@/lib/formato";
 import { distanciaKm } from "@/lib/regras/distancia";
-import { buscarCliente, buscarItem, buscarPedido, buscarRestaurante, campanhaAtiva, conviteDoPedido, totalDoPedido } from "@/lib/servidor/dados";
+import { buscarCliente, buscarItem, buscarPedido, buscarRestaurante, campanhaAtiva, conviteDoPedido, totalDoPedido, visitanteDoCliente } from "@/lib/servidor/dados";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
 export default async function Acompanhamento({ params, searchParams }: PageProps<"/app/pedido/[id]">) {
@@ -20,7 +20,7 @@ export default async function Acompanhamento({ params, searchParams }: PageProps
     buscarRestaurante(pedido.restaurant_id),
     buscarCliente(clienteId),
     conviteDoPedido(pedido.id),
-    campanhaAtiva(pedido.restaurant_id),
+    campanhaAtiva(pedido.restaurant_id, visitanteDoCliente(clienteId)),
   ]);
   if (!restaurante || !cliente) notFound();
   const prato = campanha ? await buscarItem(campanha.item_2por1) : null;
@@ -54,12 +54,28 @@ export default async function Acompanhamento({ params, searchParams }: PageProps
         </>
       ),
     });
-    if (d.elegivel)
-      decisoes.push({
-        etiqueta: "Texto do convite",
-        tom: "regra",
-        texto: `Texto padrão do código (7.3): título com ${convite?.titulo.length ?? 0} de 40 caracteres e texto com ${convite?.texto.length ?? 0} de 120. Oferta, dias e horários vêm da campanha.`,
-      });
+    if (d.elegivel && convite) {
+      const o = convite.texto_origem;
+      const tamanho = `título com ${convite.titulo.length} de 40 caracteres e texto com ${convite.texto.length} de 120`;
+      decisoes.push(
+        o?.ia
+          ? {
+              etiqueta: "IA escreveu",
+              tom: "ia",
+              texto: `${o.cache ? "Texto que a IA já tinha escrito para este cliente e campanha (cache). " : ""}Prompt ${o.versao}; o código conferiu dias, horários, itens e benefícios (7.3): ${tamanho}.`,
+            }
+          : {
+              etiqueta: "Texto padrão",
+              tom: "falha",
+              texto: (
+                <>
+                  A IA não foi usada, então vale o texto padrão do código (7.3): {tamanho}.
+                  {o?.problemas.length ? <span className="mt-1 block text-zinc-500">Motivo: {o.problemas.slice(-2).join(" · ")}</span> : null}
+                </>
+              ),
+            },
+      );
+    }
     if (!d.elegivel && d.verificacoes.some((v) => v.regra === "grupo_teste" && !v.ok))
       decisoes.push({ etiqueta: "Medição", tom: "dado", texto: "Ela passaria em todas as outras regras, então entra na base de comparação do grupo de controle (seção 10)." });
   }

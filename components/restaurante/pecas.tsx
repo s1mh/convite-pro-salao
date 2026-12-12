@@ -44,3 +44,39 @@ export function SeloOrigem({ usouFallback }: { usouFallback: boolean }) {
     <span className="rounded-full bg-roxo-claro px-2 py-0.5 text-[11px] font-medium text-roxo">Escrito pela IA e conferido</span>
   );
 }
+
+// Página com conteúdo à esquerda e bastidores à direita (no celular, embaixo).
+export function ComBastidores({ children, bastidores }: { children: ReactNode; bastidores: ReactNode }) {
+  return (
+    <div className="flex flex-col xl:flex-row">
+      <main className="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-7 print:p-0">
+        <div className="mx-auto max-w-5xl">{children}</div>
+      </main>
+      {bastidores}
+    </div>
+  );
+}
+
+export function Carregando() {
+  return <div className="flex items-center justify-center pt-20 text-sm text-cinza">Carregando...</div>;
+}
+
+export function PainelBastidores({ children }: { children: ReactNode }) {
+  return (
+    <aside className="w-full shrink-0 space-y-3 bg-zinc-100 p-4 text-xs text-zinc-700 xl:w-80 print:hidden">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Bastidores</p>
+      {children}
+    </aside>
+  );
+}
+
+// Uma decisão do sistema, no mesmo formato dos bastidores do cliente.
+export function DecisaoRestaurante({ etiqueta, tom, children }: { etiqueta: string; tom: "regra" | "ia" | "falha" | "dado"; children: ReactNode }) {
+  const cor = { regra: "bg-sky-100 text-sky-800", ia: "bg-violet-100 text-violet-800", falha: "bg-rose-100 text-rose-800", dado: "bg-zinc-200 text-zinc-700" }[tom];
+  return (
+    <div className="rounded-xl bg-white p-4">
+      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${cor}`}>{etiqueta}</span>
+      <div className="mt-2 leading-relaxed">{children}</div>
+    </div>
+  );
+}

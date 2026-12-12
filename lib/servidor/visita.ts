@@ -2,7 +2,7 @@
 import "server-only";
 import type { ResultadoCheckin } from "@/lib/regras/beneficios";
 import type { Verificacao } from "@/lib/regras/tipos";
-import { buscarCardapio, buscarCartela, buscarCheckin, buscarConvite, buscarMesa, buscarRestaurante, campanhaAtiva, seloDoCheckin, usosDoCheckin } from "./dados";
+import { buscarCardapio, buscarCartela, buscarCheckin, buscarConvite, buscarMesa, buscarRestaurante, campanhaAtiva, seloDoCheckin, usosDoCheckin, visitanteDoCliente } from "./dados";
 
 export type DecisaoCheckin = ResultadoCheckin & {
   falha: string | null;
@@ -29,7 +29,7 @@ export async function lerVisita(checkinId: string, clienteId: string) {
     usosDoCheckin(checkin.id),
     seloDoCheckin(checkin.id),
     checkin.table_id ? buscarMesa(checkin.table_id) : Promise.resolve(null),
-    campanhaAtiva(checkin.restaurant_id),
+    campanhaAtiva(checkin.restaurant_id, visitanteDoCliente(clienteId)),
     decisao?.conviteDeVolta?.id ? buscarConvite(decisao.conviteDeVolta.id) : Promise.resolve(null),
   ]);
   if (!restaurante) return null;

@@ -85,5 +85,6 @@ export const REGRAS = {
     resetar: { janelaSegundos: 3600, porVisitante: 2, porIp: 4, total: 10 },
     checkin: { janelaSegundos: 600, porVisitante: 8, porIp: 30, total: 600 }, // também limita chutes da palavra do dia
     recomecar: { janelaSegundos: 3600, porVisitante: 10, porIp: 30, total: 300 },
+    aprovar: { janelaSegundos: 600, porVisitante: 10, porIp: 30, total: 300 }, // aprovar campanha no copiloto
   },
 } as const;

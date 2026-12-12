@@ -70,6 +70,24 @@ Por quê: na Etapa 6 o painel passou a comparar teste e controle. Com os número
 Proteções no código: as mesmas da v1. A conferência de números aceita também o valor sem sinal ("caiu 3%" para -0,03) e os números do período (4 semanas, 28 e 30 dias).
 Como foi testado: com os dados simulados da Forno da Vila, a IA citou as 2 visitas a mais, as taxas de 8% e 0%, a queda leve do delivery, o custo por visita e o check-in suspeito. Disse que os dados são simulados e que a amostra é pequena. Passou na primeira tentativa.
 
+### Diagnóstico v2 (12/12/2026)
+O que mudou: a campanha deixa de ter desconto em reais e passa a usar as ofertas reais do Comer Fora: 2 por 1 na primeira visita, bônus do horário tranquilo (cortesia ou selo em dobro) e cartela de selos. A IA escolhe itens pelo id. A tabela do cardápio já traz a margem de cada oferta, calculada pelo código, para a IA não fazer conta. Também recebe o prato mais pedido no delivery e quantos clientes seriam de primeira visita ou de volta.
+Por quê: virada da v2 (só mecânicas reais do Comer Fora). Na v1 a IA sugeria um valor de desconto que o produto real não tem.
+Proteções no código: horas conferidas contra a ocupação, ids contra o cardápio, números da explicação contra os dados, até 3 frases; depois a trava de margem troca o que não couber.
+Como foi testado: duas análises com a IA de verdade, as duas aprovadas na primeira tentativa (terça e quarta à noite, 2 por 1 na lasanha, soda italiana de cortesia, tiramisù ou panna cotta de prêmio). Com a IA fora do ar, a sugestão do código aparece e os bastidores dizem o motivo.
+
+### Materiais v4 (12/12/2026)
+O que mudou: os textos passam a ser roteiro do garçom, recado do restaurante (até 140 caracteres, assinado pela Dona Márcia, aparece no cartão do benefício) e mensagem de CRM (até 160, para quem veio uma vez e não voltou). Saíram o aviso do balcão e o post. Preço e porcentagem nunca são escritos pela IA.
+Por quê: seção 7.2 da v2. Durante o teste, a IA escreveu no CRM "Sua cartela tem 1 selo", que seria falso para quase todos que recebem a mesma mensagem. O prompt ganhou a regra "não diga quantos selos a pessoa já tem".
+Proteções no código: conferência de dias, horários, itens, benefícios e "hoje/amanhã"; o recado precisa vir assinado; o roteiro tem até 3 frases.
+Como foi testado: duas campanhas aprovadas, materiais escritos pela IA e aprovados (num deles a primeira resposta veio com JSON quebrado e a nova tentativa passou). Com a IA fora do ar, valem os textos padrão.
+
+### Convite v3 (12/12/2026)
+O que mudou: a oferta é o 2 por 1 (primeira visita) ou "faltam N selos" (volta), mais o bônus do horário tranquilo. Título até 40 caracteres e texto até 120, no tamanho do cartão do app. Sem preço, sem "vimos que você pede", sem o nome do cliente no título.
+Por quê: seção 7.3 da v2. A comparação com o delivery (6.4) é mostrada pelo código na página do restaurante.
+Proteções no código: conferência de dias, horários, itens e benefícios (o convite de volta não pode falar de 2 por 1), sem pressão. Cache por cliente, campanha e tipo de convite.
+Como foi testado: pedido do Lucas com a campanha aprovada pelo testador. O convite saiu com "Conheça o salão da Nonna Rosa" e a soda italiana da campanha nova, na primeira tentativa.
+
 Modelo de registro:
 
 ```

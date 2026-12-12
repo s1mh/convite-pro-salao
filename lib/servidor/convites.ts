@@ -5,7 +5,9 @@ import { validadeBeneficio } from "@/lib/regras/beneficios";
 import { REGRAS } from "@/lib/regras/config";
 import { distanciaKm } from "@/lib/regras/distancia";
 import { verificarConviteQrMesa, verificarElegibilidade, type HistoricoSalao } from "@/lib/regras/elegibilidade";
-import { textoPadraoConvite } from "@/lib/textos/convite";
+import { escreverConvite } from "@/lib/ia/convite";
+import type { DadosConvite } from "@/lib/textos/convite";
+import { iaForaDoAr } from "./ia-demo";
 import {
   buscarCardapio,
   buscarCliente,
@@ -13,6 +15,7 @@ import {
   buscarPedido,
   buscarRestaurante,
   campanhaAtiva,
+  visitanteDoCliente,
   cartelaAberta,
   checkinsDoCliente,
   conviteDoPedido,
@@ -36,11 +39,28 @@ export async function historicoNoSalao(clienteId: string, restauranteId: string)
   };
 }
 
-// Texto do convite (7.3). Nesta etapa, o texto padrão do código; a IA entra na Etapa 13.
+// Texto do convite (7.3): a IA escreve e o código confere; se falhar, texto padrão.
+// Cache: o mesmo cliente, na mesma campanha e no mesmo tipo de convite, reaproveita o
+// texto que a IA já escreveu (a tela não espera a IA de novo e o texto não muda à toa).
 async function textoDoConvite(campanha: CampanhaCompleta, cliente: Cliente, tipo: Convite["tipo"], faltamSelos: number | null) {
-  const cardapio = await buscarCardapio(campanha.restaurant_id);
+  const iaFora = await iaForaDoAr();
+  const anteriores = ou(
+    await db()
+      .from("invites")
+      .select("titulo, texto, texto_origem")
+      .eq("customer_id", cliente.id)
+      .eq("campaign_id", campanha.id)
+      .eq("tipo", tipo)
+      .order("mostrado_em", { ascending: false })
+      .limit(5),
+    "convites anteriores",
+  ) as Pick<Convite, "titulo" | "texto" | "texto_origem">[];
+  const emCache = iaFora ? null : anteriores.find((c) => c.texto_origem?.ia && (c.texto_origem.faltamSelos ?? null) === faltamSelos);
+  if (emCache) return { titulo: emCache.titulo, texto: emCache.texto, origem: { ...emCache.texto_origem!, cache: true } };
+
+  const [cardapio, restaurante] = await Promise.all([buscarCardapio(campanha.restaurant_id), buscarRestaurante(campanha.restaurant_id)]);
   const nome = (id: string | null) => cardapio.find((i) => i.id === id)?.nome ?? "";
-  return textoPadraoConvite({
+  const dados: DadosConvite = {
     primeiroNome: cliente.primeiro_nome,
     tipo,
     // O título nomeia o prato do 2 por 1, que é o da foto do cartão.
@@ -50,7 +70,9 @@ async function textoDoConvite(campanha: CampanhaCompleta, cliente: Cliente, tipo
     horaInicio: campanha.hora_inicio,
     horaFim: campanha.hora_fim,
     faltamSelos,
-  });
+  };
+  const r = await escreverConvite(dados, restaurante?.nome ?? "", campanha, cardapio, iaFora);
+  return { titulo: r.titulo, texto: r.texto, origem: { ...r.origem, faltamSelos } };
 }
 
 // Depois do pedido confirmado: decide se o cliente recebe o convite, grava a decisão no
@@ -63,7 +85,7 @@ export async function conviteDepoisDoPedido(pedidoId: string, agora: Date) {
   const [cliente, restaurante, campanha] = await Promise.all([
     buscarCliente(pedido.customer_id),
     buscarRestaurante(pedido.restaurant_id),
-    campanhaAtiva(pedido.restaurant_id),
+    campanhaAtiva(pedido.restaurant_id, visitanteDoCliente(pedido.customer_id)),
   ]);
   if (!cliente || !restaurante) return null;
 
@@ -124,6 +146,7 @@ export async function conviteDepoisDoPedido(pedidoId: string, agora: Date) {
         origem: "pos_pedido",
         titulo: texto.titulo,
         texto: texto.texto,
+        texto_origem: texto.origem,
         mostrado_em: agora.toISOString(),
         expira_em: validadeBeneficio(agora).toISOString(),
         status: "mostrado",
@@ -174,6 +197,7 @@ export async function conviteDeVolta(cliente: Cliente, campanha: CampanhaComplet
         origem: "qr_mesa",
         titulo: texto.titulo,
         texto: texto.texto,
+        texto_origem: texto.origem,
         mostrado_em: agora.toISOString(),
         salvo_em: agora.toISOString(),
         expira_em: validadeBeneficio(agora).toISOString(),

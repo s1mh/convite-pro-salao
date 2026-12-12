@@ -1,5 +1,5 @@
-// Conferência dos textos da IA (seção 7.2 e 13): todo valor em reais, porcentagem,
-// dia ou horário precisa bater com a campanha aprovada. Funções puras, testadas.
+// Conferência dos textos da IA (seção 7 e 13): todo dia, horário, item e benefício
+// citado precisa bater com a campanha aprovada. Funções puras, testadas.
 import { NOMES_DIAS } from "@/lib/regras/horario";
 
 const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -17,28 +17,58 @@ export function lerNumero(t: string) {
   return Number(t.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", "."));
 }
 
-export type CampanhaConferida = {
-  desconto: number;
+// O que um texto da IA pode citar (v2): só os dias, horários e itens da campanha e
+// só os benefícios que ela tem. Valores em reais e porcentagens nunca vêm da IA:
+// preço e comparação são mostrados pelo código, ao lado do texto.
+export type OfertasConferidas = {
   dias: number[];
   horaInicio: number;
   horaFim: number;
+  itens: string[]; // nomes dos itens da campanha (2 por 1, cortesia, prêmio)
+  outrosItens: string[]; // o resto do cardápio: citar um deles é inventar oferta
+  dois_por_um: boolean;
+  cortesia: boolean;
+  selo_dobro: boolean;
+  numeros?: number[]; // outros números permitidos (selos da cartela, "faltam 3 selos")
   distanciaKm?: number; // só no convite
 };
 
-const PROMOCOES_INVENTADAS = /\b(gr[aá]tis|gratuit[oa]s?|2\s*por\s*1|dobro|brinde|cortesia|rod[ií]zio|frete gr[aá]tis)\b/i;
+const PROMOCOES_INVENTADAS = /\b(gr[aá]tis|gratuit[oa]s?|de gra[çc]a|brinde|desconto|off|rod[ií]zio|frete gr[aá]tis|cashback)\b/i;
 const PRESSAO = /(última chance|ultima chance|corra|só hoje|so hoje|não perca|nao perca|apenas hoje|acaba hoje|vagas limitadas)/i;
 
-export function conferirTexto(texto: string, c: CampanhaConferida, opcoes: { semPressao?: boolean } = {}) {
+// "Lasanha à bolonhesa" vira "lasanha"; "Pizza de burrata e presunto cru" vira "pizza".
+const nomeCurto = (item: string) => semAcento(item.split(/\s+(?:à|ao|de|da|do|com|e)\s+/i)[0]).trim();
+
+export function conferirTexto(texto: string, c: OfertasConferidas, opcoes: { semPressao?: boolean } = {}) {
   const problemas: string[] = [];
+  let resto = texto;
+  const tirar = (trecho: string) => (resto = resto.replace(trecho, " "));
 
-  for (const m of texto.matchAll(/R\$\s?(\d[\d.]*(?:,\d{1,2})?)/g)) {
-    if (Math.abs(lerNumero(m[1]) - c.desconto) > 0.005) problemas.push(`Valor ${m[0]} não é o desconto da campanha`);
+  for (const m of texto.matchAll(/R\$\s?\d[\d.]*(?:,\d{1,2})?/g)) {
+    problemas.push(`Valor ${m[0]}: preço não é escrito pela IA`);
+    tirar(m[0]);
   }
-  for (const m of texto.matchAll(/(\d+(?:[.,]\d+)?)\s?%/g)) problemas.push(`Porcentagem ${m[0]} não existe na campanha`);
-
+  for (const m of texto.matchAll(/\d+(?:[.,]\d+)?\s?%/g)) {
+    problemas.push(`Porcentagem ${m[0]} não existe na campanha`);
+    tirar(m[0]);
+  }
+  for (const m of texto.matchAll(/(\d+(?:[.,]\d+)?)\s?km\b/gi)) {
+    if (c.distanciaKm === undefined || Math.abs(lerNumero(m[1]) - Math.round(c.distanciaKm * 10) / 10) > 0.05) problemas.push(`Distância ${m[0]} não confere`);
+    tirar(m[0]);
+  }
   const horasValidas = new Set([c.horaInicio, c.horaFim]);
   for (const m of texto.matchAll(/\b(\d{1,2})\s?(?:h\b|:\d{2}|horas?\b)/gi)) {
     if (!horasValidas.has(Number(m[1]))) problemas.push(`Horário ${m[0]} não é o da campanha`);
+    tirar(m[0]);
+  }
+  for (const m of texto.matchAll(/\b\d{1,2}\/\d{1,2}\b/g)) {
+    problemas.push(`Data ${m[0]}: o texto não cita datas`);
+    tirar(m[0]);
+  }
+  // Os números que sobram: "2 por 1", selos da cartela e o que a campanha permitir.
+  const numerosOk = new Set([1, 2, ...(c.numeros ?? [])]);
+  for (const m of resto.matchAll(/\b\d+(?:[.,]\d+)?\b/g)) {
+    if (!numerosOk.has(lerNumero(m[0]))) problemas.push(`O número ${m[0]} não vem da campanha`);
   }
 
   for (const m of texto.matchAll(/\b(domingos?|segundas?|ter[çc]as?|quartas?|quintas?|sextas?|s[áa]bados?)(-feiras?)?\b/gi)) {
@@ -47,13 +77,21 @@ export function conferirTexto(texto: string, c: CampanhaConferida, opcoes: { sem
   }
   if (/fim de semana|final de semana|todos os dias|qualquer dia/i.test(texto)) problemas.push("Fala de dias que não são os da campanha");
 
-  // Distância: só pode aparecer a do cliente.
-  for (const m of texto.matchAll(/(\d+(?:[.,]\d+)?)\s?km\b/gi)) {
-    if (c.distanciaKm === undefined || Math.abs(lerNumero(m[1]) - Math.round(c.distanciaKm * 10) / 10) > 0.05) problemas.push(`Distância ${m[0]} não confere`);
+  // Itens do cardápio: só os da campanha. "Pizza" pode ser o prêmio, então só acusa um
+  // item de fora se o nome curto dele não for também o de um item da campanha.
+  const normal = ` ${semAcento(texto).replace(/[^a-z0-9 ]/g, " ")} `;
+  const curtosOk = new Set(c.itens.map(nomeCurto));
+  for (const item of c.outrosItens) {
+    const curto = nomeCurto(item);
+    const citado = normal.includes(` ${semAcento(item).replace(/[^a-z0-9 ]/g, " ").trim()} `) || (!curtosOk.has(curto) && normal.includes(` ${curto} `));
+    if (citado) problemas.push(`Cita "${item}", que não está na campanha`);
   }
 
   const promocao = texto.match(PROMOCOES_INVENTADAS);
   if (promocao) problemas.push(`Promoção que não existe: "${promocao[0]}"`);
+  if (!c.dois_por_um && /2\s*por\s*1/i.test(texto)) problemas.push("Fala de 2 por 1, que este convite não tem");
+  if (!c.cortesia && /cortesia/i.test(texto)) problemas.push("Fala de cortesia, que a campanha não tem");
+  if (!c.selo_dobro && /dobro|dobrad/i.test(texto)) problemas.push("Fala de selo em dobro, que a campanha não tem");
   if (opcoes.semPressao) {
     const pressao = texto.match(PRESSAO);
     if (pressao) problemas.push(`Texto de pressão: "${pressao[0]}"`);

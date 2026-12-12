@@ -55,6 +55,7 @@ export const FALHAS: Record<Falha, string> = {
   dois_por_um_usado: "2 por 1 já usado",
 };
 export const COOKIE_FALHA = "falha_demo";
+export const COOKIE_IA_FORA = "ia_fora_demo"; // "1": simula a IA fora do ar (vale até desligar)
 export const COOKIE_RECUSA = "ultima_recusa"; // última recusa de check-in, para os bastidores explicarem
 export function lerFalha(valor: string | undefined): Falha | null {
   return valor && valor in FALHAS ? (valor as Falha) : null;

@@ -19,6 +19,7 @@ type Opcoes<T> = {
   conferir?: (r: T) => string[]; // problemas de conteúdo (números que não batem etc.)
   padrao: () => T; // texto padrão (fallback)
   maxTokens?: number;
+  simularFalha?: boolean; // botão "Simular IA fora do ar" dos bastidores
 };
 
 // Tira o JSON da resposta, mesmo que venha dentro de ```json ... ```.
@@ -35,6 +36,12 @@ class LimiteIA extends Error {
   }
 }
 
+class IAForaDoAr extends Error {
+  constructor() {
+    super("IA fora do ar (simulado na demo)");
+  }
+}
+
 export async function chamarIA<T>(o: Opcoes<T>): Promise<ResultadoIA<T>> {
   const prompt = carregarPrompt(o.tipo, o.versao);
   const mensagem = preencher(prompt.mensagem, o.campos);
@@ -44,6 +51,7 @@ export async function chamarIA<T>(o: Opcoes<T>): Promise<ResultadoIA<T>> {
 
   try {
     // Limite de chamadas: passou do limite, vai direto para o texto padrão.
+    if (o.simularFalha) throw new IAForaDoAr();
     if (!(await permitido("ia"))) throw new LimiteIA();
     const cliente = await clienteIA();
     const mensagens: Anthropic.MessageParam[] = [{ role: "user", content: mensagem }];
@@ -85,7 +93,7 @@ export async function chamarIA<T>(o: Opcoes<T>): Promise<ResultadoIA<T>> {
       }
     }
   } catch (e) {
-    problemas.push(e instanceof SemChaveIA || e instanceof LimiteIA ? e.message : `Erro na chamada: ${e instanceof Error ? e.message : String(e)}`);
+    problemas.push(e instanceof SemChaveIA || e instanceof LimiteIA || e instanceof IAForaDoAr ? e.message : `Erro na chamada: ${e instanceof Error ? e.message : String(e)}`);
   }
 
   const usouFallback = resultado === null;

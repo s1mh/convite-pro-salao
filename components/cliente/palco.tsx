@@ -6,7 +6,8 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { definirRelogio, escanearQr, escolherCenario, irAoSalao, ligarFalha, recomecarDemo } from "@/app/app/acoes";
-import { CENARIOS, COOKIE_FALHA, FALHAS, LISTA_CENARIOS, lerFalha, type Etapa, type Falha } from "@/lib/demo/cenarios";
+import { alternarIaForaDoAr } from "@/app/restaurante/acoes";
+import { CENARIOS, COOKIE_FALHA, COOKIE_IA_FORA, FALHAS, LISTA_CENARIOS, lerFalha, type Etapa, type Falha } from "@/lib/demo/cenarios";
 import { passoDoRoteiro } from "@/lib/demo/roteiros";
 import { dataCurta, horaMinuto, siglaDia } from "@/lib/formato";
 import { momentoLocal } from "@/lib/regras/horario";
@@ -55,9 +56,10 @@ export async function Palco({
 }) {
   const [momento, simulado, cenario, loja] = await Promise.all([agora(), relogioSimulado(), cenarioAtual(), cookies()]);
   const falha = lerFalha(loja.get(COOKIE_FALHA)?.value);
+  const iaFora = loja.get(COOKIE_IA_FORA)?.value === "1";
 
   const painel = (
-    <Bastidores etapa={etapa} tela={tela} decisoes={decisoes} cenario={cenario} momento={momento} simulado={!!simulado} falha={falha} />
+    <Bastidores etapa={etapa} tela={tela} decisoes={decisoes} cenario={cenario} momento={momento} simulado={!!simulado} falha={falha} iaFora={iaFora} />
   );
 
   return (
@@ -94,6 +96,7 @@ function Bastidores({
   momento,
   simulado,
   falha,
+  iaFora,
 }: {
   etapa: Etapa;
   tela: { numero: string; nome: string };
@@ -102,6 +105,7 @@ function Bastidores({
   momento: Date;
   simulado: boolean;
   falha: Falha | null;
+  iaFora: boolean;
 }) {
   const { indice, total, passo } = passoDoRoteiro(cenario, etapa);
   const segredo = process.env.QR_SECRET ?? "";
@@ -202,6 +206,12 @@ function Bastidores({
           </form>
         )}
         <p className="mt-2 text-[11px] text-zinc-500">A falha vale para a próxima tentativa de check-in e depois se desliga sozinha.</p>
+        <form action={alternarIaForaDoAr} className="mt-3 border-t border-zinc-100 pt-3">
+          <BotaoAtalho className={iaFora ? "border-rose-300 bg-rose-50" : ""}>
+            Simular IA fora do ar {iaFora && <span className="text-rose-700">· ligada</span>}
+          </BotaoAtalho>
+        </form>
+        <p className="mt-2 text-[11px] text-zinc-500">Faça um pedido novo: o convite sai com o texto padrão do código. Vale até desligar.</p>
       </div>
     </div>
   );

@@ -81,8 +81,9 @@ export type Convite = {
   salvo_em: string | null;
   expira_em: string;
   status: "mostrado" | "salvo" | "usado" | "expirado";
+  texto_origem: { ia: boolean; versao: string; problemas: string[]; cache?: boolean; faltamSelos?: number | null } | null;
 };
-export type CampanhaCompleta = Campanha & { explicacao_ia: string | null; materiais: { recado?: string } | null };
+export type CampanhaCompleta = Campanha & { explicacao_ia: string | null; materiais: { recado?: string } | null; visitante: string | null };
 export type Mesa = { id: string; restaurant_id: string; numero: number };
 export type Checkin = {
   id: string;
@@ -175,18 +176,20 @@ export async function buscarOcupacao(restauranteId: string) {
   return linhas.map((o) => ({ ...o, ocupacao_media: Number(o.ocupacao_media) }));
 }
 
-export async function campanhaAtiva(restauranteId: string) {
-  return ou(
-    await db()
-      .from("campaigns")
-      .select("*")
-      .eq("restaurant_id", restauranteId)
-      .eq("status", "ativa")
-      .order("aprovada_em", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    "campanha ativa",
-  ) as CampanhaCompleta | null;
+// O visitante dono de uma cópia de cliente (cli_v_<visitante>_<cenário>), ou nulo.
+export function visitanteDoCliente(clienteId: string) {
+  return /^cli_v_([a-z0-9]{16})_/.exec(clienteId)?.[1] ?? null;
+}
+
+// Campanha no ar. Se o visitante aprovou a sua própria campanha (copiloto), ela vale só
+// para ele; senão vale a campanha da casa (visitante nulo), a mesma para todo mundo.
+export async function campanhaAtiva(restauranteId: string, visitante: string | null = null) {
+  const base = () => db().from("campaigns").select("*").eq("restaurant_id", restauranteId).eq("status", "ativa").order("aprovada_em", { ascending: false }).limit(1);
+  if (visitante) {
+    const propria = ou(await base().eq("visitante", visitante).maybeSingle(), "campanha do visitante") as CampanhaCompleta | null;
+    if (propria) return propria;
+  }
+  return ou(await base().is("visitante", null).maybeSingle(), "campanha ativa") as CampanhaCompleta | null;
 }
 
 // ---------- clientes e pedidos ----------

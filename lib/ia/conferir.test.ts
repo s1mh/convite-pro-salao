@@ -1,30 +1,48 @@
 import { describe, expect, it } from "vitest";
 import { conferirNumeros, conferirTexto, contarFrases, diaPorNome, usaDiaRelativo } from "./conferir";
 
-const campanha = { desconto: 15, dias: [2, 3], horaInicio: 18, horaFim: 20, distanciaKm: 1.2 };
+const campanha = {
+  dias: [2, 3],
+  horaInicio: 19,
+  horaFim: 22,
+  itens: ["Lasanha à bolonhesa", "Tiramisù", "Pizza de burrata e presunto cru"],
+  outrosItens: ["Nhoque ao sugo", "Pizza margherita", "Vinho tinto em taça", "Bruschetta"],
+  dois_por_um: true,
+  cortesia: true,
+  selo_dobro: false,
+  numeros: [5],
+  distanciaKm: 1.2,
+};
 
 describe("conferirTexto (materiais e convite)", () => {
   it("aceita texto que só usa os dados da campanha", () => {
-    expect(conferirTexto("Terça e quarta, das 18h às 20h, ganhe R$ 15 no salão. Você mora a 1,2 km!", campanha)).toEqual([]);
+    expect(conferirTexto("Terça e quarta, das 19h às 22h: 2 por 1 na lasanha e tiramisù de cortesia. Fica a 1,2 km.", campanha)).toEqual([]);
   });
-  it("aceita dias com acento, sem acento e com -feira", () => {
-    expect(conferirTexto("Toda terca e quarta-feira das 18:00 às 20h", campanha)).toEqual([]);
+  it("aceita dias com acento, sem acento e com -feira, e a cartela de 5 selos", () => {
+    expect(conferirTexto("Toda terca e quarta-feira das 19:00 às 22h. Junte 5 selos e ganhe a pizza de burrata.", campanha)).toEqual([]);
   });
-  it("bloqueia valor em reais diferente do desconto", () => {
-    expect(conferirTexto("Ganhe R$ 20 de desconto", campanha)).toHaveLength(1);
+  it("bloqueia qualquer valor em reais e porcentagem", () => {
+    expect(conferirTexto("Duas lasanhas por R$ 59,90", campanha)[0]).toMatch(/preço/);
+    expect(conferirTexto("Ganhe 30% na conta", campanha)[0]).toMatch(/Porcentagem/);
   });
-  it("bloqueia porcentagem inventada", () => {
-    expect(conferirTexto("Ganhe 30% de desconto", campanha)[0]).toMatch(/Porcentagem/);
-  });
-  it("bloqueia horário fora da campanha", () => {
+  it("bloqueia horário, dia e data fora da campanha", () => {
     expect(conferirTexto("Venha às 21h", campanha)[0]).toMatch(/Horário/);
-  });
-  it("bloqueia dia fora da campanha e fim de semana", () => {
     expect(conferirTexto("Vale na sexta", campanha)[0]).toMatch(/sexta/);
     expect(conferirTexto("Vale no fim de semana", campanha)).toHaveLength(1);
+    expect(conferirTexto("Te esperamos dia 15/12", campanha)[0]).toMatch(/Data/);
   });
-  it("bloqueia promoção que não existe", () => {
+  it("bloqueia número que não vem da campanha", () => {
+    expect(conferirTexto("Faltam 3 selos", campanha)[0]).toMatch(/número 3/);
+  });
+  it("bloqueia item do cardápio fora da campanha, mas aceita a pizza do prêmio", () => {
+    expect(conferirTexto("Nhoque de cortesia na terça", campanha)[0]).toMatch(/Nhoque/);
+    expect(conferirTexto("Ganhe a pizza margherita", campanha)[0]).toMatch(/margherita/);
+    expect(conferirTexto("Na última visita, a pizza é por nossa conta", campanha)).toEqual([]);
+  });
+  it("bloqueia promoção que não existe e benefício que a campanha não tem", () => {
     expect(conferirTexto("Sobremesa grátis na terça", campanha)[0]).toMatch(/Promoção/);
+    expect(conferirTexto("Selo em dobro na terça", campanha)[0]).toMatch(/selo em dobro/);
+    expect(conferirTexto("2 por 1 na lasanha", { ...campanha, dois_por_um: false })[0]).toMatch(/2 por 1/);
   });
   it("bloqueia distância errada", () => {
     expect(conferirTexto("Fica a 3 km de você", campanha)[0]).toMatch(/Distância/);
@@ -47,7 +65,7 @@ describe("conferirNumeros (resumo semanal)", () => {
 
 describe("usaDiaRelativo (materiais)", () => {
   it("bloqueia hoje e amanhã, mas não palavras parecidas", () => {
-    expect(usaDiaRelativo("Oi! Hoje você tem R$ 15 de desconto")).toBe(true);
+    expect(usaDiaRelativo("Oi! Hoje tem 2 por 1 na lasanha")).toBe(true);
     expect(usaDiaRelativo("Volte amanhã")).toBe(true);
     expect(usaDiaRelativo("Segunda, terça e quarta, das 18h às 22h")).toBe(false);
   });

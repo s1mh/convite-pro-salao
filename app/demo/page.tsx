@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Carregando } from "@/components/app/pecas";
 import { FormRelogio } from "@/components/app/moldura";
+import { BotaoRecomecar } from "@/components/demo/botao-recomecar";
 import { BotoesDados } from "@/components/demo/botoes-dados";
 import { PainelResultados } from "@/components/restaurante/painel-resultados";
 import { Cartao } from "@/components/restaurante/pecas";
@@ -71,6 +72,10 @@ async function Conteudo() {
             Agora na demo: {siglaDia(dia)} {dataCurta(momento)}, {horaMinuto(momento)} {simulado ? "(simulado)" : "(hora real)"}. Para testar o desconto, escolha uma terça às 19h.
           </p>
           <FormRelogio momento={momento} simulado={!!simulado} />
+          <div className="mt-4 border-t border-cinza-linha pt-3">
+            <p className="text-xs text-cinza">Quer ver o convite de novo? Volte o seu Lucas ao começo. Só os seus testes são apagados; o dos outros avaliadores fica.</p>
+            <BotaoRecomecar className="mt-2 flex items-center gap-1.5 rounded-lg border border-tinta px-3 py-1.5 text-xs font-medium" />
+          </div>
         </Cartao>
         <Cartao>
           <p className="font-semibold">Dados</p>

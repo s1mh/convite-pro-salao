@@ -54,10 +54,10 @@ Segundo o briefing do case (números fictícios fornecidos pelo iFood), só 20% 
 
 ### O que já funciona
 
-- **Cliente (tela de celular):** pedido de delivery, convite na tela de acompanhamento, comparação em reais entre delivery e salão, "Meus convites" e check-in pelo QR da mesa com o desconto aplicado. Quem chega sem convite também faz check-in e ganha um convite de volta para um horário vazio.
-- **Restaurante (tela de computador):** mapa de calor da ocupação, copiloto de IA que encontra os horários vazios e sugere uma campanha editável, quadro com cada regra conferida (verde ou vermelho), materiais para o salão e QR de cada mesa pronto para imprimir.
+- **Cliente (tela de celular):** pedido de delivery, convite na tela de acompanhamento, comparação em reais entre delivery e salão, "Meus convites" e check-in pelo QR da mesa, com a palavra do dia, e o desconto aplicado. Quem chega sem convite também faz check-in e ganha um convite de volta para um horário vazio.
+- **Restaurante (tela de computador):** mapa de calor da ocupação, copiloto de IA que encontra os horários vazios e sugere uma campanha editável, quadro com cada regra conferida (verde ou vermelho), palavra do dia para a equipe, materiais para o salão e um display de mesa com QR que se imprime uma vez só: ele não leva valor nem horário, e a oferta do momento aparece no app.
 - **Resultados:** visitas a mais geradas pelo convite, variação do delivery contra o grupo de controle, funil, segunda visita, custo por visita a mais e check-ins suspeitos.
-- **Modo demo:** escolha de persona, relógio para simular dia e hora, "Simular 4 semanas" e "Resetar dados". Cada visitante do link ganha o seu próprio Lucas (o cliente da demo), então várias pessoas podem testar ao mesmo tempo.
+- **Modo demo:** escolha de persona, relógio para simular dia e hora, "Simular 4 semanas", "Resetar dados" e "Recomeçar minha demo", que volta só o seu Lucas ao começo para ver o convite de novo. Cada visitante do link ganha o seu próprio Lucas (o cliente da demo), então várias pessoas podem testar ao mesmo tempo.
 
 ### Como a IA entra, com honestidade
 
@@ -73,6 +73,10 @@ Há duas camadas, e é importante separar.
 
 **No processo.** Eu idealizei o Convite pro Salão e o construí de ponta a ponta com o Claude Code, um agente de IA, guiado por um plano detalhado ([CLAUDE.md](CLAUDE.md)) com as regras de negócio, as etapas e os critérios de pronto. As decisões de produto, de dados e de risco são minhas e estão registradas, com data e motivo, em [docs/DECISOES.md](docs/DECISOES.md). O trabalho seguiu etapas pequenas, cada uma parando para minha revisão antes da próxima.
 
+### Como se encaixa no iFood pra Comer Fora
+
+O 2 por 1 do Comer Fora traz quem ainda não conhece o restaurante, a partir da busca no app. O Convite pro Salão fala com outro público: quem já pede delivery daquele restaurante e mora perto, e só nos horários em que o salão está vazio. Os dois usam o mesmo check-in pelo QR da mesa. E, como no Comer Fora, quem escaneia o QR já sentado não gasta uma oferta de primeira visita: ganha um convite para voltar num horário vazio.
+
 ### Como provamos que funciona
 
 Sempre existe um **grupo de controle**: 20% dos clientes nunca recebem o convite, mas continuam sendo medidos. O painel compara quem recebeu com quem não recebeu, entre clientes que passaram nas mesmas regras. Os números principais são as **visitas a mais** (a diferença entre os dois grupos) e a **variação do delivery** contra o controle, o guarda-corpo que mostra se o convite está trocando delivery por salão. Como o protótipo não tem clientes reais, um simulador previsível gera 4 semanas de dados, e todo número simulado aparece com a etiqueta "simulado".
@@ -82,7 +86,7 @@ Sempre existe um **grupo de controle**: 20% dos clientes nunca recebem o convite
 - **IA inventar descontos ou horários:** formato fechado, validador de números e aprovação humana.
 - **Canibalizar o delivery:** o convite aparece só depois do pedido confirmado e vale para outro dia; prioridade para quem está pedindo menos; o guarda-corpo mede a variação.
 - **Desconto que destrói a margem:** só em horário vazio, com teto por visita, teto diário e trava de margem mínima.
-- **Fraude no check-in:** QR com token que muda a cada 60 segundos, um uso por cliente por campanha e alerta para aparelhos com várias contas.
+- **Fraude no check-in:** QR fixo e assinado, palavra do dia que o atendente fala ao cliente (quem só tem a foto do QR não sabe), um uso por cliente por campanha e alerta para aparelhos com várias contas.
 - **Privacidade (LGPD):** dois consentimentos separados, e o desconto nunca depende do consentimento de marketing. Só dados fictícios.
 
 ### Segurança
@@ -150,16 +154,20 @@ The core idea: iFood is the only one that knows, at the same time, **who orders 
 
 ### What it does
 
-- **Customer (phone screen):** delivery order, an invitation on the order tracking screen, a side-by-side price comparison of delivery versus dining in, saved invitations, and check-in through the table QR code with the discount applied.
-- **Restaurant (desktop):** occupancy heat map, an AI copilot that finds the empty time slots and suggests an editable campaign, a board with every business rule checked, in-store materials and a printable QR code for each table.
+- **Customer (phone screen):** delivery order, an invitation on the order tracking screen, a side-by-side price comparison of delivery versus dining in, saved invitations, and check-in through the table QR code, with the daily word, and the discount applied.
+- **Restaurant (desktop):** occupancy heat map, an AI copilot that finds the empty time slots and suggests an editable campaign, a board with every business rule checked, a daily word for the staff, in-store materials and a table display with a QR code that is printed once: it carries no price or time, and the current offer shows up in the app.
 - **Results:** extra visits driven by the invitation, delivery change against a control group, funnel, repeat visits, cost per extra visit and suspicious check-ins.
-- **Demo mode:** persona picker, a clock to simulate day and time, "Simulate 4 weeks" and "Reset data". Each visitor gets their own copy of the demo customer, so many people can test at once.
+- **Demo mode:** persona picker, a clock to simulate day and time, "Simulate 4 weeks", "Reset data" and "Restart my demo", which resets only your own demo customer so the invitation shows up again. Each visitor gets their own copy of the demo customer, so many people can test at once.
 
 ### How AI is used, honestly
 
 **In the product.** AI appears in four places: the dining room diagnosis with a suggested campaign, the in-store materials, the invitation message and the results summary. In all of them the model is treated as an untrusted component. **Discount, time slots and who gets invited are decided by fixed, tested rules in code.** AI output is JSON validated with zod plus a content check: any amount, percentage, day or time that does not match the approved campaign discards the text. On failure it retries once with the errors, then falls back to a template written in code, and the screen shows which one was used. Every call is logged with its prompt version, and calls are rate limited per visitor, per IP and in total.
 
 **In the process.** I came up with Convite pro Salão and built it end to end with Claude Code, an AI agent, guided by a detailed plan ([CLAUDE.md](CLAUDE.md)) with the business rules, stages and definition of done. Product, data and risk decisions are mine and are logged with date and reasoning in [docs/DECISOES.md](docs/DECISOES.md). The work moved in small stages, each one stopping for my review.
+
+### How it fits iFood Comer Fora
+
+Comer Fora's 2-for-1 brings in people who don't know the restaurant yet, from search in the app. Convite pro Salão targets a different group: people who already order delivery from that restaurant and live nearby, and only at the times when the dining room is empty. Both use the same table QR check-in.
 
 ### Measuring it
 

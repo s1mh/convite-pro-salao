@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { definirRelogio } from "@/app/acoes";
+import { BotaoRecomecar } from "@/components/demo/botao-recomecar";
 import { horaMinuto, siglaDia, dataCurta } from "@/lib/formato";
 import { momentoLocal } from "@/lib/regras/horario";
 import { caminhoCheckin } from "@/lib/regras/qr";
@@ -35,7 +36,10 @@ function BarraDemo({ momento, simulado }: { momento: Date; simulado: boolean }) 
   return (
     <div className="flex w-full max-w-[760px] flex-wrap items-center justify-center gap-x-4 gap-y-2 px-3 pt-3 text-xs text-cinza sm:pt-0">
       <span className="rounded bg-tinta px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Demo</span>
-      <nav className="flex gap-3">
+      <nav className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <Link href="/" className="font-medium text-tinta underline-offset-2 hover:underline">
+          Início
+        </Link>
         <Link href="/cliente" className="underline-offset-2 hover:underline">
           Pedir de novo
         </Link>
@@ -50,6 +54,7 @@ function BarraDemo({ momento, simulado }: { momento: Date; simulado: boolean }) 
         <Link href="/demo" className="underline-offset-2 hover:underline">
           Modo demo
         </Link>
+        <BotaoRecomecar />
       </nav>
       <FormRelogio momento={momento} simulado={simulado} />
     </div>

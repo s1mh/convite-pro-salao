@@ -20,7 +20,10 @@ export function MenuCelular() {
       <div className="flex items-center gap-2 px-4 pt-3">
         <LogoRestaurante tamanho={28} />
         <p className="text-sm font-semibold">Pizzaria Forno da Vila</p>
-        <Link href="/demo" className="ml-auto text-xs text-cinza underline">
+        <Link href="/" className="ml-auto text-xs text-cinza underline">
+          Início
+        </Link>
+        <Link href="/demo" className="text-xs text-cinza underline">
           Modo demo
         </Link>
       </div>

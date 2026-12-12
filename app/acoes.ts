@@ -10,8 +10,8 @@ import { MESA_DEMO } from "@/lib/servidor/demo";
 import { realizarCheckin, type RespostaCheckin } from "@/lib/servidor/checkin";
 import { conviteDepoisDoPedido } from "@/lib/servidor/convites";
 import { buscarCampanha, buscarConvite, buscarRestaurante, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
-import { permitido } from "@/lib/servidor/limite";
-import { clienteDemo } from "@/lib/servidor/visitante";
+import { mensagemLimite, permitido } from "@/lib/servidor/limite";
+import { clienteDemo, idVisitante, PREFIXO_VISITANTE } from "@/lib/servidor/visitante";
 import { agora, COOKIE_RELOGIO } from "@/lib/servidor/relogio";
 import { db, ou } from "@/lib/servidor/supabase";
 
@@ -77,17 +77,20 @@ const esquemaCheckin = z.object({
   token: z.string().min(1).max(64),
   registroVisita: z.literal("on").optional(),
   marketing: z.literal("on").optional(),
+  palavra: z.string().max(40).optional(),
 });
 
 export async function fazerCheckin(_anterior: RespostaCheckin | null, formData: FormData): Promise<RespostaCheckin> {
   const dados = esquemaCheckin.safeParse(Object.fromEntries(formData));
   if (!dados.success) return { ok: false, erro: "Não conseguimos ler o QR. Tente de novo." };
+  if (!(await permitido("checkin"))) return { ok: false, erro: mensagemLimite("checkin") };
   return realizarCheckin({
     mesaId: dados.data.mesaId,
     token: dados.data.token,
     clienteId: await clienteDemo(),
     registroVisita: dados.data.registroVisita === "on",
     marketing: dados.data.marketing === "on",
+    palavra: dados.data.palavra ?? "",
     agora: await agora(),
   });
 }
@@ -108,4 +111,16 @@ export async function simularIdaAoSalao(formData: FormData) {
     }
   }
   redirect(caminhoCheckin(MESA_DEMO, process.env.QR_SECRET!));
+}
+
+// "Recomeçar minha demo": apaga só o Lucas deste visitante. Pedidos, convites, check-ins,
+// usos e consentimentos dele saem junto (on delete cascade). Na próxima página, o servidor
+// cria uma cópia nova do Lucas do seed e o convite pode aparecer de novo.
+// Não mexe no Lucas do seed nem no que os outros avaliadores estão testando.
+export async function recomecarDemo() {
+  if (!(await permitido("recomecar"))) redirect("/cliente?aviso=limite");
+  const visitante = await idVisitante();
+  if (visitante) ou(await db().from("customers").delete().eq("id", PREFIXO_VISITANTE + visitante).select("id"), "apagar Lucas do visitante");
+  (await cookies()).delete(COOKIE_RELOGIO);
+  redirect("/cliente?aviso=recomecou");
 }

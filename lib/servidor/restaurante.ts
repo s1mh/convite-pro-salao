@@ -74,8 +74,13 @@ export async function salvarMateriais(campanhaId: string, materiais: Materiais) 
 }
 
 export async function materiaisDaCampanha(campanhaId: string) {
-  const c = ou(await db().from("campaigns").select("materiais").eq("id", campanhaId).maybeSingle(), "materiais") as { materiais: Materiais | null } | null;
-  return c?.materiais ?? null;
+  const c = ou(await db().from("campaigns").select("materiais").eq("id", campanhaId).maybeSingle(), "materiais") as {
+    materiais: (Materiais & { display_mesa?: string }) | null;
+  } | null;
+  const m = c?.materiais;
+  if (!m) return null;
+  // Campanhas da v2 guardaram o texto como "display_mesa": hoje ele é o aviso do balcão.
+  return { ...m, aviso_balcao: m.aviso_balcao ?? m.display_mesa ?? "" };
 }
 
 // Números simples dos últimos 7 dias. O painel completo, com grupo de controle, vem na Etapa 6.

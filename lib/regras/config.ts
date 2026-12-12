@@ -30,6 +30,9 @@ export const REGRAS = {
   checkin: {
     contasPorAparelhoPorDia: 3, // acima disso, o check-in é marcado como suspeito
     suspeitoBloqueiaDesconto: false, // decisão do Samuel: só marcar no painel
+    // Palavra do dia: o atendente fala, o cliente digita no check-in. No iFood real a adesão
+    // é opcional para o restaurante; aqui a Forno da Vila aderiu. Mude para false para desligar.
+    palavraDoDia: true,
   },
 
   // 6.5 QR fixo impresso na mesa (decisão do Samuel: QR fixo, não muda a cada minuto).
@@ -76,5 +79,7 @@ export const REGRAS = {
     pedido: { janelaSegundos: 60, porVisitante: 6, porIp: 20, total: 120 },
     simular: { janelaSegundos: 3600, porVisitante: 4, porIp: 8, total: 30 },
     resetar: { janelaSegundos: 3600, porVisitante: 2, porIp: 4, total: 10 },
+    checkin: { janelaSegundos: 600, porVisitante: 8, porIp: 30, total: 600 }, // também limita chutes da palavra do dia
+    recomecar: { janelaSegundos: 3600, porVisitante: 10, porIp: 30, total: 300 },
   },
 } as const;

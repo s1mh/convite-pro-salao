@@ -5,9 +5,9 @@ Histórico de cada versão dos prompts: o que mudou e por qual motivo. Os arquiv
 | Função | Arquivo atual | Versão | Código |
 | --- | --- | --- | --- |
 | Diagnóstico e campanha sugerida | `prompts/diagnostico.v1.md` | v1 | `lib/ia/diagnostico.ts` |
-| Materiais do salão | `prompts/materiais.v2.md` | v2 | `lib/ia/materiais.ts` |
+| Materiais do salão | `prompts/materiais.v3.md` | v3 | `lib/ia/materiais.ts` |
 | Mensagem personalizada do convite | `prompts/convite.v2.md` | v2 | `lib/ia/convite.ts` |
-| Resumo semanal | `prompts/resumo.v1.md` | v1 | `lib/ia/resumo.ts` |
+| Resumo semanal | `prompts/resumo.v2.md` | v2 | `lib/ia/resumo.ts` |
 
 Como toda chamada funciona (`lib/ia/executar.ts`):
 
@@ -53,6 +53,11 @@ Como foi testado: 8 convites com clientes e pratos diferentes, todos aprovados n
 O que mudou: tom simpático mas simples; sem trocadilhos (com o nome do restaurante, com "forno"), gírias ou frases de efeito; post fecha com uma frase simples ("Esperamos você no salão."); o garçom trata o cliente por "você"; a regra de não usar "hoje" e "amanhã" também foi para o prompt.
 Por quê: a v1 fechou o post com "Chama a turma e vem pro forno!". Num teste intermediário, um roteiro usou "o senhor", que supõe o gênero do cliente.
 Como foi testado: 6 conjuntos de materiais gerados, todos aprovados, sem trocadilho nem "o senhor".
+
+### Materiais v3 (13/12/2026)
+O que mudou: o "display de mesa" saiu do prompt e virou o "aviso do balcão" (lousa ou TV), com o mesmo limite de 120 caracteres. O roteiro do garçom pode terminar lembrando que ele passa a palavra do dia no check-in.
+Por quê: o display impresso na mesa levava valor e horário da campanha. A cada campanha nova, o restaurante teria de imprimir e trocar tudo. Agora o impresso é fixo e escrito no código ("Faça check-in pelo app do iFood e veja o benefício de hoje."), como o kit do iFood pra Comer Fora, e a oferta do momento aparece no app. Campanhas antigas, salvas com a chave `display_mesa`, são lidas como aviso do balcão.
+Como foi testado: materiais gerados de novo para a campanha no ar. O texto passou na conferência de números, sem texto padrão, e o roteiro citou a palavra do dia.
 
 ### Resumo semanal v1 (12/12/2026)
 O que mudou: primeira versão. O CLAUDE.md não traz o texto deste prompt, então ele foi escrito seguindo a regra da seção 7.4: a IA não calcula nada.

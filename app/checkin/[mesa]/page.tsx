@@ -5,7 +5,9 @@ import { FormularioCheckin } from "@/components/app/formulario-checkin";
 import { Palco } from "@/components/app/moldura";
 import { Carregando, LogoRestaurante } from "@/components/app/pecas";
 import { faixaHoras, listaDias, reais } from "@/lib/formato";
+import { REGRAS } from "@/lib/regras/config";
 import { TEXTOS_CONSENTIMENTO } from "@/lib/regras/consentimento";
+import { palavraDoDia } from "@/lib/regras/palavra";
 import { verificarTokenMesa } from "@/lib/regras/qr";
 import { buscarCampanha, buscarMesa, buscarRestaurante, conviteUsavel } from "@/lib/servidor/dados";
 import { clienteDemo } from "@/lib/servidor/visitante";
@@ -57,6 +59,8 @@ async function Checkin({ params, searchParams }: PageProps<"/checkin/[mesa]">) {
           mesaId={mesa.id}
           token={token}
           textos={TEXTOS_CONSENTIMENTO}
+          // No salão, o atendente fala a palavra. Na demo, mostramos para o avaliador não travar.
+          palavraDemo={REGRAS.checkin.palavraDoDia ? palavraDoDia(restaurante.id, momento, process.env.QR_SECRET ?? "") : null}
           convite={
             campanha
               ? { resumo: `${reais(campanha.desconto_reais)} de desconto no salão`, quando: `${listaDias(campanha.dias)}, ${faixaHoras(campanha.hora_inicio, campanha.hora_fim)}` }

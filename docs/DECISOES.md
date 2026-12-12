@@ -195,3 +195,25 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - **Resultados e simulação sempre na hora real.** O relógio da demo vale para o check-in e o painel do dia, mas, se movesse os resultados, um avaliador que testou "terça 19h" veria números distorcidos.
 - **Restaurante no celular:** o menu lateral vira uma barra no topo. A tela foi pensada para computador, mas o avaliador pode abrir no celular.
 - **Teste com a IA fora do ar:** com uma chave inválida, as quatro funções responderam com o texto padrão em 1,3 segundo no total.
+
+## 13/12/2026: ajustes depois do teste do Samuel no link público
+
+O Samuel testou o link e trouxe dois materiais públicos do iFood pra Comer Fora (a página para consumidores e o post do blog de parceiros) e um display real de restaurante.
+
+**Decisões do Samuel:**
+- **Display de mesa permanente.** O QR já era fixo, mas o cartão impresso levava valor e horário da campanha. Mudou a campanha, o restaurante teria de imprimir de novo. Agora o impresso só tem o QR, o nome, a mesa e uma frase fixa. A oferta do momento aparece no app depois do escaneamento, como no kit real (que chega em 5 a 7 dias e fica na mesa). O texto com a oferta virou o "aviso do balcão", opcional, para lousa ou TV (prompt de materiais v3).
+- **Palavra do dia no check-in**, antifraude que o próprio Comer Fora oferece. O atendente fala a palavra e o cliente digita no check-in. Quem tem só a foto do QR, em casa, não sabe a palavra.
+  - A palavra muda todo dia e é diferente em cada restaurante. Sai de uma assinatura HMAC (restaurante + data de São Paulo) com o `QR_SECRET`, então não precisa ser guardada no banco.
+  - Aceita maiúsculas e acentos ("Limão" e "limao" valem igual).
+  - Aparece no painel da Dona Márcia. Na demo, o check-in mostra a palavra num botão tracejado, para o avaliador não travar.
+  - No iFood real a adesão é opcional; aqui fica em `REGRAS.checkin.palavraDoDia` (ligada).
+  - O check-in ganhou limite de tentativas (`REGRAS.limites.checkin`), que também impede chutar a palavra: são 40 palavras possíveis.
+- **"Recomeçar minha demo".** As regras (um convite a cada 7 dias, um uso por campanha) faziam o convite não voltar, e "Resetar dados" apaga tudo de todo mundo. O botão novo apaga só o Lucas de quem clicou (pedidos, convites, check-ins e consentimentos saem em cascata) e volta o relógio para a hora real. Na próxima página, uma cópia nova do Lucas é criada. Fica na barra da demo, no modo demo e depois do check-in.
+- **Link "Início"** na barra da demo do cliente e no menu do restaurante no celular.
+
+**Correção encontrada no teste:** depois de um erro no check-in (por exemplo, palavra errada), o React limpava o formulário: a caixa de consentimento aparecia desmarcada, mas o botão continuava ativo. O formulário agora envia sem limpar, e a pessoa corrige só a palavra.
+
+**Como o produto se encaixa no iFood pra Comer Fora real** (para a apresentação):
+- O 2 por 1 do Comer Fora traz quem **ainda não conhece** o restaurante, a partir da busca no app. O Convite pro Salão fala com quem **já pede delivery e mora perto**, e só nos horários vazios. São complementares: o mesmo check-in, a mesma vitrine, públicos diferentes.
+- O material diz que, quando a pessoa escaneia o QR já sentada, o app não gasta a oferta de primeira visita com quem já decidiu vir. É a mesma lógica da nossa segunda porta de entrada: quem chega sem convite ganha um convite de volta para um horário vazio, não um desconto na hora.
+- O Comer Fora real é pago por mensalidade, sem comissão sobre o salão. O convite aparece só depois do pedido de delivery confirmado, então não tira comissão do iFood, e o grupo de controle mede se o delivery cai.

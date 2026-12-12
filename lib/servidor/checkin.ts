@@ -4,6 +4,8 @@ import "server-only";
 import { avaliarCheckin, type ResultadoCheckin } from "@/lib/regras/checkin";
 import { avaliarConsentimento } from "@/lib/regras/consentimento";
 import { classificarOcupacao, momentoLocal } from "@/lib/regras/horario";
+import { REGRAS } from "@/lib/regras/config";
+import { conferirPalavra } from "@/lib/regras/palavra";
 import { verificarTokenMesa } from "@/lib/regras/qr";
 import { conviteDeVolta } from "./convites";
 import {
@@ -37,6 +39,7 @@ export async function realizarCheckin(e: {
   clienteId: string;
   registroVisita: boolean;
   marketing: boolean;
+  palavra: string;
   agora: Date;
 }): Promise<RespostaCheckin> {
   if (!verificarTokenMesa(e.mesaId, e.token, process.env.QR_SECRET ?? "")) {
@@ -46,6 +49,10 @@ export async function realizarCheckin(e: {
   if (!mesa) return { ok: false, erro: "Mesa não encontrada." };
   const [restaurante, cliente] = await Promise.all([buscarRestaurante(mesa.restaurant_id), buscarCliente(e.clienteId)]);
   if (!restaurante || !cliente) return { ok: false, erro: "Restaurante ou cliente não encontrado." };
+  // Palavra do dia: prova que a pessoa está no salão (quem só tem a foto do QR não sabe).
+  if (REGRAS.checkin.palavraDoDia && !conferirPalavra(e.palavra, restaurante.id, e.agora, process.env.QR_SECRET ?? "")) {
+    return { ok: false, erro: "A palavra não confere. Peça a palavra do dia ao atendente." };
+  }
 
   const convite = await conviteUsavel(cliente.id, restaurante.id, e.agora);
   const campanha = convite ? await buscarCampanha(convite.campaign_id) : null;

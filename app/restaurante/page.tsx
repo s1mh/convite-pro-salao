@@ -5,7 +5,9 @@ import { Carregando } from "@/components/app/pecas";
 import { MapaCalor } from "@/components/restaurante/mapa-calor";
 import { Cartao, Indicador, Titulo } from "@/components/restaurante/pecas";
 import { dataCurta, faixaHoras, listaDias, reais } from "@/lib/formato";
+import { REGRAS } from "@/lib/regras/config";
 import { faixasOciosas, fimDaValidade, NOMES_DIAS } from "@/lib/regras/horario";
+import { palavraDoDia } from "@/lib/regras/palavra";
 import { buscarOcupacao, buscarRestaurante, campanhaAtiva, RESTAURANTE_DEMO } from "@/lib/servidor/dados";
 import { agora } from "@/lib/servidor/relogio";
 import { numerosDaSemana } from "@/lib/servidor/restaurante";
@@ -56,6 +58,13 @@ async function Painel() {
         </Cartao>
 
         <div className="space-y-5">
+          {REGRAS.checkin.palavraDoDia && (
+            <Cartao>
+              <p className="text-xs font-medium uppercase tracking-wide text-cinza">Palavra do dia</p>
+              <p className="mt-1 text-2xl font-bold capitalize">{palavraDoDia(restaurante.id, momento, process.env.QR_SECRET ?? "")}</p>
+              <p className="mt-1 text-xs text-cinza">Passe para a equipe. O garçom fala a palavra ao cliente na hora do check-in, e ela muda todo dia.</p>
+            </Cartao>
+          )}
           <Cartao>
             <p className="font-semibold">Campanha no ar</p>
             {campanha ? (

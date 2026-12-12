@@ -76,6 +76,9 @@ async function Sacola({ searchParams }: { searchParams: Promise<{ aviso?: string
 
         <div className="rounded-xl bg-cinza-claro p-3 text-xs text-cinza">Pagamento: Pix · Entrega em Rua fictícia, 100</div>
         {aviso === "limite" && <p className="rounded-xl bg-amarelo-claro p-3 text-xs text-[#8a6100]">{mensagemLimite("pedido")}</p>}
+        {aviso === "recomecou" && (
+          <p className="rounded-xl bg-verde-claro p-3 text-xs text-verde">Pronto: seu Lucas voltou ao começo, sem convites nem check-ins. Faça o pedido para ver o convite de novo.</p>
+        )}
       </div>
       <form action={fazerPedido} className="absolute inset-x-0 bottom-0 border-t border-cinza-linha bg-white p-3 pb-6">
         <BotaoEnviar className="w-full rounded-lg bg-vermelho py-3 text-sm font-medium text-white" pendente="Fazendo pedido...">

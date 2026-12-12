@@ -213,7 +213,7 @@ No detalhe do convite, mostre o que a pessoa leva, sem falar mal do delivery (o 
 - **Seu pedido de hoje:** o item favorito e o total pago com entrega.
 - **No salão, com o 2 por 1:** dois pratos pelo preço de um, no cardápio do salão.
 
-Exemplo: "Hoje: 1 lasanha, R$ 74,80 com entrega. No salão: 2 lasanhas por R$ 59,90."
+Exemplo: "Hoje: 1 lasanha, R$ 73,88 com entrega. No salão: 2 lasanhas por R$ 59,90."
 
 ### 6.5 Check-in e uso dos benefícios (antifraude)
 
@@ -255,7 +255,7 @@ Em todas as funções:
 
 **Quando:** o restaurante clica em "Analisar meu salão".
 **Entrada:** ocupação por dia e hora, ticket e custo médios da mesa, margem mínima, cardápio (preço e custo de cada item), número de clientes de delivery próximos (primeira visita e volta).
-**Saída:** até 3 faixas ociosas; a campanha sugerida (horários do convite, prato do 2 por 1, tipo e item do bônus, selos e prêmio da cartela, limite diário); e uma explicação simples, em até 3 frases, de por que essas escolhas (por exemplo: "tiramisù custa R$ 6 e cabe na margem; selo em dobro custa menos, mas puxa menos a primeira visita").
+**Saída:** até 3 faixas ociosas; a campanha sugerida (horários do convite, prato do 2 por 1, tipo e item do bônus, selos e prêmio da cartela, limite diário); e uma explicação simples, em até 3 frases, de por que essas escolhas (por exemplo: "tiramisù custa R$ 6 e cabe na margem; selo em dobro custa menos, mas puxa menos a primeira visita"). O prêmio da cartela deve ser diferente do item da cortesia, de preferência um item que só existe no salão.
 O restaurante edita tudo, vê cada regra conferida (verde ou vermelho) e aprova. Nada vai ao ar sem aprovação.
 
 ### 7.2 Materiais do salão
@@ -304,7 +304,7 @@ Mantêm-se as da v1 (`restaurants`, `tables`, `occupancy`, `customers`, `deliver
 
 `npm run seed` apaga e recria tudo:
 
-- 10 restaurantes fictícios em Osasco e região, categorias variadas. Restaurante principal: **Cantina Nonna Rosa** (italiana, 40 lugares), salão vazio na terça e na quarta à noite e no fim de tarde. Cardápio com 12 a 15 itens (massas, entradas, vinho em taça, sobremesas).
+- 10 restaurantes fictícios em Osasco e região, categorias variadas. Restaurante principal: **Cantina Nonna Rosa** (italiana, 40 lugares), salão vazio na terça e na quarta à noite e no fim de tarde. Cardápio com 15 itens (massas, entradas, vinho em taça, sobremesas e uma pizza premium só do salão). Campanha de exemplo: 2 por 1 na lasanha, tiramisù de cortesia na terça e na quarta das 19h às 22h, cartela de 5 selos com a pizza de burrata e presunto cru de prêmio.
 - Os clientes dos cenários (seção 9): Carla (cartela 2 de 5, 25 dias sem vir), Rafael (pede delivery, nunca recebeu convite) e Bia (grupo de controle).
 - 4 semanas de ocupação por dia e hora, com picos na sexta e no sábado à noite e no almoço de semana.
 - 300 clientes fictícios num raio de 5 km, 80% teste e 20% controle.

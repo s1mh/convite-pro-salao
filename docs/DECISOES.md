@@ -260,3 +260,13 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 - Saem o cupom com código de 6 caracteres e a tela "Meus cupons". A tabela `coupons` vira `benefit_uses` (registro de cada uso) e entra `stamp_cards` (cartela com validade de 3 meses).
 - **Antifraude como no app real:** GPS no botão de check-in (simulado), QR fixo da mesa, palavra do dia opcional, data e hora na tela do benefício e "Utilizou em dd/mm".
 - **Sem CPF**, porque o restaurante independente não usa CPF no caixa. Os dois consentimentos continuam, apresentados como melhoria nossa de LGPD.
+
+## 12/12/2026: banco da v2 no mesmo projeto e prêmio da cartela
+
+**Banco:** o Supabase gratuito permite só 2 projetos ativos, e criar um terceiro falhou. Como ninguém tem o link ainda, o Samuel aprovou apagar as tabelas da v1 e recriar o esquema da v2 no mesmo projeto (migration `20261213200000_v2.sql`). As migrations da v1 ficam no histórico. O link público fica quebrado até a Etapa 14.
+
+**Prêmio da cartela (decisão do Samuel):** o tiramisù já é a cortesia do horário tranquilo, então o prêmio da cartela passa a ser uma **pizza de burrata e presunto cru**, que só existe no salão. Dá um motivo a mais para voltar e não repete o bônus. Margem na visita do prêmio: (180 − 70 − 28) ÷ 180 = 46%, acima dos 30% mínimos.
+
+**Seed:** a Cantina Nonna Rosa substitui a pizzaria da v1. Carla, Rafael e Bia entram como clientes fixos dos cenários, com grupo forçado (Bia no controle, os outros no teste). O simulador de 4 semanas passa para a Etapa 11, junto com as regras novas que ele usa.
+
+**Ajuste de número:** o pedido do Lucas fica R$ 73,88 (lasanha R$ 64,90 + entrega R$ 7,99 + serviço R$ 0,99), e não R$ 74,80.

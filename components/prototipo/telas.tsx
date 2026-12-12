@@ -220,7 +220,7 @@ export function TelaRestaurante({
           />
           <CartaoBeneficio
             titulo={`Cartela de ${OFERTAS.cartela.selos} selos`}
-            texto={`Ganhe um ${OFERTAS.cartela.premio.toLowerCase()} no último selo`}
+            texto={`Ganhe ${OFERTAS.cartela.premio} no último selo`}
             etiquetas={["Todos os dias"]}
             cartela
           />
@@ -407,9 +407,9 @@ export function TelaCheckin({ concluir }: { concluir: () => void }) {
           <div className="mt-4 border-t border-cinza-linha pt-3">
             <p className="text-[13px] font-semibold">Recompensas</p>
             <div className="mt-2 flex gap-3">
-              <Foto src={FOTOS.tiramisu(120)} className="h-12 w-12 shrink-0 rounded-md" />
+              <Foto src={FOTOS.pizza(120)} className="h-12 w-12 shrink-0 rounded-md" />
               <div className="text-xs leading-snug">
-                <p className="font-semibold">Junte {OFERTAS.cartela.selos} selos e ganhe um {OFERTAS.cartela.premio.toLowerCase()}</p>
+                <p className="font-semibold">Junte {OFERTAS.cartela.selos} selos e ganhe {OFERTAS.cartela.premio}</p>
                 <div className="mt-1 flex gap-1">
                   <Pilula>Próxima recompensa</Pilula>
                   <Pilula>Faltam {OFERTAS.cartela.selos} selos</Pilula>

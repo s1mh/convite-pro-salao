@@ -8,6 +8,7 @@ export const FOTOS = {
   lasanha: (l = 360) => unsplash("1709429790175-b02bb1b19207", l),
   lasanhaTravessa: (l = 360) => unsplash("1770908811367-e1232962e81b", l),
   tiramisu: (l = 360) => unsplash("1792354912044-2db32d86cbe2", l),
+  pizza: (l = 360) => unsplash("1758157835961-5db4a033390b", l),
   salao: (l = 360) => unsplash("1766832255363-c9f060ade8b0", l),
 };
 
@@ -24,7 +25,7 @@ export const CANTINA = {
 
 export const PEDIDO = {
   item: "Lasanha à bolonhesa",
-  totalComEntrega: "R$ 74,80",
+  totalComEntrega: "R$ 73,88", // 64,90 + entrega 7,99 + serviço 0,99
   pagamento: "Pix",
   enderecoCliente: "Rua dos Ipês, 95 · Casa",
   previsao: "20:41 - 20:51",
@@ -41,7 +42,8 @@ export const TEXTOS_IA = {
 export const OFERTAS = {
   doisPorUm: { titulo: "2 por 1 na primeira visita", item: "Lasanha à bolonhesa", precoSalao: "R$ 59,90" },
   bonus: { titulo: "Cortesia no horário tranquilo", item: "Tiramisù na compra de um prato" },
-  cartela: { selos: 5, premio: "Tiramisù" },
+  // Prêmio só do salão: o tiramisù já é a cortesia do horário tranquilo.
+  cartela: { selos: 5, premio: "uma pizza de burrata e presunto cru" },
   horarios: ["Ter 19h-22h", "Qua 19h-22h"],
 };
 

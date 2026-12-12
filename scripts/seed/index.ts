@@ -34,11 +34,16 @@ async function main() {
 
   console.log("Inserindo dados fictícios...");
   await inserir("restaurants", dados.restaurantes);
+  await inserir("menu_items", dados.cardapio);
   await inserir("tables", dados.mesas);
   await inserir("occupancy", dados.ocupacao);
   await inserir("customers", dados.clientes);
   await inserir("delivery_orders", dados.pedidos);
   await inserir("campaigns", dados.campanhas);
+  await inserir("checkins", dados.checkins);
+  await inserir("stamp_cards", dados.cartelas);
+  await inserir("stamps", dados.selos);
+  await inserir("benefit_uses", dados.usos);
   console.log("Pronto.");
 }
 

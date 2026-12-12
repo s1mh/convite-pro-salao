@@ -76,3 +76,26 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - O ícone de IA (brilho numa bolinha roxa) volta ao copiloto, no bloco "Sugestão do copiloto" e no botão "Analisar meu salão".
 
 **Por quê:** o Samuel preferiu o cartão anterior, não entendeu a conta na versão 2 (a lista começava pelo subtotal e o delivery só aparecia numa frase no fim) e achou o ícone de IA mais simpático. A conta em três linhas compara direto os dois totais do mesmo pedido, que é o que a regra 6.4 pede.
+
+## 11/12/2026: Etapa 2, banco de dados e seed
+
+**Decisões:**
+- **Projeto Supabase próprio**, `convite-pro-salao`, em São Paulo (`sa-east-1`), separado do projeto North do Samuel.
+- **Migrations versionadas** em `supabase/migrations/` (tabelas e segurança), aplicadas pela integração do Supabase.
+- **Ids em texto.** O seed usa ids legíveis (`rest_forno_da_vila`, `cli_lucas`, `ped_00001`), o que facilita mostrar o banco na apresentação. O que o fluxo cria recebe um uuid.
+- **`dia_semana` de 0 (domingo) a 6 (sábado)**, igual ao JavaScript.
+- **Campos além da seção 8.1, e por quê:**
+  - `restaurants.cardapio`: os pedidos e o convite precisam de pratos e preços.
+  - `delivery_orders.status`: a regra 6.2 exige "pedido confirmado".
+  - `campaigns.desconto_maximo` e `campaigns.teto_diario_usos`: vêm das regras 6.3 (desconto máximo por visita) e 6.5 (teto diário de descontos usados).
+  - `invites.delivery_order_id`: liga o convite ao pedido que o gerou, para a comparação da regra 6.4.
+  - `redemptions.campaign_id` e `customer_id`, com `unique`: o banco também garante "um uso por cliente por campanha" (6.5).
+  - `simulado` em convites, check-ins e usos: o painel marca os números do simulador (8.3).
+  - `ai_logs.modelo` e `ai_logs.erro`: ajudam a investigar falhas da IA.
+- **Segurança:** RLS ligado em todas as tabelas e nenhuma regra de acesso. Não há login, então todo acesso passa pelo servidor do Next com a chave secreta. A chave pública não lê nada direto do navegador.
+- **Função `limpar_dados()`**, que só o servidor pode chamar, apaga tudo. É usada pelo seed e será usada pelo botão "Resetar dados".
+- **Seed com sorteio de semente fixa:** os dados saem iguais toda vez. Só as datas acompanham o dia em que o seed roda, para "últimos 60 dias" sempre fazer sentido.
+- **Restaurantes:** 7 com salão e 3 só de delivery (lembrando o dado do briefing de que 75% dos parceiros operam só com delivery).
+- **Lucas forçado no grupo de teste.** Os outros 299 clientes são sorteados (80/20). Sem isso, a demo poderia cair no grupo de controle e não mostrar o convite.
+- **Quatro clientes no mesmo aparelho** (`disp_compartilhado_01`), para demonstrar o alerta de check-in suspeito (6.5).
+- **Campanhas, convites, check-ins, consentimentos e logs de IA começam vazios.** Eles nascem do fluxo das próximas etapas.

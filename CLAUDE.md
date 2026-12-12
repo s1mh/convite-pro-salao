@@ -303,6 +303,7 @@ Mantêm-se as da v1 (`restaurants`, `tables`, `occupancy`, `customers`, `deliver
 `npm run seed` apaga e recria tudo:
 
 - 10 restaurantes fictícios em Osasco e região, categorias variadas. Restaurante principal: **Cantina Nonna Rosa** (italiana, 40 lugares), salão vazio na terça e na quarta à noite e no fim de tarde. Cardápio com 12 a 15 itens (massas, entradas, vinho em taça, sobremesas).
+- Os clientes dos cenários (seção 9): Carla (cartela 2 de 5, 25 dias sem vir), Rafael (pede delivery, nunca recebeu convite) e Bia (grupo de controle).
 - 4 semanas de ocupação por dia e hora, com picos na sexta e no sábado à noite e no almoço de semana.
 - 300 clientes fictícios num raio de 5 km, 80% teste e 20% controle.
 - 3 meses de pedidos de delivery, alguns clientes com frequência em queda.
@@ -329,7 +330,28 @@ Em todas as telas, a faixa no rodapé: "Protótipo de case para o processo selet
 
 ### Entrada
 
-- **`/` Início:** explica o produto em 2 frases, um roteiro curto de teste e três botões: "Sou cliente", "Sou restaurante" e "Modo demo".
+- **`/` Início:** explica o produto em 2 frases e oferece **três trilhas**, cada uma com o tempo estimado:
+  - "Ver o produto em 3 minutos": o cenário 1 de ponta a ponta, com o roteiro guiado;
+  - "Lado do restaurante em 2 minutos": copiloto, aprovar a campanha e materiais;
+  - "Explorar cenários": a lista de cenários abaixo.
+
+### Roteiro guiado
+
+No topo do painel de bastidores, um cartão "Passo 3 de 9" com duas linhas: **Faça** (a ação, por exemplo "Toque no cartão Pra comer fora") e **Repare** (o ponto do case, por exemplo "o convite só apareceu depois do pedido confirmado"). O guia avança sozinho quando a pessoa faz a ação no celular e pode ser fechado. Ele fica fora do celular: a regra de ouro continua valendo. Serve também de roteiro para a apresentação (seção 14).
+
+### Cenários
+
+Seletor nos bastidores. Cada cenário cria a sua própria cópia de um cliente fictício por visitante (como o Lucas), então um testador não atrapalha o outro.
+
+| Cenário | Cliente fictício | O que o testador vê | O que prova |
+| --- | --- | --- | --- |
+| 1. Primeira visita | Lucas, nunca fez check-in | Convite com 2 por 1 e bônus | O caminho principal |
+| 2. Volta | Carla, 2 de 5 selos, 25 dias sem vir | Convite "faltam 3 selos" e bônus, sem 2 por 1 | Os dois tipos de convite (6.2) |
+| 3. Chegou sem convite | Rafael, escaneia o QR já sentado | Check-in, selo e convite de volta; não gasta o 2 por 1 | Regra 6.5 e o QR fixo |
+| 4. Não recebe convite | Bia, do grupo de controle | Acompanhamento sem o cartão; os bastidores dizem qual regra barrou | Grupo de controle (6.6) |
+| 5. Horário de pico | Lucas, sexta 20h | 2 por 1 sem a cortesia | Bônus só no horário tranquilo |
+
+Falhas testáveis por botão nos bastidores, sem cenário próprio: palavra do dia errada, cupom já usado, "simular IA fora do ar" (mostra o texto padrão) e, no restaurante, campanha bloqueada pela trava de margem.
 
 ### Cliente: fluxo completo do pedido
 
@@ -402,11 +424,11 @@ Uma etapa por vez. Ao fim de cada uma, pare e me mostre.
 
 - **Etapa 8: plano v2.** Este arquivo, `docs/REFERENCIAS.md` e `docs/DECISOES.md` atualizados. **Pare e me mostre.**
 - **Etapa 9: protótipo visual das telas 7 a 10.** Telas estáticas, com dados fictícios, numa direção só (fiel ao iFood), mais o painel de bastidores. Pode usar `/moodboard`. **Pare e me mostre** para aprovar o visual antes de ligar ao banco.
-- **Etapa 10: dados e seed.** Migrations novas (seção 8.1), seed da Cantina Nonna Rosa com cardápio, simulador ajustado. **Pare e me mostre** algumas linhas.
-- **Etapa 11: regras e testes.** Tipos de convite, ofertas, trava de margem, cupons com código, selos, antifraude. **Pare e me mostre** os testes passando.
-- **Etapa 12: fluxo completo do cliente e bastidores.** Telas 1 a 10, ligadas ao banco e às regras. **Pare e me mostre** o fluxo do começo ao fim.
+- **Etapa 10: dados e seed.** Migrations novas (seção 8.1), seed da Cantina Nonna Rosa com cardápio, clientes dos cenários, simulador ajustado. **Pare e me mostre** algumas linhas.
+- **Etapa 11: regras e testes.** Tipos de convite, ofertas, trava de margem, cupons com código, selos, antifraude, com um teste para cada cenário. **Pare e me mostre** os testes passando.
+- **Etapa 12: fluxo completo do cliente e bastidores.** Telas 1 a 10, ligadas ao banco e às regras, com o roteiro guiado, o seletor de cenários e os botões de falha. **Pare e me mostre** o fluxo do começo ao fim.
 - **Etapa 13: restaurante e IA.** Copiloto com as ofertas novas, materiais (roteiro, recado, CRM), prompts novos registrados em `docs/PROMPTS.md`. **Pare e me mostre** uma campanha criada do zero.
-- **Etapa 14: resultados, revisão e publicação.** Métricas da seção 10, teste como avaliador no computador e no celular, IA fora do ar, README atualizado. Push só com a minha aprovação. **Pare e me mostre** o link e os problemas conhecidos.
+- **Etapa 14: resultados, revisão e publicação.** Métricas da seção 10, página inicial com as três trilhas, teste como avaliador no computador e no celular, IA fora do ar, README atualizado. Push só com a minha aprovação. **Pare e me mostre** o link e os problemas conhecidos.
 
 ---
 
@@ -437,7 +459,8 @@ Uma etapa por vez. Ao fim de cada uma, pare e me mostre.
 
 ## 15. Definição de pronto (Fase 2)
 
-- [ ] Qualquer pessoa abre o link e entende o que fazer sem ajuda.
+- [ ] Qualquer pessoa abre o link e entende o que fazer sem ajuda, guiada pelas trilhas e pelo roteiro.
+- [ ] Os cinco cenários e as falhas da seção 9 funcionam.
 - [ ] O fluxo completo do cliente (pedido, convite, benefício salvo, check-in, cupom e selo) e o fluxo do restaurante funcionam do começo ao fim.
 - [ ] As telas do cliente seguem `docs/REFERENCIAS.md` e não têm nada de demo dentro do celular.
 - [ ] Só mecânicas reais do Comer Fora: 2 por 1, cortesia, selos e código em "Meus cupons".

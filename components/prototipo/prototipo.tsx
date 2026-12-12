@@ -1,7 +1,7 @@
 "use client";
 // Protótipo visual da Etapa 9: o celular de um lado, os bastidores do outro.
 // O celular só mostra o app. Tudo o que explica o sistema e os atalhos da demo mora no painel.
-import { ArrowLeft, ArrowRight, Clock, RotateCcw, Store, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Compass, RotateCcw, Store, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { PALAVRA_DO_DIA, PEDIDO, TEXTOS_IA } from "./dados";
 import { TelaAcompanhamento, TelaCheckin, TelaCupons, TelaRestaurante, TelaSucesso } from "./telas";
@@ -15,6 +15,26 @@ const PASSOS: { id: Passo; numero: string; nome: string; hora: string }[] = [
   { id: "sucesso", numero: "9", nome: "Recompensa desbloqueada", hora: "19:41" },
   { id: "cupons", numero: "10", nome: "Meus cupons e cartela", hora: "19:41" },
 ];
+
+// Roteiro guiado (cenário 1): "Faça" e "Repare". O passo vem do estado do protótipo,
+// então o guia avança sozinho quando a pessoa age no celular.
+const GUIA: { faca: ReactNode; repare: ReactNode }[] = [
+  { faca: "Toque no cartão “Pra comer fora”.", repare: "O convite só aparece depois do pedido confirmado, como mais um cartão da tela de acompanhamento." },
+  { faca: "Toque em “Salvar benefício”.", repare: "A comparação mostra o que a pessoa leva no salão, sem falar mal do delivery. As ofertas são as do Comer Fora real." },
+  { faca: "Aqui nos atalhos, vire o relógio para terça 19:40.", repare: "A cortesia só vale nos horários tranquilos, para não lotar a cozinha no pico." },
+  { faca: <>Toque em “Continuar”, digite a palavra do dia (“{PALAVRA_DO_DIA}”) e marque só o primeiro consentimento.</>, repare: "O segundo consentimento é opcional e o benefício não depende dele. Não pedimos CPF." },
+  { faca: "Toque em “Ver recompensa”.", repare: "O check-in gerou os cupons e o primeiro selo da cartela." },
+  { faca: "Toque em “Usar agora” no cupom do 2 por 1.", repare: "Código de 6 caracteres, válido só hoje. O atendente aplica na conta, sem integração com o caixa." },
+  { faca: "Pronto! Recomece ou volte a qualquer tela pela barra acima.", repare: "Na versão ligada ao banco, os outros cenários e o lado do restaurante entram aqui." },
+];
+
+function passoDoGuia(passo: Passo, salvo: boolean, codigoVisto: boolean) {
+  if (passo === "acompanhamento") return 0;
+  if (passo === "restaurante") return salvo ? 2 : 1;
+  if (passo === "checkin") return 3;
+  if (passo === "sucesso") return 4;
+  return codigoVisto ? 6 : 5;
+}
 
 type Linha = { etiqueta: string; tom?: "regra" | "ia" | "dado"; texto: ReactNode };
 
@@ -100,6 +120,8 @@ const COR: Record<NonNullable<Linha["tom"]>, string> = {
 export function Prototipo() {
   const [passo, setPasso] = useState<Passo>("acompanhamento");
   const [salvo, setSalvo] = useState(false);
+  const [codigoVisto, setCodigoVisto] = useState(false);
+  const [guiaAberto, setGuiaAberto] = useState(true);
   const [folhaAberta, setFolhaAberta] = useState(false);
   const indice = PASSOS.findIndex((p) => p.id === passo);
   const atual = PASSOS[indice];
@@ -107,6 +129,8 @@ export function Prototipo() {
   const ir = (p: Passo) => setPasso(p);
   const recomecar = () => {
     setSalvo(false);
+    setCodigoVisto(false);
+    setGuiaAberto(true);
     setPasso("acompanhamento");
   };
 
@@ -115,7 +139,7 @@ export function Prototipo() {
     restaurante: <TelaRestaurante salvo={salvo} salvar={() => setSalvo(true)} voltar={() => ir("acompanhamento")} />,
     checkin: <TelaCheckin key="checkin" concluir={() => ir("sucesso")} />,
     sucesso: <TelaSucesso verRecompensa={() => ir("cupons")} />,
-    cupons: <TelaCupons voltar={() => ir("restaurante")} />,
+    cupons: <TelaCupons voltar={() => ir("restaurante")} usarCupom={() => setCodigoVisto(true)} />,
   }[passo];
 
   const painel = (
@@ -123,6 +147,8 @@ export function Prototipo() {
       passo={passo}
       indice={indice}
       salvo={salvo}
+      guia={guiaAberto ? passoDoGuia(passo, salvo, codigoVisto) : null}
+      alternarGuia={() => setGuiaAberto((g) => !g)}
       ir={ir}
       recomecar={recomecar}
     />
@@ -149,7 +175,7 @@ export function Prototipo() {
         </div>
       </div>
 
-      <aside className="hidden w-[380px] shrink-0 lg:block">{painel}</aside>
+      <aside className="hidden w-[380px] shrink-0 self-start lg:sticky lg:top-4 lg:block">{painel}</aside>
 
       {/* No celular de verdade, os bastidores viram um botão flutuante que abre uma folha. */}
       <button
@@ -176,12 +202,16 @@ function Bastidores({
   passo,
   indice,
   salvo,
+  guia,
+  alternarGuia,
   ir,
   recomecar,
 }: {
   passo: Passo;
   indice: number;
   salvo: boolean;
+  guia: number | null;
+  alternarGuia: () => void;
   ir: (p: Passo) => void;
   recomecar: () => void;
 }) {
@@ -190,6 +220,28 @@ function Bastidores({
   const proximo = PASSOS[indice + 1];
   return (
     <div className="space-y-3 font-sans text-[13px] text-zinc-800">
+      {guia === null ? (
+        <button onClick={alternarGuia} className="flex w-full items-center gap-2 rounded-xl bg-white p-3 font-semibold">
+          <Compass size={15} className="text-amber-600" /> Mostrar o roteiro guiado
+        </button>
+      ) : (
+        <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4">
+          <div className="flex items-center justify-between">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-700">
+              <Compass size={13} /> Roteiro guiado · passo {guia + 1} de {GUIA.length}
+            </p>
+            <button onClick={alternarGuia} aria-label="Fechar o roteiro" className="text-amber-700">
+              <X size={14} />
+            </button>
+          </div>
+          <p className="mt-2 leading-snug">
+            <b>Faça:</b> {GUIA[guia].faca}
+          </p>
+          <p className="mt-1.5 leading-snug text-zinc-600">
+            <b className="text-zinc-800">Repare:</b> {GUIA[guia].repare}
+          </p>
+        </div>
+      )}
       <div className="rounded-xl bg-white p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Bastidores</p>
         <p className="mt-1 text-base font-semibold">

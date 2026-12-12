@@ -236,3 +236,15 @@ O Samuel testou o link e trouxe dois materiais públicos do iFood pra Comer Fora
 **O que fica da v1:** convite depois do pedido confirmado, regras de distância e frequência, grupo de controle, simulador e painel de resultados, QR fixo, palavra do dia, consentimentos, um Lucas por visitante, limites e a forma de chamar a IA (validação, nova tentativa, texto padrão, log).
 
 O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Git.
+
+## 13/12/2026: cenários e roteiro guiado para o testador
+
+**Contexto:** o protótipo da Etapa 9 só mostrava o caminho feliz do Lucas, e quem abre o link sozinho se perde entre cliente, restaurante e demo.
+
+**Decisões do Samuel:**
+- **Cinco cenários** num seletor dos bastidores: primeira visita (Lucas), volta (Carla), chegou sem convite (Rafael), não recebe convite (Bia, grupo de controle) e horário de pico. Cada um prova uma regra diferente e cria a sua própria cópia por visitante.
+- **Falhas por botão:** palavra errada, cupom já usado, IA fora do ar e campanha bloqueada pela margem.
+- **Roteiro guiado** no topo dos bastidores ("Faça" e "Repare"), que avança sozinho quando a pessoa age no celular. Fica fora do celular, para não quebrar a regra de ouro.
+- **Três trilhas na página inicial**, com tempo estimado.
+
+**Por quê:** o critério "solução funcionando sem depender do Samuel" exige que o avaliador saiba o que fazer e o que reparar. O roteiro também vira a apresentação de 8 minutos.

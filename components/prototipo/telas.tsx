@@ -448,7 +448,7 @@ export function TelaSucesso({ verRecompensa }: { verRecompensa: () => void }) {
 
 // ---------- Tela 10: Meus cupons e cartela ----------
 
-export function TelaCupons({ voltar }: { voltar: () => void }) {
+export function TelaCupons({ voltar, usarCupom }: { voltar: () => void; usarCupom?: () => void }) {
   const [aberto, setAberto] = useState<string | null>(null);
   const selos = 1;
   return (
@@ -475,7 +475,10 @@ export function TelaCupons({ voltar }: { voltar: () => void }) {
                 </span>
                 <p className="mt-1 text-sm font-semibold leading-snug">{c.titulo}</p>
                 <p className="text-xs text-cinza">{c.detalhe}</p>
-                <button onClick={() => setAberto(c.codigo)} className="mt-2 rounded-md bg-cinza-claro px-3 py-1.5 text-xs font-semibold">
+                <button onClick={() => {
+                    setAberto(c.codigo);
+                    usarCupom?.();
+                  }} className="mt-2 rounded-md bg-cinza-claro px-3 py-1.5 text-xs font-semibold">
                   Usar agora
                 </button>
               </div>

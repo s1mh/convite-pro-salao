@@ -11,7 +11,8 @@ import { centavos, dataCurta, faixaHoras, km, listaDias, reais, siglaDia } from 
 import { compararDeliverySalao } from "@/lib/regras/comparacao";
 import { distanciaKm } from "@/lib/regras/distancia";
 import { fimDaValidade, instanteLocal, momentoLocal } from "@/lib/regras/horario";
-import { buscarCampanha, buscarCliente, buscarConvite, buscarPedido, buscarRestaurante, CLIENTE_DEMO } from "@/lib/servidor/dados";
+import { buscarCampanha, buscarCliente, buscarConvite, buscarPedido, buscarRestaurante } from "@/lib/servidor/dados";
+import { clienteDemo } from "@/lib/servidor/visitante";
 import { agora } from "@/lib/servidor/relogio";
 
 export default function Page({ params }: PageProps<"/cliente/convite/[id]">) {
@@ -26,7 +27,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const momento = await agora();
   const convite = await buscarConvite(id);
-  if (!convite || convite.customer_id !== CLIENTE_DEMO) notFound();
+  if (!convite || convite.customer_id !== (await clienteDemo())) notFound();
   const campanha = await buscarCampanha(convite.campaign_id);
   if (!campanha) notFound();
   const [restaurante, cliente, pedido] = await Promise.all([

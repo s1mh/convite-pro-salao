@@ -25,10 +25,10 @@ export async function clientesProximos(r: Restaurante, agora: Date) {
   const desde = new Date(agora.getTime() - REGRAS.convite.janelaPedidosDias * DIA_MS).toISOString();
   const [pedidos, clientes] = await Promise.all([
     todas<{ customer_id: string }>(
-      (de, ate) => db().from("delivery_orders").select("customer_id").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).range(de, ate),
+      (de, ate) => db().from("delivery_orders").select("customer_id").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").range(de, ate),
       "pedidos do restaurante",
     ),
-    todas<Cliente>((de, ate) => db().from("customers").select("*").range(de, ate), "clientes"),
+    todas<Cliente>((de, ate) => db().from("customers").select("*").not("id", "like", "cli_v_%").range(de, ate) /* sem as cópias do Lucas dos visitantes */, "clientes"),
   ]);
   const porCliente = new Map<string, number>();
   for (const p of pedidos) porCliente.set(p.customer_id, (porCliente.get(p.customer_id) ?? 0) + 1);

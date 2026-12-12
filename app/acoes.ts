@@ -7,7 +7,9 @@ import { z } from "zod";
 import { instanteLocal } from "@/lib/regras/horario";
 import { realizarCheckin, type RespostaCheckin } from "@/lib/servidor/checkin";
 import { conviteDepoisDoPedido } from "@/lib/servidor/convites";
-import { buscarConvite, buscarRestaurante, CLIENTE_DEMO, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
+import { buscarConvite, buscarRestaurante, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
+import { permitido } from "@/lib/servidor/limite";
+import { clienteDemo } from "@/lib/servidor/visitante";
 import { agora, COOKIE_RELOGIO } from "@/lib/servidor/relogio";
 import { db, ou } from "@/lib/servidor/supabase";
 
@@ -15,14 +17,16 @@ const TAXA_SERVICO = 0.99;
 
 // "Pedir de novo": repete o último pedido do Lucas na Forno da Vila e decide o convite.
 export async function fazerPedido() {
+  if (!(await permitido("pedido"))) redirect("/cliente?aviso=limite");
   const momento = await agora();
-  const [anterior, restaurante] = await Promise.all([ultimoPedido(CLIENTE_DEMO, RESTAURANTE_DEMO), buscarRestaurante(RESTAURANTE_DEMO)]);
+  const cliente = await clienteDemo();
+  const [anterior, restaurante] = await Promise.all([ultimoPedido(cliente, RESTAURANTE_DEMO), buscarRestaurante(RESTAURANTE_DEMO)]);
   if (!anterior || !restaurante) throw new Error("Pedido anterior não encontrado. Rode o seed.");
   const novo = ou(
     await db()
       .from("delivery_orders")
       .insert({
-        customer_id: CLIENTE_DEMO,
+        customer_id: cliente,
         restaurant_id: RESTAURANTE_DEMO,
         criado_em: momento.toISOString(),
         status: "confirmado",
@@ -44,7 +48,7 @@ export async function fazerPedido() {
 export async function aceitarConvite(formData: FormData) {
   const id = z.string().min(1).parse(formData.get("id"));
   const convite = await buscarConvite(id);
-  if (!convite || convite.customer_id !== CLIENTE_DEMO) throw new Error("Convite não encontrado.");
+  if (!convite || convite.customer_id !== (await clienteDemo())) throw new Error("Convite não encontrado.");
   if (convite.status === "mostrado") {
     const momento = await agora();
     ou(await db().from("invites").update({ status: "aceito", aceito_em: momento.toISOString() }).eq("id", id).select("id"), "aceitar convite");
@@ -79,7 +83,7 @@ export async function fazerCheckin(_anterior: RespostaCheckin | null, formData: 
   return realizarCheckin({
     mesaId: dados.data.mesaId,
     token: dados.data.token,
-    clienteId: CLIENTE_DEMO,
+    clienteId: await clienteDemo(),
     registroVisita: dados.data.registroVisita === "on",
     marketing: dados.data.marketing === "on",
     agora: await agora(),

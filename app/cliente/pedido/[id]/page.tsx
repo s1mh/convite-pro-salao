@@ -7,7 +7,8 @@ import { Palco } from "@/components/app/moldura";
 import { Carregando, LogoRestaurante, MapaFalso } from "@/components/app/pecas";
 import { CartaoConvite } from "@/components/app/cartao-convite";
 import { centavos, horaMinuto } from "@/lib/formato";
-import { buscarPedido, buscarRestaurante, CLIENTE_DEMO, conviteDoPedido } from "@/lib/servidor/dados";
+import { buscarPedido, buscarRestaurante, conviteDoPedido } from "@/lib/servidor/dados";
+import { clienteDemo } from "@/lib/servidor/visitante";
 
 export default function Page({ params }: PageProps<"/cliente/pedido/[id]">) {
   return (
@@ -20,7 +21,7 @@ export default function Page({ params }: PageProps<"/cliente/pedido/[id]">) {
 async function Acompanhamento({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const pedido = await buscarPedido(id);
-  if (!pedido || pedido.customer_id !== CLIENTE_DEMO) notFound();
+  if (!pedido || pedido.customer_id !== (await clienteDemo())) notFound();
   const [restaurante, convite] = await Promise.all([buscarRestaurante(pedido.restaurant_id), conviteDoPedido(pedido.id)]);
   if (!restaurante) notFound();
 

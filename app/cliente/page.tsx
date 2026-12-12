@@ -5,18 +5,21 @@ import { Palco } from "@/components/app/moldura";
 import { Cabecalho, Carregando, Linha, LogoRestaurante } from "@/components/app/pecas";
 import { BotaoEnviar } from "@/components/app/botao-enviar";
 import { centavos } from "@/lib/formato";
-import { buscarRestaurante, CLIENTE_DEMO, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
+import { buscarRestaurante, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
+import { mensagemLimite } from "@/lib/servidor/limite";
+import { clienteDemo } from "@/lib/servidor/visitante";
 
-export default function Page() {
+export default function Page({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
   return (
     <Suspense fallback={<Carregando />}>
-      <Sacola />
+      <Sacola searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Sacola() {
-  const [pedido, restaurante] = await Promise.all([ultimoPedido(CLIENTE_DEMO, RESTAURANTE_DEMO), buscarRestaurante(RESTAURANTE_DEMO)]);
+async function Sacola({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
+  const { aviso } = await searchParams;
+  const [pedido, restaurante] = await Promise.all([ultimoPedido(await clienteDemo(), RESTAURANTE_DEMO), buscarRestaurante(RESTAURANTE_DEMO)]);
   if (!pedido || !restaurante) {
     return (
       <Palco>
@@ -72,6 +75,7 @@ async function Sacola() {
         </div>
 
         <div className="rounded-xl bg-cinza-claro p-3 text-xs text-cinza">Pagamento: Pix · Entrega em Rua fictícia, 100</div>
+        {aviso === "limite" && <p className="rounded-xl bg-amarelo-claro p-3 text-xs text-[#8a6100]">{mensagemLimite("pedido")}</p>}
       </div>
       <form action={fazerPedido} className="absolute inset-x-0 bottom-0 border-t border-cinza-linha bg-white p-3 pb-6">
         <BotaoEnviar className="w-full rounded-lg bg-vermelho py-3 text-sm font-medium text-white" pendente="Fazendo pedido...">

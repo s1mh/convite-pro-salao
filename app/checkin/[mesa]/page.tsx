@@ -7,7 +7,8 @@ import { Carregando, LogoRestaurante } from "@/components/app/pecas";
 import { faixaHoras, listaDias, reais } from "@/lib/formato";
 import { TEXTOS_CONSENTIMENTO } from "@/lib/regras/consentimento";
 import { verificarTokenMesa } from "@/lib/regras/qr";
-import { buscarCampanha, buscarMesa, buscarRestaurante, CLIENTE_DEMO, conviteUsavel } from "@/lib/servidor/dados";
+import { buscarCampanha, buscarMesa, buscarRestaurante, conviteUsavel } from "@/lib/servidor/dados";
+import { clienteDemo } from "@/lib/servidor/visitante";
 import { agora } from "@/lib/servidor/relogio";
 
 export default function Page(props: PageProps<"/checkin/[mesa]">) {
@@ -39,7 +40,7 @@ async function Checkin({ params, searchParams }: PageProps<"/checkin/[mesa]">) {
   }
 
   const momento = await agora();
-  const convite = await conviteUsavel(CLIENTE_DEMO, restaurante.id, momento);
+  const convite = await conviteUsavel(await clienteDemo(), restaurante.id, momento);
   const campanha = convite ? await buscarCampanha(convite.campaign_id) : null;
 
   return (

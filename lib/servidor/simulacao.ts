@@ -7,6 +7,7 @@ import type { Campanha, Ocupacao } from "@/lib/regras/tipos";
 import { simular } from "@/lib/simulador/simular";
 import { gerarDados } from "@/scripts/seed/dados";
 import { campanhaAtiva, CLIENTE_DEMO, type Restaurante } from "./dados";
+import { PREFIXO_VISITANTE } from "./visitante";
 import { todas } from "./restaurante";
 import { db, ou } from "./supabase";
 
@@ -36,7 +37,7 @@ export async function simularQuatroSemanas(agora: Date) {
     todas<{ id: string; restaurant_id: string }>((de, ate) => db().from("tables").select("id, restaurant_id").range(de, ate), "mesas"),
     todas<Ocupacao & { restaurant_id: string }>((de, ate) => db().from("occupancy").select("restaurant_id, dia_semana, hora, ocupacao_media").range(de, ate), "ocupação"),
     todas<{ id: string; primeiro_nome: string; latitude: number; longitude: number; grupo: "teste" | "controle"; device_id: string }>(
-      (de, ate) => db().from("customers").select("id, primeiro_nome, latitude, longitude, grupo, device_id").neq("id", CLIENTE_DEMO).range(de, ate),
+      (de, ate) => db().from("customers").select("id, primeiro_nome, latitude, longitude, grupo, device_id").neq("id", CLIENTE_DEMO).not("id", "like", `${PREFIXO_VISITANTE}%`).range(de, ate),
       "clientes",
     ),
     todas<{ id: string; customer_id: string; restaurant_id: string; criado_em: string; subtotal: number; taxa_entrega: number; taxa_servico: number; itens: unknown }>(
@@ -45,6 +46,7 @@ export async function simularQuatroSemanas(agora: Date) {
           .from("delivery_orders")
           .select("id, customer_id, restaurant_id, criado_em, subtotal, taxa_entrega, taxa_servico, itens")
           .neq("customer_id", CLIENTE_DEMO)
+          .not("customer_id", "like", `${PREFIXO_VISITANTE}%`)
           .neq("status", "cancelado")
           .gte("criado_em", desde.toISOString())
           .lte("criado_em", agora.toISOString())
@@ -131,9 +133,9 @@ export async function carregarResultados(agora: Date, restauranteId?: string) {
 
   const [elegiveis, convites, checkins, usos, pedidos, campanhas, comSalao, suspeitos] = await Promise.all([
     ler("elegiveis", "customer_id, restaurant_id, grupo, criado_em, simulado", "criado_em"),
-    ler("invites", "customer_id, campaign_id, mostrado_em, aceito_em, simulado", "mostrado_em", desde, false),
+    ler("invites", "id, customer_id, campaign_id, mostrado_em, aceito_em, simulado", "mostrado_em", desde, false),
     ler("checkins", "customer_id, restaurant_id, criado_em, em_horario_ocioso, simulado", "criado_em"),
-    ler("redemptions", "campaign_id, desconto_reais, criado_em, simulado", "criado_em", desde, false),
+    ler("redemptions", "invite_id, campaign_id, desconto_reais, criado_em, simulado", "criado_em", desde, false),
     ler("delivery_orders", "customer_id, restaurant_id, criado_em", "criado_em", new Date(agora.getTime() - (dias + 60) * DIA_MS).toISOString(), true, (q) =>
       q.eq("removido_simulacao", false).neq("status", "cancelado"),
     ),
@@ -145,6 +147,10 @@ export async function carregarResultados(agora: Date, restauranteId?: string) {
       .order("criado_em", { ascending: false })
       .limit(20),
   ]);
+  // As cópias do Lucas de cada avaliador (lib/servidor/visitante.ts) ficam fora do painel.
+  const deVisitante = (l: Linha) => String(l.customer_id ?? "").startsWith(PREFIXO_VISITANTE);
+  const convitesDeVisitante = new Set(convites.filter(deVisitante).map((c) => c.id));
+  const sem = (linhas: Linha[]) => linhas.filter((l) => !deVisitante(l) && !convitesDeVisitante.has(l.invite_id));
   const restDaCampanha = new Map(campanhas.map((c) => [c.id as string, c.restaurant_id as string]));
 
   const resultados = calcularResultados({
@@ -152,11 +158,11 @@ export async function carregarResultados(agora: Date, restauranteId?: string) {
     dias,
     restauranteId,
     restaurantesComSalao: comSalao.count ?? 0,
-    elegiveis: elegiveis as never,
-    convites: convites.map((c) => ({ ...c, restaurant_id: restDaCampanha.get(c.campaign_id) ?? "" })) as never,
-    checkins: checkins as never,
-    usos: usos.map((u) => ({ ...u, desconto_reais: n(u.desconto_reais), restaurant_id: restDaCampanha.get(u.campaign_id) ?? "" })) as never,
-    pedidos: pedidos as never,
+    elegiveis: sem(elegiveis) as never,
+    convites: sem(convites).map((c) => ({ ...c, restaurant_id: restDaCampanha.get(c.campaign_id) ?? "" })) as never,
+    checkins: sem(checkins) as never,
+    usos: sem(usos).map((u) => ({ ...u, desconto_reais: n(u.desconto_reais), restaurant_id: restDaCampanha.get(u.campaign_id) ?? "" })) as never,
+    pedidos: sem(pedidos) as never,
     campanhas: campanhas.filter((c) => c.aprovada_em) as never,
   });
   const listaSuspeitos = ou(suspeitos, "suspeitos") as {

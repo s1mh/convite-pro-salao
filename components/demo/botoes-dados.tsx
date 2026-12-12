@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { resetarDemo, simularDemo } from "@/app/demo/acoes";
 
 export function BotoesDados() {
-  const [mensagem, setMensagem] = useState<string | null>(null);
+  const [mensagem, setMensagem] = useState<{ ok: boolean; mensagem: string } | null>(null);
   const [simulando, simular] = useTransition();
   const [resetando, resetar] = useTransition();
   const ocupado = simulando || resetando;
@@ -17,8 +17,7 @@ export function BotoesDados() {
           onClick={() =>
             simular(async () => {
               setMensagem(null);
-              const r = await simularDemo();
-              setMensagem(`Pronto: ${r.campanhas} campanhas, ${r.convites} convites, ${r.checkins} check-ins e ${r.usos} descontos simulados.`);
+              setMensagem(await simularDemo());
             })
           }
           className="flex items-center gap-1.5 rounded-lg bg-vermelho px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
@@ -28,11 +27,10 @@ export function BotoesDados() {
         <button
           disabled={ocupado}
           onClick={() => {
-            if (!confirm("Resetar apaga tudo o que foi feito na demo (pedidos, convites, check-ins, campanhas e simulação) e volta aos dados iniciais. Continuar?")) return;
+            if (!confirm("Resetar apaga tudo o que foi feito na demo (pedidos, convites, check-ins e campanhas), inclusive por outras pessoas testando agora, e volta aos dados iniciais. Continuar?")) return;
             resetar(async () => {
               setMensagem(null);
-              await resetarDemo();
-              setMensagem("Dados de volta ao início. O relógio voltou para a hora real.");
+              setMensagem(await resetarDemo());
             });
           }}
           className="flex items-center gap-1.5 rounded-lg border border-cinza-linha bg-white px-4 py-2.5 text-sm disabled:opacity-60"
@@ -40,7 +38,7 @@ export function BotoesDados() {
           <RotateCcw size={15} /> {resetando ? "Resetando..." : "Resetar dados"}
         </button>
       </div>
-      {mensagem && <p className="mt-2 text-sm text-verde">{mensagem}</p>}
+      {mensagem && <p className={`mt-2 text-sm ${mensagem.ok ? "text-verde" : "text-vermelho"}`}>{mensagem.mensagem}</p>}
     </div>
   );
 }

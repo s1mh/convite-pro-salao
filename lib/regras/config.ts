@@ -68,4 +68,13 @@ export const REGRAS = {
   consentimento: {
     versaoTexto: "v1-2026-12",
   },
+
+  // Etapa 7: limite de chamadas no link público (por visitante, por IP e no total).
+  // Passou do limite: a IA usa o texto padrão; os botões da demo mostram um aviso.
+  limites: {
+    ia: { janelaSegundos: 60, porVisitante: 8, porIp: 20, total: 60 },
+    pedido: { janelaSegundos: 60, porVisitante: 6, porIp: 20, total: 120 },
+    simular: { janelaSegundos: 3600, porVisitante: 4, porIp: 8, total: 30 },
+    resetar: { janelaSegundos: 3600, porVisitante: 2, porIp: 4, total: 10 },
+  },
 } as const;

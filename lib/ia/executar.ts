@@ -7,6 +7,7 @@ import type { z } from "zod";
 import { db } from "@/lib/servidor/supabase";
 import { clienteIA, MODELO, SemChaveIA } from "./cliente";
 import { carregarPrompt, preencher } from "./prompts";
+import { permitido } from "@/lib/servidor/limite";
 
 export type ResultadoIA<T> = { resultado: T; usouFallback: boolean; problemas: string[] };
 
@@ -28,6 +29,12 @@ function extrairJson(texto: string): unknown {
   return JSON.parse(texto.slice(inicio, fim + 1));
 }
 
+class LimiteIA extends Error {
+  constructor() {
+    super("Limite de chamadas por minuto atingido");
+  }
+}
+
 export async function chamarIA<T>(o: Opcoes<T>): Promise<ResultadoIA<T>> {
   const prompt = carregarPrompt(o.tipo, o.versao);
   const mensagem = preencher(prompt.mensagem, o.campos);
@@ -36,6 +43,8 @@ export async function chamarIA<T>(o: Opcoes<T>): Promise<ResultadoIA<T>> {
   let resultado: T | null = null;
 
   try {
+    // Limite de chamadas: passou do limite, vai direto para o texto padrão.
+    if (!(await permitido("ia"))) throw new LimiteIA();
     const cliente = await clienteIA();
     const mensagens: Anthropic.MessageParam[] = [{ role: "user", content: mensagem }];
 
@@ -76,7 +85,7 @@ export async function chamarIA<T>(o: Opcoes<T>): Promise<ResultadoIA<T>> {
       }
     }
   } catch (e) {
-    problemas.push(e instanceof SemChaveIA ? e.message : `Erro na chamada: ${e instanceof Error ? e.message : String(e)}`);
+    problemas.push(e instanceof SemChaveIA || e instanceof LimiteIA ? e.message : `Erro na chamada: ${e instanceof Error ? e.message : String(e)}`);
   }
 
   const usouFallback = resultado === null;

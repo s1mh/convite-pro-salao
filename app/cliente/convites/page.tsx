@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { Palco } from "@/components/app/moldura";
 import { Cabecalho, Carregando, Foto } from "@/components/app/pecas";
 import { dataCurta, faixaHoras, listaDias, reais } from "@/lib/formato";
-import { buscarCampanha, buscarRestaurante, CLIENTE_DEMO, convitesDoCliente, type Convite } from "@/lib/servidor/dados";
+import { buscarCampanha, buscarRestaurante, convitesDoCliente, type Convite } from "@/lib/servidor/dados";
+import { clienteDemo } from "@/lib/servidor/visitante";
 import { agora } from "@/lib/servidor/relogio";
 
 export default function Page() {
@@ -26,7 +27,7 @@ function estado(c: Convite, momento: Date) {
 
 async function Lista() {
   const momento = await agora();
-  const convites = await convitesDoCliente(CLIENTE_DEMO);
+  const convites = await convitesDoCliente(await clienteDemo());
   const campanhas = new Map(
     (await Promise.all([...new Set(convites.map((c) => c.campaign_id))].map(buscarCampanha))).filter((c) => !!c).map((c) => [c!.id, c!]),
   );

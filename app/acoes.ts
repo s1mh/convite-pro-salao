@@ -4,10 +4,12 @@ import { cookies } from "next/headers";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { instanteLocal } from "@/lib/regras/horario";
+import { dentroDaJanela, instanteLocal, proximaJanela } from "@/lib/regras/horario";
+import { caminhoCheckin } from "@/lib/regras/qr";
+import { MESA_DEMO } from "@/lib/servidor/demo";
 import { realizarCheckin, type RespostaCheckin } from "@/lib/servidor/checkin";
 import { conviteDepoisDoPedido } from "@/lib/servidor/convites";
-import { buscarConvite, buscarRestaurante, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
+import { buscarCampanha, buscarConvite, buscarRestaurante, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
 import { permitido } from "@/lib/servidor/limite";
 import { clienteDemo } from "@/lib/servidor/visitante";
 import { agora, COOKIE_RELOGIO } from "@/lib/servidor/relogio";
@@ -88,4 +90,22 @@ export async function fazerCheckin(_anterior: RespostaCheckin | null, formData: 
     marketing: dados.data.marketing === "on",
     agora: await agora(),
   });
+}
+
+// Atalho da demo: leva o relógio para a próxima janela da campanha (por exemplo, terça 19h)
+// e abre o QR da mesa 7, como se o cliente tivesse chegado ao salão.
+export async function simularIdaAoSalao(formData: FormData) {
+  const id = z.string().min(1).parse(formData.get("id"));
+  const convite = await buscarConvite(id);
+  if (!convite || convite.customer_id !== (await clienteDemo())) throw new Error("Convite não encontrado.");
+  const campanha = await buscarCampanha(convite.campaign_id);
+  const momento = await agora();
+  if (campanha && !dentroDaJanela(momento, campanha)) {
+    const janela = proximaJanela(momento, campanha, 8);
+    if (janela) {
+      const meio = Math.min(janela.inicio.getTime() + 60 * 60 * 1000, janela.fim.getTime() - 30 * 60 * 1000);
+      (await cookies()).set(COOKIE_RELOGIO, new Date(meio).toISOString(), { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
+    }
+  }
+  redirect(caminhoCheckin(MESA_DEMO, process.env.QR_SECRET!));
 }

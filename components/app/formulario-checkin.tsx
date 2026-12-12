@@ -104,6 +104,10 @@ function Resultado({ r }: { r: Extract<RespostaCheckin, { ok: true }> }) {
           </Link>
         </div>
       )}
+
+      <Link href="/restaurante" className="block rounded-lg border border-dashed border-tinta py-2.5 text-center text-xs font-medium">
+        Demo: ver a visita no painel da Dona Márcia
+      </Link>
     </div>
   );
 }

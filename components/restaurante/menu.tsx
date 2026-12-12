@@ -12,10 +12,33 @@ const ITENS = [
   { href: "/restaurante/resultados", rotulo: "Resultados", icone: BarChart3 },
 ] as const;
 
+// No celular, o menu lateral vira uma barra no topo com as abas.
+export function MenuCelular() {
+  const atual = usePathname();
+  return (
+    <div className="sticky top-0 z-20 border-b border-cinza-linha bg-white md:hidden print:hidden">
+      <div className="flex items-center gap-2 px-4 pt-3">
+        <LogoRestaurante tamanho={28} />
+        <p className="text-sm font-semibold">Pizzaria Forno da Vila</p>
+        <Link href="/demo" className="ml-auto text-xs text-cinza underline">
+          Modo demo
+        </Link>
+      </div>
+      <nav className="sem-barra flex gap-1 overflow-x-auto px-3 py-2 text-sm">
+        {ITENS.map(({ href, rotulo, icone: Icone }) => (
+          <Link key={href} href={href} className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 ${atual === href ? "bg-tinta text-white" : "text-cinza"}`}>
+            <Icone size={14} /> {rotulo}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
 export function MenuRestaurante() {
   const atual = usePathname();
   return (
-    <aside className="flex w-56 shrink-0 flex-col border-r border-cinza-linha bg-white p-4 print:hidden">
+    <aside className="hidden w-56 shrink-0 flex-col border-r border-cinza-linha bg-white p-4 md:flex print:hidden">
       <div className="flex items-center gap-2.5">
         <LogoRestaurante tamanho={36} />
         <div className="leading-tight">

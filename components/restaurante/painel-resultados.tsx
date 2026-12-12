@@ -54,7 +54,7 @@ export function PainelResultados({ r, visaoIfood = false, resumo }: { r: Dados; 
           <div className="flex items-center gap-2 text-sm text-cinza">
             {r.alertaDelivery ? <AlertTriangle size={16} className="text-vermelho" /> : <ShieldCheck size={16} />} Delivery de quem recebeu, contra o controle {selo}
           </div>
-          <p className={`mt-2 text-5xl font-semibold tracking-tight ${r.alertaDelivery ? "text-vermelho" : "text-tinta"}`}>{pct(r.variacaoDelivery, { sinal: true, casas: 1 })}</p>
+          <p className={`mt-2 text-5xl font-semibold tracking-tight ${r.alertaDelivery ? "text-vermelho" : r.amostraPequena ? "text-cinza-medio" : "text-tinta"}`}>{pct(r.variacaoDelivery, { sinal: true, casas: 1 })}</p>
           <p className="mt-2 text-sm">
             {r.alertaDelivery ? (
               <>

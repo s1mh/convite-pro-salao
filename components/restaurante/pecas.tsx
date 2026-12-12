@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function Titulo({ titulo, subtitulo, acao }: { titulo: string; subtitulo: string; acao?: ReactNode }) {
   return (
-    <div className="mb-6 flex items-start justify-between gap-4 print:hidden">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 print:hidden">
       <div>
         <h1 className="text-2xl font-semibold">{titulo}</h1>
         <p className="mt-0.5 text-sm text-cinza">{subtitulo}</p>

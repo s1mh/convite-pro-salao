@@ -3,7 +3,7 @@ import { Check, ChevronDown, Share } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { aceitarConvite } from "@/app/acoes";
+import { aceitarConvite, simularIdaAoSalao } from "@/app/acoes";
 import { BotaoEnviar } from "@/components/app/botao-enviar";
 import { Palco } from "@/components/app/moldura";
 import { Carregando, Foto, Linha, SoNoComerFora } from "@/components/app/pecas";
@@ -138,6 +138,12 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
               <Check size={16} /> Convite salvo
             </p>
             <p className="mt-0.5 text-xs text-cinza">Na hora, é só fazer o check-in pelo QR da mesa.</p>
+            <form action={simularIdaAoSalao} className="mt-3">
+              <input type="hidden" name="id" value={convite.id} />
+              <BotaoEnviar className="w-full rounded-lg border border-dashed border-tinta py-2.5 text-xs font-medium" pendente="Indo ao salão...">
+                Demo: ir ao salão no próximo horário tranquilo
+              </BotaoEnviar>
+            </form>
           </div>
         ) : (
           <form action={aceitarConvite}>

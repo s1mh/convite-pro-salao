@@ -8,7 +8,7 @@ export function ResumoSemana() {
   const [resumo, setResumo] = useState<Awaited<ReturnType<typeof resumirMinhaSemana>> | null>(null);
   const [carregando, carregar] = useTransition();
   return (
-    <Cartao className="flex gap-4 bg-cinza-claro/60">
+    <Cartao className="flex flex-col gap-4 bg-cinza-claro/60 sm:flex-row">
       <IconeIA />
       <div className="min-w-0 flex-1">
         {resumo ? (
@@ -23,7 +23,7 @@ export function ResumoSemana() {
             </p>
           </>
         ) : (
-          <p className="text-sm text-cinza">O copiloto explica os números da semana em poucas frases. Ele não calcula nada: só lê os números ao lado, que o sistema já calculou.</p>
+          <p className="text-sm text-cinza">O copiloto explica os números da semana em poucas frases. Ele não calcula nada: só lê os números do painel, que o sistema já calculou.</p>
         )}
       </div>
       <button

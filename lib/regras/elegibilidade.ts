@@ -91,3 +91,14 @@ export function priorizar<T extends { id: string; datasPedidos: string[] }>(cand
   comInfo.sort((a, b) => Number(b.queda) - Number(a.queda) || b.total - a.total || a.c.id.localeCompare(b.c.id));
   return comInfo.slice(0, Math.max(0, vagas)).map((x) => x.c);
 }
+
+// Convite de volta para quem fez check-in pelo QR sem convite (decisão do Samuel).
+// Valem só as condições que fazem sentido para quem já está no salão:
+// grupo de teste, campanha ativa, horário nos próximos 7 dias, intervalo entre
+// convites e limite diário. Pedidos de delivery e distância não entram.
+export function verificarConviteQrMesa(e: Omit<EntradaElegibilidade, "statusPedidoAtual" | "datasPedidos" | "distanciaKm">) {
+  const r = verificarElegibilidade({ ...e, statusPedidoAtual: "confirmado", datasPedidos: [], distanciaKm: 0 });
+  const naoValem = ["pedido_confirmado", "pedidos_recentes", "distancia"];
+  const verificacoes = r.verificacoes.filter((v) => !naoValem.includes(v.regra));
+  return { elegivel: verificacoes.every((v) => v.ok), verificacoes, proximaJanela: r.proximaJanela };
+}

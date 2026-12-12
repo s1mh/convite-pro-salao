@@ -121,3 +121,20 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - **Check-in fora do horário registra a visita, mas não dá desconto,** e a mensagem diz quando é o próximo horário do convite.
 - **O seed usa as mesmas funções das regras** (sorteio de grupo e distância).
 - **Testes com Vitest:** `npm test`, 76 testes.
+
+## 11/12/2026: Etapa 4, telas do cliente
+
+**Decisões do Samuel:**
+- **O seed cria uma campanha de exemplo** já aprovada para a Forno da Vila (terça e quarta, 18h às 20h, R$ 15, 21 dias). Assim o fluxo do cliente funciona sozinho, antes de o copiloto da Etapa 5 existir.
+- **Tela "Pedir de novo":** o Lucas repete o pedido de sempre. O pedido é gravado como confirmado e o convite é avaliado nesse momento, nunca antes.
+- **Relógio da demo simples:** dia (próximos 7) e hora, guardados num cookie. Todas as regras usam a mesma função `agora()`, que lê esse cookie.
+- **Convite de volta pelo QR com as regras que fazem sentido:** grupo de teste, campanha ativa, horário ocioso nos próximos 7 dias, sem convite nos últimos 7 dias e limite diário. Não pede 2 pedidos nem distância, porque a pessoa já está no salão.
+
+**Decisões de implementação:**
+- **Persona fixa no Lucas** nas telas do cliente. O seletor de persona fica para o modo demo (Etapa 6).
+- **Convite idempotente:** recarregar a tela do pedido não cria um segundo convite.
+- **"Agora não" só esconde o cartão.** O convite continua em "Meus convites".
+- **`em_horario_ocioso` vem da ocupação do salão** naquele dia e hora, e não da campanha. Assim a métrica de eficiência mede o salão de verdade.
+- **`ticket_reais` do uso é estimado pelo ticket médio do salão**, porque o protótipo não tem a conta real do restaurante.
+- **O texto do convite ainda é o texto padrão** (seção 7.3). A IA entra na Etapa 5, com esse texto como fallback.
+- **Cliente do Supabase sem tipos gerados do esquema:** cada consulta em `lib/servidor/dados.ts` declara o tipo que devolve.

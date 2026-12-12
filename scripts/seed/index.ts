@@ -38,6 +38,7 @@ async function main() {
   await inserir("occupancy", dados.ocupacao);
   await inserir("customers", dados.clientes);
   await inserir("delivery_orders", dados.pedidos);
+  await inserir("campaigns", dados.campanhas);
   console.log("Pronto.");
 }
 

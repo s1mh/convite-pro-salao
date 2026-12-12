@@ -334,5 +334,27 @@ export function gerarDados(referencia: Date, semente = SEMENTE) {
   // Ids em ordem de data, para ficar fácil de ler no painel do Supabase.
   pedidos.sort((a, b) => a.criado_em.localeCompare(b.criado_em));
   pedidos.forEach((p, i) => (p.id = `ped_${String(i + 1).padStart(5, "0")}`));
-  return { restaurantes, mesas, ocupacao, clientes, pedidos };
+  // Campanha de exemplo da Forno da Vila (decisão do Samuel): deixa o fluxo do cliente
+  // funcionando sozinho. Quando a Dona Márcia aprovar a dela no copiloto, esta é pausada.
+  const campanhas = [
+    {
+      id: "camp_exemplo_forno",
+      restaurant_id: ID_RESTAURANTE_DEMO,
+      status: "ativa" as const,
+      dias: [2, 3], // terça e quarta
+      hora_inicio: 18,
+      hora_fim: 20,
+      desconto_reais: 15,
+      desconto_maximo: 20,
+      validade_dias: 21,
+      limite_diario: 10,
+      teto_diario_usos: 10,
+      explicacao_ia: "Campanha de exemplo criada pelo seed: terça e quarta, das 18h às 20h, com R$ 15 de desconto.",
+      materiais: null,
+      criado_em: referencia.toISOString(),
+      aprovada_em: referencia.toISOString(),
+    },
+  ];
+
+  return { restaurantes, mesas, ocupacao, clientes, pedidos, campanhas };
 }

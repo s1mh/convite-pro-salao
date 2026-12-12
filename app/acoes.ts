@@ -1,0 +1,87 @@
+"use server";
+// Ações do cliente e do relógio da demo. Rodam no servidor; o navegador só chama.
+import { cookies } from "next/headers";
+import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { instanteLocal } from "@/lib/regras/horario";
+import { realizarCheckin, type RespostaCheckin } from "@/lib/servidor/checkin";
+import { conviteDepoisDoPedido } from "@/lib/servidor/convites";
+import { buscarConvite, buscarRestaurante, CLIENTE_DEMO, RESTAURANTE_DEMO, ultimoPedido } from "@/lib/servidor/dados";
+import { agora, COOKIE_RELOGIO } from "@/lib/servidor/relogio";
+import { db, ou } from "@/lib/servidor/supabase";
+
+const TAXA_SERVICO = 0.99;
+
+// "Pedir de novo": repete o último pedido do Lucas na Forno da Vila e decide o convite.
+export async function fazerPedido() {
+  const momento = await agora();
+  const [anterior, restaurante] = await Promise.all([ultimoPedido(CLIENTE_DEMO, RESTAURANTE_DEMO), buscarRestaurante(RESTAURANTE_DEMO)]);
+  if (!anterior || !restaurante) throw new Error("Pedido anterior não encontrado. Rode o seed.");
+  const novo = ou(
+    await db()
+      .from("delivery_orders")
+      .insert({
+        customer_id: CLIENTE_DEMO,
+        restaurant_id: RESTAURANTE_DEMO,
+        criado_em: momento.toISOString(),
+        status: "confirmado",
+        subtotal: anterior.subtotal,
+        taxa_entrega: restaurante.taxa_entrega,
+        taxa_servico: TAXA_SERVICO,
+        cupom: anterior.cupom,
+        itens: anterior.itens,
+      })
+      .select("id")
+      .single(),
+    "gravar pedido",
+  ) as { id: string };
+  // O convite é decidido só depois do pedido confirmado (nunca antes).
+  await conviteDepoisDoPedido(novo.id, momento);
+  redirect(`/cliente/pedido/${novo.id}`);
+}
+
+export async function aceitarConvite(formData: FormData) {
+  const id = z.string().min(1).parse(formData.get("id"));
+  const convite = await buscarConvite(id);
+  if (!convite || convite.customer_id !== CLIENTE_DEMO) throw new Error("Convite não encontrado.");
+  if (convite.status === "mostrado") {
+    const momento = await agora();
+    ou(await db().from("invites").update({ status: "aceito", aceito_em: momento.toISOString() }).eq("id", id).select("id"), "aceitar convite");
+  }
+  refresh();
+}
+
+// Relógio da demo: guarda o momento simulado num cookie. "real" volta para a hora real.
+export async function definirRelogio(formData: FormData) {
+  const loja = await cookies();
+  if (formData.get("real") === "1") {
+    loja.delete(COOKIE_RELOGIO);
+  } else {
+    const { data, hora } = z
+      .object({ data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), hora: z.coerce.number().int().min(0).max(23) })
+      .parse({ data: formData.get("data"), hora: formData.get("hora") });
+    loja.set(COOKIE_RELOGIO, instanteLocal(data, hora).toISOString(), { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
+  }
+  refresh();
+}
+
+const esquemaCheckin = z.object({
+  mesaId: z.string().min(1).max(80),
+  token: z.string().min(1).max(64),
+  registroVisita: z.literal("on").optional(),
+  marketing: z.literal("on").optional(),
+});
+
+export async function fazerCheckin(_anterior: RespostaCheckin | null, formData: FormData): Promise<RespostaCheckin> {
+  const dados = esquemaCheckin.safeParse(Object.fromEntries(formData));
+  if (!dados.success) return { ok: false, erro: "Não conseguimos ler o QR. Tente de novo." };
+  return realizarCheckin({
+    mesaId: dados.data.mesaId,
+    token: dados.data.token,
+    clienteId: CLIENTE_DEMO,
+    registroVisita: dados.data.registroVisita === "on",
+    marketing: dados.data.marketing === "on",
+    agora: await agora(),
+  });
+}

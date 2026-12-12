@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frequenciaEmQueda, priorizar, verificarElegibilidade, type EntradaElegibilidade } from "./elegibilidade";
+import { frequenciaEmQueda, priorizar, verificarConviteQrMesa, verificarElegibilidade, type EntradaElegibilidade } from "./elegibilidade";
 import { campanhaForno, em } from "./exemplos";
 
 const agora = em("2026-12-11T21:00:00-03:00"); // sexta, Lucas acabou de pedir
@@ -88,5 +88,20 @@ describe("6.2 prioridade: frequência em queda primeiro", () => {
   });
   it("zero vagas devolve lista vazia", () => {
     expect(priorizar([{ id: "x", datasPedidos: [] }], 0, agora)).toEqual([]);
+  });
+});
+
+describe("convite de volta pelo QR da mesa", () => {
+  const base = { agora, grupo: "teste" as const, campanha: campanhaForno, ultimoConviteEm: null, convitesHojeDoRestaurante: 0 };
+  it("quem chega sem convite e está no grupo de teste ganha o convite, mesmo sem pedidos de delivery", () => {
+    const r = verificarConviteQrMesa(base);
+    expect(r.elegivel).toBe(true);
+    expect(r.verificacoes.map((v) => v.regra)).toEqual(["grupo_teste", "campanha_ativa", "horario_proximo", "intervalo_convites", "limite_diario"]);
+  });
+  it("grupo de controle, campanha pausada, convite recente e limite diário continuam bloqueando", () => {
+    expect(verificarConviteQrMesa({ ...base, grupo: "controle" }).elegivel).toBe(false);
+    expect(verificarConviteQrMesa({ ...base, campanha: { ...campanhaForno, status: "pausada" } }).elegivel).toBe(false);
+    expect(verificarConviteQrMesa({ ...base, ultimoConviteEm: diasAtras(2) }).elegivel).toBe(false);
+    expect(verificarConviteQrMesa({ ...base, convitesHojeDoRestaurante: 10 }).elegivel).toBe(false);
   });
 });

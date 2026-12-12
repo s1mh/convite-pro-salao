@@ -1,5 +1,5 @@
 // "Simular 4 semanas", "Resetar dados" e a leitura do painel de Resultados (8.3 e seção 10).
-// A simulação vale para todos os visitantes: é a mesma base fictícia de 300 clientes.
+// A simulação vale para todos os visitantes: é a mesma base fictícia de 600 clientes.
 // As cópias dos clientes dos cenários (uma por visitante) e os próprios clientes dos
 // cenários ficam fora: eles são da demo ao vivo, não da medição.
 import "server-only";
@@ -57,25 +57,25 @@ export async function simularQuatroSemanas(agora: Date) {
   };
 
   const [restaurantes, cardapio, clientes, pedidos, checkins, cartelas, selos, usos] = await Promise.all([
-    todas<EntradaSimulacao["restaurantes"][number]>((de, ate) => db().from("restaurants").select("id, latitude, longitude, participa_comer_fora").eq("tem_salao", true).range(de, ate), "restaurantes"),
-    todas<{ id: string; nome: string }>((de, ate) => db().from("menu_items").select("id, nome").range(de, ate), "cardápio"),
+    todas<EntradaSimulacao["restaurantes"][number]>((de, ate) => db().from("restaurants").select("id, latitude, longitude, participa_comer_fora").eq("tem_salao", true).order("id").range(de, ate), "restaurantes"),
+    todas<{ id: string; nome: string }>((de, ate) => db().from("menu_items").select("id, nome").order("id").range(de, ate), "cardápio"),
     todas<EntradaSimulacao["clientes"][number] & { cenario: string | null }>(
-      (de, ate) => db().from("customers").select("id, primeiro_nome, latitude, longitude, grupo, device_id, cenario").is("cenario", null).not("id", "like", `${PREFIXO_VISITANTE}%`).range(de, ate),
+      (de, ate) => db().from("customers").select("id, primeiro_nome, latitude, longitude, grupo, device_id, cenario").is("cenario", null).not("id", "like", `${PREFIXO_VISITANTE}%`).order("id").range(de, ate),
       "clientes",
     ),
     todas<EntradaSimulacao["pedidos"][number]>(
       (de, ate) =>
         db().from("delivery_orders").select("id, customer_id, restaurant_id, criado_em, subtotal, taxa_entrega, taxa_servico, itens")
-          .neq("status", "cancelado").gte("criado_em", desde).lte("criado_em", agora.toISOString()).order("criado_em").range(de, ate),
+          .neq("status", "cancelado").gte("criado_em", desde).lte("criado_em", agora.toISOString()).order("criado_em").order("id").range(de, ate),
       "pedidos",
     ),
-    todas<{ customer_id: string; restaurant_id: string; criado_em: string }>((de, ate) => db().from("checkins").select("customer_id, restaurant_id, criado_em").range(de, ate), "check-ins"),
+    todas<{ customer_id: string; restaurant_id: string; criado_em: string }>((de, ate) => db().from("checkins").select("customer_id, restaurant_id, criado_em").order("id").range(de, ate), "check-ins"),
     todas<EntradaSimulacao["historico"]["cartelas"][number]>(
-      (de, ate) => db().from("stamp_cards").select("id, customer_id, restaurant_id, selos_necessarios, premio_item, criado_em, valida_ate, concluida_em").range(de, ate),
+      (de, ate) => db().from("stamp_cards").select("id, customer_id, restaurant_id, selos_necessarios, premio_item, criado_em, valida_ate, concluida_em").order("id").range(de, ate),
       "cartelas",
     ),
-    todas<{ stamp_card_id: string; quantidade: number; criado_em: string }>((de, ate) => db().from("stamps").select("stamp_card_id, quantidade, criado_em").range(de, ate), "selos"),
-    todas<{ customer_id: string; restaurant_id: string; tipo: string }>((de, ate) => db().from("benefit_uses").select("customer_id, restaurant_id, tipo").range(de, ate), "usos"),
+    todas<{ stamp_card_id: string; quantidade: number; criado_em: string }>((de, ate) => db().from("stamps").select("stamp_card_id, quantidade, criado_em").order("id").range(de, ate), "selos"),
+    todas<{ customer_id: string; restaurant_id: string; tipo: string }>((de, ate) => db().from("benefit_uses").select("customer_id, restaurant_id, tipo").order("id").range(de, ate), "usos"),
   ]);
   const naBase = new Set(clientes.map((c) => c.id));
   const doCliente = <T extends { customer_id: string }>(l: T[]) => l.filter((x) => naBase.has(x.customer_id));
@@ -133,31 +133,31 @@ export async function carregarResultados(agora: Date, restauranteId: string) {
 
   const [elegiveis, convites, checkins, usos, pedidos, campanhas, comSalao, suspeitos, cardapio] = await Promise.all([
     todas<{ customer_id: string; restaurant_id: string; grupo: "teste" | "controle"; tipo: "primeira_visita" | "volta"; criado_em: string; simulado: boolean }>(
-      (de, ate) => db().from("elegiveis").select("customer_id, restaurant_id, grupo, tipo, criado_em, simulado").eq("restaurant_id", restauranteId).gte("criado_em", desde).range(de, ate),
+      (de, ate) => db().from("elegiveis").select("customer_id, restaurant_id, grupo, tipo, criado_em, simulado").eq("restaurant_id", restauranteId).gte("criado_em", desde).order("id").range(de, ate),
       "elegíveis",
     ),
     todas<{ customer_id: string; mostrado_em: string; salvo_em: string | null; simulado: boolean; campaigns: { restaurant_id: string } | null }>(
-      (de, ate) => db().from("invites").select("customer_id, mostrado_em, salvo_em, simulado, campaigns!inner(restaurant_id)").eq("campaigns.restaurant_id", restauranteId).gte("mostrado_em", desde).range(de, ate) as never, // sem tipos gerados, o join vem como lista
+      (de, ate) => db().from("invites").select("customer_id, mostrado_em, salvo_em, simulado, campaigns!inner(restaurant_id)").eq("campaigns.restaurant_id", restauranteId).gte("mostrado_em", desde).order("id").range(de, ate) as never, // sem tipos gerados, o join vem como lista
       "convites",
     ),
     todas<{ customer_id: string; restaurant_id: string; criado_em: string; em_horario_ocioso: boolean; simulado: boolean }>(
-      (de, ate) => db().from("checkins").select("customer_id, restaurant_id, criado_em, em_horario_ocioso, simulado").eq("restaurant_id", restauranteId).gte("criado_em", desde).range(de, ate),
+      (de, ate) => db().from("checkins").select("customer_id, restaurant_id, criado_em, em_horario_ocioso, simulado").eq("restaurant_id", restauranteId).gte("criado_em", desde).order("id").range(de, ate),
       "check-ins",
     ),
     todas<{ customer_id: string; restaurant_id: string; usado_em: string; tipo: "dois_por_um" | "cortesia" | "premio"; menu_item_id: string; simulado: boolean }>(
-      (de, ate) => db().from("benefit_uses").select("customer_id, restaurant_id, usado_em, tipo, menu_item_id, simulado").eq("restaurant_id", restauranteId).gte("usado_em", desde).range(de, ate),
+      (de, ate) => db().from("benefit_uses").select("customer_id, restaurant_id, usado_em, tipo, menu_item_id, simulado").eq("restaurant_id", restauranteId).gte("usado_em", desde).order("id").range(de, ate),
       "usos",
     ),
     todas<{ customer_id: string; restaurant_id: string; criado_em: string }>(
       (de, ate) =>
         db().from("delivery_orders").select("customer_id, restaurant_id, criado_em").eq("restaurant_id", restauranteId)
-          .eq("removido_simulacao", false).neq("status", "cancelado").gte("criado_em", desdePedidos).range(de, ate),
+          .eq("removido_simulacao", false).neq("status", "cancelado").gte("criado_em", desdePedidos).order("id").range(de, ate),
       "pedidos",
     ),
-    todas<{ restaurant_id: string; aprovada_em: string | null }>((de, ate) => db().from("campaigns").select("restaurant_id, aprovada_em").not("aprovada_em", "is", null).range(de, ate), "campanhas"),
+    todas<{ restaurant_id: string; aprovada_em: string | null }>((de, ate) => db().from("campaigns").select("restaurant_id, aprovada_em").not("aprovada_em", "is", null).order("id").range(de, ate), "campanhas"),
     db().from("restaurants").select("id", { count: "exact", head: true }).eq("tem_salao", true).eq("participa_comer_fora", true),
     db().from("checkins").select("id, criado_em, device_id, simulado, customers(primeiro_nome)").eq("restaurant_id", restauranteId).eq("suspeito", true).gte("criado_em", desde).order("criado_em", { ascending: false }).limit(10),
-    todas<{ id: string; custo: number }>((de, ate) => db().from("menu_items").select("id, custo").eq("restaurant_id", restauranteId).range(de, ate), "cardápio"),
+    todas<{ id: string; custo: number }>((de, ate) => db().from("menu_items").select("id, custo").eq("restaurant_id", restauranteId).order("id").range(de, ate), "cardápio"),
   ]);
   const custoDo = new Map(cardapio.map((i) => [i.id, n(i.custo)]));
   const base = <T extends { customer_id: string }>(l: T[]) => l.filter((x) => daBase(x.customer_id));

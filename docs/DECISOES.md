@@ -339,10 +339,18 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 
 ## 12/12/2026: resultados, página inicial e revisão (Etapa 14)
 
-- **A simulação é uma só para todos os visitantes.** "Simular 4 semanas" roda sobre a base fictícia de 300 clientes, com uma cópia pausada da campanha da casa da Nonna Rosa. Os clientes dos cenários e as cópias de cada visitante ficam fora da medição: eles são da demo ao vivo. A simulação e o painel usam a hora real, não o relógio da demo, porque cada visitante pode estar com o relógio num dia diferente.
+- **A simulação é uma só para todos os visitantes.** "Simular 4 semanas" roda sobre a base fictícia de clientes, com uma cópia pausada da campanha da casa da Nonna Rosa. Os clientes dos cenários e as cópias de cada visitante ficam fora da medição: eles são da demo ao vivo. A simulação e o painel usam a hora real, não o relógio da demo, porque cada visitante pode estar com o relógio num dia diferente.
 - **"Apagar a simulação" e "Resetar dados" são coisas diferentes.** Apagar tira só o que o simulador criou. Resetar recria o seed inteiro, inclusive a demo de quem estiver testando; por isso pede confirmação.
 - **Os números do painel vêm só de `calcularResultados`,** a função testada da Etapa 11. A tela não calcula nada além de formatar.
 - **Resumo semanal na v3 do prompt:** fala das ofertas reais da campanha e só sugere ajustes no que a campanha permite. Um texto que fale em desconto é descartado.
 - **Página inicial com três trilhas** (produto em 3 minutos, restaurante em 2 minutos, cenários). A trilha do restaurante ganhou um roteiro guiado de 4 passos nos bastidores, no mesmo formato do roteiro do cliente.
 - **As telas do celular esperam a próxima tela pronta** (`instant = false`) em vez de piscar "Carregando...". Elas leem cookies e o banco a cada pedido, então não há uma casca estática útil para mostrar antes. Isso também tirou o aviso do Next no modo dev.
 - **Saíram do README as capturas da v1,** que mostravam o desconto. As novas entram quando o visual estiver aprovado.
+
+## 12/12/2026: base fictícia maior para os resultados
+
+**O que mudou:** o seed passou de 300 para 600 clientes fictícios, e 80% dos que moram a até 3 km pedem da Nonna Rosa (eram 35%). Os números ficam em `scripts/seed/dados.ts` (`TOTAL_CLIENTES` e `FREGUESES_NONNA_PERTO`). As taxas do simulador não mudaram.
+
+**Por quê** (aprovado pelo Samuel): com a base antiga, 4 semanas davam só 21 convidados e 11 clientes no controle. O painel mostrava "+3 visitas", avisava que era cedo para concluir, e o alerta do delivery nunca podia disparar. Agora são 103 convidados contra 33 no controle: +10 visitas a mais (12,6% contra 3,0%), delivery estável e custo de R$ 42 por visita a mais.
+
+**Bug encontrado no caminho:** as leituras em páginas de 1000 linhas não tinham ordem fixa, e o Postgres repetia ou pulava linhas entre as páginas. Com 10 mil pedidos, o delivery aparecia +18% nos dois grupos. Toda leitura paginada agora ordena por `id`. Isso também corrige o alcance do convite no copiloto.

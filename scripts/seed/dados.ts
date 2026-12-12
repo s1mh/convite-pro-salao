@@ -74,6 +74,8 @@ export const ID_CLIENTE_DEMO = "cli_lucas";
 // Clientes fixos dos cenários da seção 9.
 export const CLIENTES_CENARIO = { lucas: "cli_lucas", carla: "cli_carla", rafael: "cli_rafael", bia: "cli_bia" } as const;
 export const ID_CAMPANHA_DEMO = "camp_nonna_rosa";
+export const TOTAL_CLIENTES = 600;
+export const FREGUESES_NONNA_PERTO = 0.8; // parte dos clientes a até 3 km que pede da Nonna Rosa
 export const HORAS_ABERTO = Array.from({ length: 13 }, (_, i) => 11 + i); // 11h a 23h
 const SEMANAS_OCUPACAO = 4;
 const DIAS_PEDIDOS = 91; // cerca de 3 meses
@@ -339,7 +341,8 @@ export function gerarDados(referencia: Date, semente = SEMENTE) {
     }
   }
 
-  // Clientes dos cenários (seção 9) e mais 296 sorteados num raio de 5 km.
+  // Clientes dos cenários (seção 9) e mais 596 sorteados num raio de 5 km.
+  // Eram 300; com isso a Nonna Rosa tinha só uns 40 fregueses e os resultados não diziam nada.
   const perto = (km: number, graus: number) => deslocar(CENTRO.latitude, CENTRO.longitude, km, graus);
   const clientes: Cliente[] = [
     // Grupos forçados para cada cenário funcionar (registrado em DECISOES.md).
@@ -348,7 +351,7 @@ export function gerarDados(referencia: Date, semente = SEMENTE) {
     { id: CLIENTES_CENARIO.rafael, primeiro_nome: "Rafael", endereco: "Av. das Palmeiras, 1500 · Apto 81", ...perto(1.5, 200), grupo: "teste", device_id: "disp_rafael", cenario: "rafael" },
     { id: CLIENTES_CENARIO.bia, primeiro_nome: "Bia", endereco: "Rua dos Jasmins, 44 · Casa 2", ...perto(0.8, 300), grupo: "controle", device_id: "disp_bia", cenario: "bia" },
   ];
-  for (let i = 1; clientes.length < 300; i++) {
+  for (let i = 1; clientes.length < TOTAL_CLIENTES; i++) {
     const km = 5 * Math.sqrt(s.numero()); // espalhado de forma uniforme na área do círculo
     clientes.push({
       id: `cli_${String(i).padStart(3, "0")}`,
@@ -406,8 +409,9 @@ export function gerarDados(referencia: Date, semente = SEMENTE) {
     const qtdFavoritos = s.inteiro(1, 3);
     const favoritos = new Set<Restaurante>();
     while (favoritos.size < qtdFavoritos) favoritos.add(ordenados[Math.min(ordenados.length - 1, Math.floor(s.numero() ** 2 * ordenados.length))]);
-    // Um terço dos clientes num raio de 3 km pede da Nonna Rosa, para a campanha ter público.
-    if (distanciaKm(c, nonna) <= 3 && s.numero() < 0.35) favoritos.add(nonna);
+    // 80% dos clientes num raio de 3 km pedem da Nonna Rosa: é o restaurante da demo, e o
+    // painel de resultados precisa de público para comparar teste e controle (DECISOES, 12/12).
+    if (distanciaKm(c, nonna) <= 3 && s.numero() < FREGUESES_NONNA_PERTO) favoritos.add(nonna);
     if (favoritos.has(nonna)) freguesesNonna.push(c);
 
     const emQueda = s.numero() < 0.2; // 20% dos clientes pedem cada vez menos

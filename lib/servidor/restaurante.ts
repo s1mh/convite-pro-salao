@@ -29,6 +29,8 @@ export async function restauranteDemo() {
 export const financeiro = (r: Restaurante): Financeiro => ({ ticket_mesa: r.ticket_mesa ?? 0, custo_mesa: r.custo_mesa ?? 0, margem_minima: r.margem_minima });
 
 // O Supabase devolve no máximo 1000 linhas por vez: buscamos em páginas.
+// Lê todas as linhas em páginas de 1000. Toda consulta precisa de .order("id"): sem ordem fixa,
+// o Postgres pode repetir ou pular linhas entre uma página e outra.
 export async function todas<T>(consulta: (de: number, ate: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>, contexto: string) {
   const linhas: T[] = [];
   for (let de = 0; ; de += 1000) {
@@ -45,11 +47,11 @@ export async function clientesProximos(r: Restaurante, agora: Date) {
   const [pedidos, clientes, checkins] = await Promise.all([
     todas<{ customer_id: string }>(
       (de, ate) =>
-        db().from("delivery_orders").select("customer_id").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").range(de, ate),
+        db().from("delivery_orders").select("customer_id").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").order("id").range(de, ate),
       "pedidos do restaurante",
     ),
-    todas<Cliente>((de, ate) => db().from("customers").select("*").not("id", "like", "cli_v_%").range(de, ate), "clientes"),
-    todas<{ customer_id: string }>((de, ate) => db().from("checkins").select("customer_id").eq("restaurant_id", r.id).not("customer_id", "like", "cli_v_%").range(de, ate), "check-ins"),
+    todas<Cliente>((de, ate) => db().from("customers").select("*").not("id", "like", "cli_v_%").order("id").range(de, ate), "clientes"),
+    todas<{ customer_id: string }>((de, ate) => db().from("checkins").select("customer_id").eq("restaurant_id", r.id).not("customer_id", "like", "cli_v_%").order("id").range(de, ate), "check-ins"),
   ]);
   const porCliente = new Map<string, number>();
   for (const p of pedidos) porCliente.set(p.customer_id, (porCliente.get(p.customer_id) ?? 0) + 1);
@@ -123,7 +125,7 @@ export async function pratoMaisPedido(r: Restaurante, agora: Date) {
   const desde = new Date(agora.getTime() - REGRAS.convite.janelaPedidosDias * DIA_MS).toISOString();
   const [pedidos, cardapio] = await Promise.all([
     todas<{ itens: { menu_item_id: string; quantidade: number }[] }>(
-      (de, ate) => db().from("delivery_orders").select("itens").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").range(de, ate),
+      (de, ate) => db().from("delivery_orders").select("itens").eq("restaurant_id", r.id).neq("status", "cancelado").gte("criado_em", desde).not("customer_id", "like", "cli_v_%").order("id").range(de, ate),
       "itens pedidos",
     ),
     buscarCardapio(r.id),

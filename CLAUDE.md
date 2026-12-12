@@ -307,7 +307,7 @@ Mantêm-se as da v1 (`restaurants`, `tables`, `occupancy`, `customers`, `deliver
 - 10 restaurantes fictícios em Osasco e região, categorias variadas. Restaurante principal: **Cantina Nonna Rosa** (italiana, 40 lugares), salão vazio na terça e na quarta à noite e no fim de tarde. Cardápio com 15 itens (massas, entradas, vinho em taça, sobremesas e uma pizza premium só do salão). Campanha de exemplo: 2 por 1 na lasanha, tiramisù de cortesia na terça e na quarta das 19h às 22h, cartela de 5 selos com a pizza de burrata e presunto cru de prêmio.
 - Os clientes dos cenários (seção 9): Carla (cartela 2 de 5, 25 dias sem vir), Rafael (pede delivery, nunca recebeu convite) e Bia (grupo de controle).
 - 4 semanas de ocupação por dia e hora, com picos na sexta e no sábado à noite e no almoço de semana.
-- 300 clientes fictícios num raio de 5 km, 80% teste e 20% controle.
+- 600 clientes fictícios num raio de 5 km, 80% teste e 20% controle (eram 300; dobramos para o painel de resultados ter público, ver DECISOES de 12/12).
 - 3 meses de pedidos de delivery, alguns clientes com frequência em queda.
 - Alguns clientes com check-ins e selos anteriores (para o convite de "volta").
 - **Lucas:** pede a lasanha toda semana, mora a 1,2 km, nunca fez check-in.

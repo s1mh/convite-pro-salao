@@ -108,7 +108,7 @@ Leitura importante: **o app já usa o espaço pós-pedido para oferecer outras c
 Leituras importantes:
 
 - O bloco **"Recado do restaurante"** é um lugar natural para o texto gerado pela IA (seção 7.2/7.3), com o dono como autor.
-- O check-in real pede **um consentimento só, já marcado**, junto com CPF. O nosso faz diferente, como pede a seção 6.7: dois consentimentos separados, nenhum pré-marcado, o desconto nunca depende do de marketing, e sem pedir CPF (coleta mínima). Isso vira um ponto a favor na apresentação.
+- ~~O check-in real pede um consentimento só, já marcado, junto com CPF.~~ **Corrigido em 13/12/2026:** a folha "Complete seu cadastro" (CPF e data de nascimento) é do **programa de fidelidade de uma rede**, não do check-in do Comer Fora. No restaurante independente o check-in não pede CPF (veja "Os dois fluxos de check-in", abaixo).
 - O padrão visual do check-in é **escuro e imersivo**, diferente do resto do app (branco). É um momento de "celebração".
 
 ## Tom dos textos
@@ -198,3 +198,30 @@ O Samuel achou que as telas da v1 pareciam feitas por IA, sem a identidade do iF
 ### Fotos
 
 Fotos de comida e de salão são o que dá cor ao app real. Usar fotos de banco de imagens com licença livre (massas, vinho, salão de cantina), nunca de restaurantes reais, e nada de gradiente no lugar de foto.
+
+## Os dois fluxos de check-in (vídeo de 12/12/2026)
+
+`referencias/video_checkin_fluxos.MP4`, 93 s. Mostra dois restaurantes reais (não usar nomes, logos nem fotos).
+
+### Fluxo A: restaurante independente (2 por 1 e cartela)
+
+1. Página do restaurante, barra "Avaliar" e "Check-in".
+2. Fundo escuro desfocado, "Faça o check-in e junte selos para ganhar!". Cartão branco com logo e distância, **selos numerados em círculos** (o último é um presente) e a lista "Recompensas" ("Faltam 6 selos"). O cartão gira e mostra o prêmio com foto. Botão em pílula branca "Fazer check-in" e o link "Ver detalhes e regras".
+3. **GPS:** folha "Parece que você não está no restaurante!" com "Fechar" e "Confirmar localização". Longe de verdade: "Você está a 1,3 km de distância do restaurante. Chegue até lá para usar seu benefício", com "Como chegar".
+4. **Sucesso:** "Continue acumulando selos pra ganhar recompensas!". Cartela com o primeiro selo preenchido pelo **logo do restaurante**, "Cartela válida até 12/03/2027" (3 meses), "Ver recompensas" e o botão "Ver benefício no perfil".
+5. **Perfil:** "Olá, [nome]", "Explorar restaurantes", números de Visitas, Reservas e Avaliações, "O que te espera" (o benefício) e "Seus restaurantes" com "1 de 6 selos" em pontinhos e "Avalie sua visita".
+6. **Uso do benefício:** "Mostre a tela ao atendente, pra validar regras". Tíquete com foto, logo, "Leve 2, pague 1", etiqueta verde **"Check-in realizado"**, etiquetas "Todos os dias" e "Dia e Noite", e o "Recado do restaurante". Embaixo, uma pílula desabilitada "✓ Check-in realizado". **Sem código e sem CPF.**
+7. Na página do restaurante, o benefício fica cinza com a etiqueta **"Utilizou em 12/12"**.
+
+### Fluxo B: rede com programa próprio (cupons de marca)
+
+1. Check-in e GPS iguais ao fluxo A.
+2. "Você desbloqueou uma recompensa!", depois "Escolher cupom".
+3. Lista de cupons com "Só no Comer Fora", preço, "Usar agora" e "Código: XXXXX".
+4. "Usar agora" abre uma folha: **"Informe o seu CPF e o código abaixo"**, com o código grande e um QR Code. Nas regras: uso único por CPF e cadastro obrigatório no programa de fidelidade da rede.
+
+### O que muda no protótipo
+
+- A Cantina Nonna Rosa é independente: segue o **fluxo A**. Saem o cupom com código e "Meus cupons".
+- O CPF não entra. No fluxo A o app real não pede, e coletar seria dado a mais.
+- Outros detalhes úteis: o banner da categoria diz "2 por 1 pra sair com alguém", e o perfil tem o balão "Ainda não foi comer fora com iFood? Tem desconto, 2 por 1 e cortesia, tudo isso sem assinatura!".

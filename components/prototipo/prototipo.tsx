@@ -3,17 +3,18 @@
 // O celular só mostra o app. Tudo o que explica o sistema e os atalhos da demo mora no painel.
 import { ArrowLeft, ArrowRight, Clock, Compass, RotateCcw, Store, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { PALAVRA_DO_DIA, PEDIDO, TEXTOS_IA } from "./dados";
-import { TelaAcompanhamento, TelaCheckin, TelaCupons, TelaRestaurante, TelaSucesso } from "./telas";
+import { PALAVRA_DO_DIA, PEDIDO, TEXTOS_IA, VISITA } from "./dados";
+import { TelaAcompanhamento, TelaBeneficio, TelaCheckin, TelaPerfil, TelaRestaurante, TelaSucesso } from "./telas";
 
-type Passo = "acompanhamento" | "restaurante" | "checkin" | "sucesso" | "cupons";
+type Passo = "acompanhamento" | "restaurante" | "checkin" | "sucesso" | "beneficio" | "perfil";
 
 const PASSOS: { id: Passo; numero: string; nome: string; hora: string }[] = [
   { id: "acompanhamento", numero: "7", nome: "Acompanhamento com o convite", hora: "19:58" },
   { id: "restaurante", numero: "8", nome: "Nonna Rosa no Comer Fora", hora: "19:59" },
   { id: "checkin", numero: "9", nome: "Check-in no salão", hora: "19:40" },
-  { id: "sucesso", numero: "9", nome: "Recompensa desbloqueada", hora: "19:41" },
-  { id: "cupons", numero: "10", nome: "Meus cupons e cartela", hora: "19:41" },
+  { id: "sucesso", numero: "9", nome: "Primeiro selo da cartela", hora: "19:41" },
+  { id: "beneficio", numero: "10", nome: "Mostre a tela ao atendente", hora: "19:41" },
+  { id: "perfil", numero: "10", nome: "Cartela no perfil", hora: "19:43" },
 ];
 
 // Roteiro guiado (cenário 1): "Faça" e "Repare". O passo vem do estado do protótipo,
@@ -22,18 +23,19 @@ const GUIA: { faca: ReactNode; repare: ReactNode }[] = [
   { faca: "Toque no cartão “Pra comer fora”.", repare: "O convite só aparece depois do pedido confirmado, como mais um cartão da tela de acompanhamento." },
   { faca: "Toque em “Salvar benefício”.", repare: "A comparação mostra o que a pessoa leva no salão, sem falar mal do delivery. As ofertas são as do Comer Fora real." },
   { faca: "Aqui nos atalhos, vire o relógio para terça 19:40.", repare: "A cortesia só vale nos horários tranquilos, para não lotar a cozinha no pico." },
-  { faca: <>Toque em “Continuar”, digite a palavra do dia (“{PALAVRA_DO_DIA}”) e marque só o primeiro consentimento.</>, repare: "O segundo consentimento é opcional e o benefício não depende dele. Não pedimos CPF." },
-  { faca: "Toque em “Ver recompensa”.", repare: "O check-in gerou os cupons e o primeiro selo da cartela." },
-  { faca: "Toque em “Usar agora” no cupom do 2 por 1.", repare: "Código de 6 caracteres, válido só hoje. O atendente aplica na conta, sem integração com o caixa." },
-  { faca: "Pronto! Recomece ou volte a qualquer tela pela barra acima.", repare: "Na versão ligada ao banco, os outros cenários e o lado do restaurante entram aqui." },
+  { faca: <>Toque em “Fazer check-in”, digite a palavra do dia (“{PALAVRA_DO_DIA}”) e marque só o primeiro consentimento.</>, repare: "Ele entrou pelo QR da mesa, que já prova a presença. A cartela aparece antes de tudo: aquisição e fidelidade andam juntas." },
+  { faca: "Toque em “Ver benefício”.", repare: "O primeiro selo é o logo da cantina, e a cartela vale por 3 meses." },
+  { faca: "Imagine o atendente olhando a tela. Depois, toque em “Ver minha cartela no perfil”.", repare: "Como no app real: sem código e sem CPF. O atendente confere “Check-in realizado”, a data e a hora." },
+  { faca: "Pronto! Recomece ou volte a qualquer tela pela barra acima.", repare: "Na página da cantina, o 2 por 1 agora aparece como “Utilizou em 15/12”. Os outros cenários entram na versão ligada ao banco." },
 ];
 
-function passoDoGuia(passo: Passo, salvo: boolean, codigoVisto: boolean) {
+function passoDoGuia(passo: Passo, salvo: boolean) {
   if (passo === "acompanhamento") return 0;
   if (passo === "restaurante") return salvo ? 2 : 1;
   if (passo === "checkin") return 3;
   if (passo === "sucesso") return 4;
-  return codigoVisto ? 6 : 5;
+  if (passo === "beneficio") return 5;
+  return 6;
 }
 
 type Linha = { etiqueta: string; tom?: "regra" | "ia" | "dado"; texto: ReactNode };
@@ -85,19 +87,22 @@ const BASTIDORES: Record<Passo, Linha[]> = {
   ],
   checkin: [
     { etiqueta: "Relógio da demo", tom: "dado", texto: "Pulamos para terça, 19:40. Ocupação média nessa hora: 28%. Horário tranquilo, bônus liberado." },
-    { etiqueta: "QR fixo", tom: "regra", texto: "O Lucas escaneou o display da mesa 7. QR assinado (HMAC), impresso uma vez, nunca muda." },
-    { etiqueta: "Palavra do dia", tom: "regra", texto: <>Hoje é “{PALAVRA_DO_DIA}”. O atendente fala, o cliente digita. Aceita maiúsculas e sem acento.</> },
-    { etiqueta: "LGPD 6.7", tom: "regra", texto: "Dois consentimentos separados, nenhum marcado. O benefício não depende do segundo. Sem CPF." },
-    { etiqueta: "IA · materiais v4", tom: "ia", texto: `Escreveu o recado (${TEXTOS_IA.recado.length} de 140 caracteres). A Dona Márcia aprovou antes de ir ao ar.` },
+    { etiqueta: "QR fixo", tom: "regra", texto: "O Lucas escaneou o display da mesa 7. QR assinado (HMAC), impresso uma vez, nunca muda. Pelo QR a presença já está provada; pelo botão “Check-in” da página, o app conferiria o GPS." },
+    { etiqueta: "Palavra do dia", tom: "regra", texto: <>Hoje é “{PALAVRA_DO_DIA}”. O atendente fala, o cliente digita. Aceita maiúsculas e sem acento. Adesão opcional, ligada na Nonna Rosa.</> },
+    { etiqueta: "LGPD 6.7", tom: "regra", texto: "Dois consentimentos separados, nenhum marcado; o benefício não depende do segundo. É uma melhoria nossa: o fluxo real não mostra consentimento. Sem CPF, como no app real para restaurante independente." },
   ],
   sucesso: [
-    { etiqueta: "Check-in", tom: "dado", texto: "Visita registrada às 19:41, mesa 7, terça. Dois cupons gerados e um selo na cartela." },
+    { etiqueta: "Check-in", tom: "dado", texto: `Visita registrada: mesa 7, ${VISITA.dataLonga}, ${VISITA.hora}. Horário tranquilo (ocupação média 28%), então o bônus vale.` },
+    { etiqueta: "Cartela", tom: "regra", texto: `1 selo (um por check-in, no máximo um por dia). Cartela de 5, válida até ${VISITA.cartelaValidaAte}.` },
     { etiqueta: "Antifraude", tom: "regra", texto: "Aparelho com 1 conta hoje (alerta a partir de 4). Teto diário da cantina: 9 de 30 benefícios." },
   ],
-  cupons: [
-    { etiqueta: "Seção 6.5", tom: "regra", texto: "Cada benefício vira um cupom com código de 6 caracteres, válido só hoje. Sem integração com o caixa: o atendente confere e aplica na conta." },
-    { etiqueta: "Uma vez só", tom: "regra", texto: "O 2 por 1 sai da página da Nonna Rosa para o Lucas. A cortesia volta na próxima terça ou quarta." },
-    { etiqueta: "Cartela", tom: "dado", texto: "1 de 5 selos. Se ele sumir por 21 dias, o próximo pedido traz o convite de volta: “faltam 4 selos”." },
+  beneficio: [
+    { etiqueta: "Seção 6.5", tom: "regra", texto: "Restaurante independente: o benefício é mostrado ao atendente, sem código. Ele confere “Check-in realizado”, a data e a hora, e aplica na conta. Sem integração com o caixa." },
+    { etiqueta: "Uso registrado", tom: "dado", texto: "Gravamos o uso do 2 por 1 e da cortesia. O 2 por 1 vale uma vez por cliente: na página da cantina ele vira “Utilizou em 15/12”." },
+    { etiqueta: "IA · materiais v4", tom: "ia", texto: `Escreveu o recado (${TEXTOS_IA.recado.length} de 140 caracteres). A Dona Márcia aprovou antes de ir ao ar.` },
+  ],
+  perfil: [
+    { etiqueta: "Cartela", tom: "dado", texto: "1 de 5 selos. Se ele sumir por 21 dias, o próximo pedido de delivery traz o convite de volta: “faltam 4 selos”." },
     { etiqueta: "Medição", tom: "dado", texto: "Conta como primeira visita do grupo de teste. O painel compara com o controle, que nunca viu o convite." },
   ],
 };
@@ -120,7 +125,7 @@ const COR: Record<NonNullable<Linha["tom"]>, string> = {
 export function Prototipo() {
   const [passo, setPasso] = useState<Passo>("acompanhamento");
   const [salvo, setSalvo] = useState(false);
-  const [codigoVisto, setCodigoVisto] = useState(false);
+  const [usado, setUsado] = useState(false);
   const [guiaAberto, setGuiaAberto] = useState(true);
   const [folhaAberta, setFolhaAberta] = useState(false);
   const indice = PASSOS.findIndex((p) => p.id === passo);
@@ -129,17 +134,26 @@ export function Prototipo() {
   const ir = (p: Passo) => setPasso(p);
   const recomecar = () => {
     setSalvo(false);
-    setCodigoVisto(false);
+    setUsado(false);
     setGuiaAberto(true);
     setPasso("acompanhamento");
   };
 
   const tela = {
     acompanhamento: <TelaAcompanhamento abrirConvite={() => ir("restaurante")} />,
-    restaurante: <TelaRestaurante salvo={salvo} salvar={() => setSalvo(true)} voltar={() => ir("acompanhamento")} />,
-    checkin: <TelaCheckin key="checkin" concluir={() => ir("sucesso")} />,
-    sucesso: <TelaSucesso verRecompensa={() => ir("cupons")} />,
-    cupons: <TelaCupons voltar={() => ir("restaurante")} usarCupom={() => setCodigoVisto(true)} />,
+    restaurante: <TelaRestaurante salvo={salvo} usado={usado} salvar={() => setSalvo(true)} voltar={() => ir("acompanhamento")} />,
+    checkin: (
+      <TelaCheckin
+        key="checkin"
+        concluir={() => {
+          setUsado(true);
+          ir("sucesso");
+        }}
+      />
+    ),
+    sucesso: <TelaSucesso verBeneficio={() => ir("beneficio")} />,
+    beneficio: <TelaBeneficio verPerfil={() => ir("perfil")} />,
+    perfil: <TelaPerfil voltar={() => ir("beneficio")} />,
   }[passo];
 
   const painel = (
@@ -147,7 +161,7 @@ export function Prototipo() {
       passo={passo}
       indice={indice}
       salvo={salvo}
-      guia={guiaAberto ? passoDoGuia(passo, salvo, codigoVisto) : null}
+      guia={guiaAberto ? passoDoGuia(passo, salvo) : null}
       alternarGuia={() => setGuiaAberto((g) => !g)}
       ir={ir}
       recomecar={recomecar}
@@ -161,7 +175,7 @@ export function Prototipo() {
           <div className="relative h-[100dvh] w-full overflow-hidden bg-white sm:h-[760px] sm:w-[375px] sm:rounded-[40px]">
             <div
               className={`pointer-events-none absolute inset-x-0 top-0 z-30 hidden h-11 items-center justify-between px-7 text-[13px] font-semibold sm:flex ${
-                passo === "checkin" || passo === "sucesso" || passo === "restaurante" ? "text-white" : "text-tinta"
+                passo === "checkin" || passo === "sucesso" || passo === "beneficio" || passo === "restaurante" ? "text-white" : "text-tinta"
               }`}
             >
               <span>{atual.hora}</span>

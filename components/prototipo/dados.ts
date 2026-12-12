@@ -47,7 +47,10 @@ export const OFERTAS = {
 
 export const PALAVRA_DO_DIA = "manjericão";
 
-export const CUPONS = [
-  { codigo: "NR7K2Q", titulo: "2 por 1: Lasanha à bolonhesa", detalhe: "2 pratos por R$ 59,90", foto: "lasanha" as const },
-  { codigo: "TM4X9B", titulo: "Cortesia: Tiramisù", detalhe: "Grátis na compra de um prato", foto: "tiramisu" as const },
-];
+// Visita da demo: terça seguinte ao pedido, no horário tranquilo.
+export const VISITA = {
+  data: "15/12",
+  dataLonga: "terça, 15 de dez.",
+  hora: "19:41",
+  cartelaValidaAte: "15/03/2027", // 3 meses, como no app real
+};

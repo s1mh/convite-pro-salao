@@ -34,8 +34,9 @@ Fontes: página para consumidores (ifood.com.br/comer-fora), post do blog de par
 
 - **Atrair:** o restaurante aparece na aba Comer Fora com uma **oferta 2 por 1 na primeira visita**. Também existem cortesia ("Ganhe cortesia") e doce grátis.
 - **Salvar e ir:** o cliente salva o benefício na carteira do app e decide quando ir.
-- **Check-in:** pelo app, na página do restaurante, ou pelo **QR Code fixo** do display da mesa ou do balcão. Quem escaneia o QR já sentado não gasta a oferta de primeira visita; a jornada de fidelidade ganha destaque.
-- **Pagar:** o cliente mostra o **código** do cupom em "Meus cupons" e o atendente aplica na conta. Sem integração com o caixa.
+- **Check-in:** pelo app, na página do restaurante (o app confere o **GPS** e avisa "Parece que você não está no restaurante"), ou pelo **QR Code fixo** do display da mesa ou do balcão. Quem escaneia o QR já sentado não gasta a oferta de primeira visita; a jornada de fidelidade ganha destaque.
+- **Pagar, em restaurante independente:** depois do check-in, o app mostra **"Mostre a tela ao atendente"** com o benefício e a etiqueta "Check-in realizado". O atendente confere e aplica na conta. Sem código e sem integração com o caixa. Depois, o benefício aparece como "Utilizou em dd/mm".
+- **Pagar, em rede com programa próprio:** o app mostra uma lista de cupons com código, e no uso pede **"Informe o seu CPF e o código"**, porque o cupom é do programa de fidelidade da rede. **Este case usa o fluxo do restaurante independente.**
 - **Fidelizar:** **cartela de selos digital** (um selo por check-in; prêmio liberado na visita do último selo) e **CRM 1:1** para o restaurante falar com o cliente.
 - **Antifraude:** a equipe confere data e horário do check-in. Existe uma **palavra-chave do dia**, de adesão opcional.
 - **Para o restaurante:** kit de materiais com displays e QR (chega em 5 a 7 dias), sem comissão no salão, só mensalidade (3 primeiros meses isentos, depois R$ 99).
@@ -101,7 +102,7 @@ O iFood é o único que sabe, ao mesmo tempo, **quem pede delivery de qual resta
 
 1. **O restaurante**, com um copiloto de IA, descobre os horários vazios do salão e monta a campanha do Comer Fora: o 2 por 1 da primeira visita, um bônus para o horário tranquilo e a cartela de selos. Tudo dentro da margem.
 2. **O cliente**, depois de fazer um pedido de delivery, vê um convite na tela de acompanhamento: o restaurante de que ele já gosta tem 2 por 1 no salão, e na terça à noite ainda ganha um bônus.
-3. **O cliente salva o benefício**, vai ao salão, faz check-in pelo QR fixo da mesa (com a palavra do dia, se o restaurante usa), mostra o código do cupom e ganha o primeiro selo da cartela.
+3. **O cliente salva o benefício**, vai ao salão, faz check-in pelo QR fixo da mesa (com a palavra do dia, se o restaurante usa), mostra a tela ao atendente e ganha o primeiro selo da cartela.
 4. **O restaurante e o iFood** acompanham o resultado comparando quem recebeu o convite com um grupo de controle.
 
 A frase do case: **"Para dobrar os usuários ativos do Comer Fora, o caminho mais barato é a base de delivery que o iFood já tem. O Convite pro Salão converte quem já pede de um restaurante em visitante do salão, no horário em que esse restaurante tem mesa sobrando, usando as ofertas que o Comer Fora já tem."**
@@ -114,7 +115,7 @@ A frase do case: **"Para dobrar os usuários ativos do Comer Fora, o caminho mai
 
 ### Decisões importantes, e por quê
 
-- **Não inventamos benefício.** Usamos só mecânicas do Comer Fora real: 2 por 1, cortesia, selos e código em "Meus cupons".
+- **Não inventamos benefício.** Usamos só mecânicas do Comer Fora real: 2 por 1, cortesia, cartela de selos e "Mostre a tela ao atendente".
 - **O convite aparece depois do pedido confirmado, nunca antes.**
 - **Quem decide oferta, horário e quem recebe é uma regra fixa no código, não a IA.** A IA ajuda a analisar, sugerir e escrever.
 - **Sempre existe um grupo de controle.** É assim que provamos que o convite gera visitas novas e que o delivery não cai.
@@ -216,9 +217,9 @@ Exemplo: "Hoje: 1 lasanha, R$ 74,80 com entrega. No salão: 2 lasanhas por R$ 59
 
 ### 6.5 Check-in e uso dos benefícios (antifraude)
 
-- **Duas portas de check-in:** o **QR fixo** do display da mesa (assinado com HMAC do id da mesa e `QR_SECRET`, impresso uma vez só) e o botão **"Check-in"** na página do restaurante.
+- **Duas portas de check-in:** o **QR fixo** do display da mesa (assinado com HMAC do id da mesa e `QR_SECRET`, impresso uma vez só), que já prova a presença, e o botão **"Check-in"** na página do restaurante, que confere a **distância pelo GPS** (simulado na demo). Longe demais (mais de **300 m**), o app avisa "Chegue até lá para usar seu benefício".
 - **Palavra do dia** (opcional por restaurante; ligada na Nonna Rosa): o atendente fala, o cliente digita. Muda todo dia, é diferente por restaurante, aceita maiúsculas e acentos. Tentativas limitadas.
-- Cada benefício gera um **cupom com código de 6 caracteres** em "Meus cupons", válido só no dia do check-in. O atendente confere o código.
+- **Uso do benefício:** depois do check-in, a tela "Mostre a tela ao atendente" mostra o benefício, a etiqueta "Check-in realizado" e a data e hora do check-in. O atendente confere data e horário (como orienta o iFood) e aplica na conta. Cada uso fica registrado no banco, e na página do restaurante o benefício passa a mostrar "Utilizou em dd/mm".
 - 2 por 1: uma vez por cliente por restaurante. Bônus: uma vez por dia. Prêmio da cartela: uma vez por cartela completa.
 - O restaurante tem um **teto diário** de benefícios usados.
 - Se o mesmo aparelho fizer check-in em mais de **3 contas** no mesmo dia, marque como **suspeito** e mostre no painel (sem bloquear).
@@ -235,7 +236,7 @@ Exemplo: "Hoje: 1 lasanha, R$ 74,80 com entrega. No salão: 2 lasanhas por R$ 59
 - No check-in, dois consentimentos separados e **nenhum pré-marcado**:
   1. Obrigatório para usar o benefício: registrar a visita.
   2. Opcional: receber ofertas do restaurante (CRM).
-- O benefício **nunca depende** do consentimento opcional. Não pedimos CPF (coleta mínima).
+- O benefício **nunca depende** do consentimento opcional. Não pedimos CPF: no restaurante independente o app real também não pede (o CPF só aparece nos cupons de rede, que usam o programa de fidelidade da própria rede). Os dois consentimentos são uma melhoria nossa: no fluxo real eles não aparecem.
 - Guarde a versão do texto e a data de aceite.
 
 ---
@@ -294,9 +295,10 @@ Mantêm-se as da v1 (`restaurants`, `tables`, `occupancy`, `customers`, `deliver
 | `menu_items` (nova) | id, restaurant_id, nome, descrição, categoria (prato, bebida, entrada, sobremesa), preço no delivery, preço no salão, custo, foto |
 | `campaigns` | troca `desconto_reais` por: `item_2por1`, `dois_por_um_so_no_horario`, `bonus_tipo` (cortesia ou selo_dobro), `bonus_item`, `selos_cartela`, `premio_item`, `teto_diario` |
 | `invites` | + `tipo` (primeira_visita ou volta) |
-| `coupons` (nova) | id, código, customer_id, restaurant_id, campaign_id, checkin_id, tipo (dois_por_um, cortesia, premio), item, valido_ate, usado_em |
+| `benefit_uses` (nova) | id, customer_id, restaurant_id, campaign_id, checkin_id, tipo (dois_por_um, cortesia, premio), item, usado_em. Registra cada benefício mostrado ao atendente |
 | `stamps` (nova) | id, customer_id, restaurant_id, checkin_id, quantidade (1 ou 2), criado_em |
-| `redemptions` | passa a apontar para o cupom usado |
+| `redemptions` | substituída por `benefit_uses` |
+| `stamp_cards` (nova) | id, customer_id, restaurant_id, campaign_id, selos_necessarios, valida_ate (3 meses), concluida_em |
 
 ### 8.2 Dados de exemplo (seed)
 
@@ -312,7 +314,7 @@ Mantêm-se as da v1 (`restaurants`, `tables`, `occupancy`, `customers`, `deliver
 
 ### 8.3 Simulador de resultados
 
-Botão "Simular 4 semanas": gera convites, benefícios salvos, check-ins, cupons, selos e visitas espontâneas no grupo de controle, com taxas configuráveis. **Todo número simulado aparece com a etiqueta "simulado"** no painel.
+Botão "Simular 4 semanas": gera convites, benefícios salvos, check-ins, benefícios usados, selos e visitas espontâneas no grupo de controle, com taxas configuráveis. **Todo número simulado aparece com a etiqueta "simulado"** no painel.
 
 ---
 
@@ -351,7 +353,7 @@ Seletor nos bastidores. Cada cenário cria a sua própria cópia de um cliente f
 | 4. Não recebe convite | Bia, do grupo de controle | Acompanhamento sem o cartão; os bastidores dizem qual regra barrou | Grupo de controle (6.6) |
 | 5. Horário de pico | Lucas, sexta 20h | 2 por 1 sem a cortesia | Bônus só no horário tranquilo |
 
-Falhas testáveis por botão nos bastidores, sem cenário próprio: palavra do dia errada, cupom já usado, "simular IA fora do ar" (mostra o texto padrão) e, no restaurante, campanha bloqueada pela trava de margem.
+Falhas testáveis por botão nos bastidores, sem cenário próprio: palavra do dia errada, check-in longe do restaurante (GPS), 2 por 1 já usado, "simular IA fora do ar" (mostra o texto padrão) e, no restaurante, campanha bloqueada pela trava de margem.
 
 ### Cliente: fluxo completo do pedido
 
@@ -365,8 +367,8 @@ As telas 1 a 6 são fiéis e rápidas, com tudo pré-selecionado: o avaliador s�
 6. **Carregando:** "Revisando os itens do pedido...". Depois, a notificação "Pedido confirmado".
 7. **Acompanhamento com o convite:** mapa, "Seu pedido está sendo preparado", previsão, resumo do pedido e, logo abaixo, **o cartão do convite**, no padrão dos cartões dessa tela.
 8. **Página da Nonna Rosa no Comer Fora:** foto, "1,2 km · Italiana · $$", "Aberto agora", abas "Benefícios / Fotos / Sobre", "Benefícios pra você" (2 por 1, bônus da terça, cartela), comparação de 6.4, horários tranquilos. Barra: "Avaliar" (cinza) e "Salvar benefício" (preto).
-9. **No salão:** abre pelo QR da mesa ou pelo botão "Check-in". Fundo escuro desfocado, cartão em forma de tíquete com o "Recado do restaurante", palavra do dia, dois consentimentos, "Check-in". Sucesso: "Você desbloqueou uma recompensa!" e "Ver recompensa".
-10. **Meus cupons e cartela:** cupom com foto, "Só no Comer Fora", "Usar agora" e "Código: XXXXXX"; cartela com os selos e o prêmio.
+9. **No salão, check-in:** abre pelo QR da mesa ou pelo botão "Check-in". Fundo escuro desfocado, "Faça o check-in e junte selos para ganhar!", cartão com a cartela (selos numerados e o prêmio), os benefícios desta visita e "Fazer check-in". Uma folha pede a palavra do dia e os dois consentimentos. Sucesso: "Continue acumulando selos pra ganhar recompensas!", com o primeiro selo e a validade da cartela.
+10. **Mostre a tela ao atendente:** tíquete com "Recado do restaurante", o 2 por 1 com a etiqueta verde "Check-in realizado", a cortesia e a hora do check-in. Depois, o **perfil**: visitas, "O que te espera" e "Seus restaurantes" com "1 de 5 selos".
 
 Quem chega sem convite (QR da mesa) cai na tela 9, ganha o selo e um convite de volta.
 
@@ -425,7 +427,7 @@ Uma etapa por vez. Ao fim de cada uma, pare e me mostre.
 - **Etapa 8: plano v2.** Este arquivo, `docs/REFERENCIAS.md` e `docs/DECISOES.md` atualizados. **Pare e me mostre.**
 - **Etapa 9: protótipo visual das telas 7 a 10.** Telas estáticas, com dados fictícios, numa direção só (fiel ao iFood), mais o painel de bastidores. Pode usar `/moodboard`. **Pare e me mostre** para aprovar o visual antes de ligar ao banco.
 - **Etapa 10: dados e seed.** Migrations novas (seção 8.1), seed da Cantina Nonna Rosa com cardápio, clientes dos cenários, simulador ajustado. **Pare e me mostre** algumas linhas.
-- **Etapa 11: regras e testes.** Tipos de convite, ofertas, trava de margem, cupons com código, selos, antifraude, com um teste para cada cenário. **Pare e me mostre** os testes passando.
+- **Etapa 11: regras e testes.** Tipos de convite, ofertas, trava de margem, uso dos benefícios, selos e cartela, antifraude (GPS, QR, palavra do dia), com um teste para cada cenário. **Pare e me mostre** os testes passando.
 - **Etapa 12: fluxo completo do cliente e bastidores.** Telas 1 a 10, ligadas ao banco e às regras, com o roteiro guiado, o seletor de cenários e os botões de falha. **Pare e me mostre** o fluxo do começo ao fim.
 - **Etapa 13: restaurante e IA.** Copiloto com as ofertas novas, materiais (roteiro, recado, CRM), prompts novos registrados em `docs/PROMPTS.md`. **Pare e me mostre** uma campanha criada do zero.
 - **Etapa 14: resultados, revisão e publicação.** Métricas da seção 10, página inicial com as três trilhas, teste como avaliador no computador e no celular, IA fora do ar, README atualizado. Push só com a minha aprovação. **Pare e me mostre** o link e os problemas conhecidos.
@@ -440,7 +442,7 @@ Uma etapa por vez. Ao fim de cada uma, pare e me mostre.
 | Canibalizar o delivery | Convite só depois do pedido confirmado e para outro dia. Grupo de controle mede a variação do delivery. Prioridade para quem está pedindo menos. |
 | Lotar a cozinha no pico | Convite e bônus só nos horários tranquilos. Guarda-corpo de % de visitas em horário tranquilo. |
 | Benefício que destrói a margem | Trava de margem para o 2 por 1, a cortesia e o prêmio. Teto diário de benefícios. |
-| Fraude no check-in | QR assinado, palavra do dia, código do cupom válido só no dia, um 2 por 1 por cliente, alerta de aparelho com várias contas. |
+| Fraude no check-in | QR assinado, GPS no botão de check-in, palavra do dia, data e hora na tela do benefício, um 2 por 1 por cliente, alerta de aparelho com várias contas. |
 | Privacidade (LGPD) | Consentimentos separados e não marcados, benefício não depende de marketing, sem CPF, versão do consentimento guardada, só dados fictícios. |
 | Falha da API de IA | Nova tentativa automática e texto padrão para cada função. |
 | Confusão com o app oficial | Faixa fixa de protótipo, sem logo do iFood, nomes e imagens fictícios. |
@@ -450,7 +452,7 @@ Uma etapa por vez. Ao fim de cada uma, pare e me mostre.
 ## 14. Roteiro da demo (8 minutos)
 
 1. **Problema (1 min):** o Comer Fora é pouco conhecido (2,5 mi de 65 mi, segundo o briefing), o salão fica vazio em alguns horários e o cliente de delivery que mora perto nunca foi lá.
-2. **Cliente (2,5 min):** Lucas pede a lasanha do começo ao fim. Na tela de acompanhamento aparece o convite. Ele abre a página da Nonna Rosa, vê o 2 por 1 e o bônus da terça, salva o benefício. Nos bastidores, vira terça 19h; ele escaneia o QR, digita a palavra do dia, faz check-in, ganha o cupom com código e o primeiro selo.
+2. **Cliente (2,5 min):** Lucas pede a lasanha do começo ao fim. Na tela de acompanhamento aparece o convite. Ele abre a página da Nonna Rosa, vê o 2 por 1 e o bônus da terça, salva o benefício. Nos bastidores, vira terça 19h; ele escaneia o QR, digita a palavra do dia, faz check-in, ganha o primeiro selo e mostra a tela do 2 por 1 ao atendente.
 3. **Restaurante (2 min):** Dona Márcia vê o mapa de calor, pede a análise ao copiloto, ajusta o bônus e aprova. Os materiais aparecem.
 4. **Resultados (1 min):** simular 4 semanas; visitas a mais, variação do delivery contra o controle e custo por visita.
 5. **Riscos e próximos passos (1,5 min):** como a IA é controlada, antifraude, LGPD e o que vem depois: reserva de mesa integrada (Get In e Tagme), happy hour para quem pede almoço no trabalho, e a lista de restaurantes com salão que ainda não estão no Comer Fora, para o time comercial.
@@ -461,9 +463,9 @@ Uma etapa por vez. Ao fim de cada uma, pare e me mostre.
 
 - [ ] Qualquer pessoa abre o link e entende o que fazer sem ajuda, guiada pelas trilhas e pelo roteiro.
 - [ ] Os cinco cenários e as falhas da seção 9 funcionam.
-- [ ] O fluxo completo do cliente (pedido, convite, benefício salvo, check-in, cupom e selo) e o fluxo do restaurante funcionam do começo ao fim.
+- [ ] O fluxo completo do cliente (pedido, convite, benefício salvo, check-in, selo e tela do benefício) e o fluxo do restaurante funcionam do começo ao fim.
 - [ ] As telas do cliente seguem `docs/REFERENCIAS.md` e não têm nada de demo dentro do celular.
-- [ ] Só mecânicas reais do Comer Fora: 2 por 1, cortesia, selos e código em "Meus cupons".
+- [ ] Só mecânicas reais do Comer Fora: 2 por 1, cortesia, cartela de selos e "Mostre a tela ao atendente".
 - [ ] Os dados ficam guardados no banco e aparecem no painel.
 - [ ] As quatro funções de IA funcionam, e o produto continua funcionando se a IA falhar.
 - [ ] Todas as regras da seção 6 têm testes passando.

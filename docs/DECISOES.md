@@ -248,3 +248,15 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 - **Três trilhas na página inicial**, com tempo estimado.
 
 **Por quê:** o critério "solução funcionando sem depender do Samuel" exige que o avaliador saiba o que fazer e o que reparar. O roteiro também vira a apresentação de 8 minutos.
+
+## 13/12/2026: o fluxo do restaurante independente, sem cupom com código
+
+**O que aconteceu:** um vídeo novo do Samuel mostrou que o app tem dois fluxos. No restaurante independente, o check-in confere o GPS, soma um selo na cartela e mostra "Mostre a tela ao atendente" com "Check-in realizado". Não há código nem CPF. Nas redes com programa próprio, o app mostra cupons com código e pede o CPF no uso, porque o cupom é do programa de fidelidade da rede.
+
+**Correção:** o REFERENCIAS.md dizia que o check-in real pedia CPF. Era o cadastro do programa da rede. Corrigido.
+
+**Decisões do Samuel:**
+- A Cantina Nonna Rosa segue o **fluxo do restaurante independente**: cartela primeiro, check-in, sucesso com o primeiro selo, "Mostre a tela ao atendente" e a cartela no perfil.
+- Saem o cupom com código de 6 caracteres e a tela "Meus cupons". A tabela `coupons` vira `benefit_uses` (registro de cada uso) e entra `stamp_cards` (cartela com validade de 3 meses).
+- **Antifraude como no app real:** GPS no botão de check-in (simulado), QR fixo da mesa, palavra do dia opcional, data e hora na tela do benefício e "Utilizou em dd/mm".
+- **Sem CPF**, porque o restaurante independente não usa CPF no caixa. Os dois consentimentos continuam, apresentados como melhoria nossa de LGPD.

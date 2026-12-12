@@ -8,17 +8,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Heart,
+  Gift,
   MapPin,
   MessageCircle,
   Navigation,
   Share,
-  Star,
   X,
 } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { MapaFalso } from "@/components/app/pecas";
-import { CANTINA, CUPONS, FOTOS, OFERTAS, PALAVRA_DO_DIA, PEDIDO, TEXTOS_IA } from "./dados";
+import { CANTINA, FOTOS, OFERTAS, PALAVRA_DO_DIA, PEDIDO, TEXTOS_IA, VISITA } from "./dados";
 
 // ---------- peças pequenas ----------
 
@@ -154,10 +153,12 @@ export function TelaAcompanhamento({ abrirConvite }: { abrirConvite: () => void 
 
 export function TelaRestaurante({
   salvo,
+  usado = false,
   salvar,
   voltar,
 }: {
   salvo: boolean;
+  usado?: boolean;
   salvar: () => void;
   voltar: () => void;
 }) {
@@ -209,6 +210,7 @@ export function TelaRestaurante({
             titulo={OFERTAS.doisPorUm.titulo}
             texto={OFERTAS.doisPorUm.item}
             etiquetas={["Ter e Qua", "Noite"]}
+            usadoEm={usado ? VISITA.data : undefined}
           />
           <CartaoBeneficio
             foto={FOTOS.tiramisu(160)}
@@ -284,15 +286,18 @@ function CartaoBeneficio({
   texto,
   etiquetas,
   cartela = false,
+  usadoEm,
 }: {
   foto?: string;
   titulo: string;
   texto: string;
   etiquetas: string[];
   cartela?: boolean;
+  usadoEm?: string;
 }) {
   return (
-    <div className="flex w-[250px] shrink-0 gap-3 rounded-lg border border-cinza-linha p-2.5">
+    <div className={`relative flex w-[250px] shrink-0 gap-3 rounded-lg border border-cinza-linha p-2.5 ${usadoEm ? "opacity-60 grayscale" : ""}`}>
+
       {cartela ? (
         <div className="flex h-[72px] w-[72px] shrink-0 flex-wrap content-center justify-center gap-1 rounded-md bg-vermelho-claro p-2">
           {Array.from({ length: OFERTAS.cartela.selos }).map((_, i) => (
@@ -306,16 +311,18 @@ function CartaoBeneficio({
         <p className="text-[13px] font-semibold leading-snug">{titulo}</p>
         <p className="text-xs leading-snug text-cinza">{texto}</p>
         <div className="mt-1.5 flex flex-wrap gap-1">
-          {etiquetas.map((e) => (
-            <Pilula key={e}>{e}</Pilula>
-          ))}
+          {usadoEm ? (
+            <Pilula>Utilizou em {usadoEm}</Pilula>
+          ) : (
+            etiquetas.map((e) => <Pilula key={e}>{e}</Pilula>)
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-// ---------- Tela 9: check-in no salão ----------
+// ---------- Tela 9: check-in no salão (fluxo do restaurante independente) ----------
 
 function FundoEscuro({ children }: { children: ReactNode }) {
   return (
@@ -325,6 +332,35 @@ function FundoEscuro({ children }: { children: ReactNode }) {
       </div>
       <div className="absolute inset-0 bg-black/45" />
       <div className="relative">{children}</div>
+    </div>
+  );
+}
+
+function Fechar() {
+  return (
+    <span className="self-end rounded-full bg-black/40 p-1.5" aria-label="Fechar">
+      <X size={18} />
+    </span>
+  );
+}
+
+// Selos numerados; o último é o prêmio. Selo preenchido = logo do restaurante, como no app.
+function Selos({ preenchidos, tamanho = 34 }: { preenchidos: number; tamanho?: number }) {
+  return (
+    <div className="flex justify-between">
+      {Array.from({ length: OFERTAS.cartela.selos }).map((_, i) =>
+        i < preenchidos ? (
+          <Logo key={i} tamanho={tamanho} />
+        ) : (
+          <span
+            key={i}
+            className="flex items-center justify-center rounded-full border border-cinza-linha text-[11px] text-cinza"
+            style={{ width: tamanho, height: tamanho }}
+          >
+            {i === OFERTAS.cartela.selos - 1 ? <Gift size={14} /> : i + 1}
+          </span>
+        ),
+      )}
     </div>
   );
 }
@@ -350,39 +386,49 @@ export function TelaCheckin({ concluir }: { concluir: () => void }) {
 
   return (
     <FundoEscuro>
-      <div className="flex min-h-[760px] flex-col items-center px-6 pb-8 pt-12">
-        <span className="self-end rounded-full bg-black/40 p-1.5" aria-label="Fechar">
-          <X size={18} />
-        </span>
-        <p className="mt-2 text-xs text-white/70">Benefícios pra você</p>
-        <p className="mt-1 text-center text-[15px] font-semibold leading-snug">
-          Faça o check-in para ativar o benefício e aproveitar
+      <div className="flex min-h-[760px] flex-col items-center px-5 pb-8 pt-12">
+        <Fechar />
+        <p className="mt-6 text-center text-[15px] font-semibold leading-snug">
+          Faça o check-in
+          <br />e junte selos para ganhar!
         </p>
 
-        <div className="ticket mt-5 w-full overflow-hidden rounded-2xl bg-white text-tinta" style={{ "--altura-furo": "196px" } as CSSProperties}>
-          <Foto src={FOTOS.lasanha(330)} className="h-[140px]" />
-          <div className="flex items-center gap-2 px-4 pt-3">
-            <Logo tamanho={30} />
+        <div className="mt-6 w-full rounded-2xl bg-white p-4 text-tinta">
+          <div className="flex items-center gap-2">
+            <Logo tamanho={32} />
             <div className="text-[13px] leading-tight">
               <p className="font-semibold">{CANTINA.nome}</p>
               <p className="text-cinza">Mesa {CANTINA.mesa}</p>
             </div>
           </div>
-          <div className="mx-4 mt-3 border-t border-dashed border-cinza-linha" />
-          <div className="px-4 pb-4 pt-3">
-            <p className="text-[17px] font-bold">{OFERTAS.doisPorUm.titulo}</p>
-            <p className="text-[13px] text-cinza">
-              {OFERTAS.doisPorUm.item} · + tiramisù de cortesia
+          <div className="mt-4">
+            <Selos preenchidos={0} />
+          </div>
+          <div className="mt-4 border-t border-cinza-linha pt-3">
+            <p className="text-[13px] font-semibold">Recompensas</p>
+            <div className="mt-2 flex gap-3">
+              <Foto src={FOTOS.tiramisu(120)} className="h-12 w-12 shrink-0 rounded-md" />
+              <div className="text-xs leading-snug">
+                <p className="font-semibold">Junte {OFERTAS.cartela.selos} selos e ganhe um {OFERTAS.cartela.premio.toLowerCase()}</p>
+                <div className="mt-1 flex gap-1">
+                  <Pilula>Próxima recompensa</Pilula>
+                  <Pilula>Faltam {OFERTAS.cartela.selos} selos</Pilula>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 border-t border-cinza-linha pt-3">
+            <p className="text-[13px] font-semibold">Benefícios desta visita</p>
+            <p className="mt-1 text-xs text-cinza">
+              {OFERTAS.doisPorUm.titulo} · {OFERTAS.bonus.item}
             </p>
-            <p className="mt-3 text-xs font-semibold">Recado da {CANTINA.nome}</p>
-            <p className="text-xs leading-snug text-cinza">{TEXTOS_IA.recado}</p>
           </div>
         </div>
 
-        <button onClick={() => setFolha(true)} className="mt-6 rounded-full bg-white px-8 py-2.5 text-sm font-semibold text-tinta">
-          Continuar
+        <button onClick={() => setFolha(true)} className="mt-8 rounded-full bg-white px-8 py-2.5 text-sm font-semibold text-tinta">
+          Fazer check-in
         </button>
-        <p className="mt-4 text-xs text-white/80">Ver as promoções</p>
+        <p className="mt-4 text-xs text-white/80">Ver detalhes e regras</p>
       </div>
 
       {folha && (
@@ -419,7 +465,7 @@ export function TelaCheckin({ concluir }: { concluir: () => void }) {
               disabled={!pronto}
               className="mt-5 w-full rounded-lg bg-preto py-3 text-sm font-semibold text-white disabled:bg-cinza-linha disabled:text-cinza-medio"
             >
-              Check-in
+              Fazer check-in
             </button>
           </div>
         </div>
@@ -428,101 +474,151 @@ export function TelaCheckin({ concluir }: { concluir: () => void }) {
   );
 }
 
-export function TelaSucesso({ verRecompensa }: { verRecompensa: () => void }) {
+export function TelaSucesso({ verBeneficio }: { verBeneficio: () => void }) {
   return (
     <FundoEscuro>
-      <div className="flex min-h-[760px] flex-col items-center justify-center px-6 text-center">
-        <div className="relative flex h-16 w-16 rotate-[-8deg] items-center justify-center rounded-2xl bg-vermelho shadow-lg">
-          <Heart size={28} fill="white" className="text-white" />
-          <span className="absolute -right-0 -top-0 h-4 w-4 rounded-bl-lg bg-[#ffb3ba]" />
+      <div className="flex min-h-[760px] flex-col items-center px-5 pb-8 pt-12">
+        <Fechar />
+        <p className="mt-16 text-xs text-white/70">Benefícios pra você</p>
+        <p className="mt-1 text-center text-[15px] font-semibold leading-snug">
+          Continue acumulando selos pra ganhar
+          <br />
+          recompensas!
+        </p>
+
+        <div className="mt-6 w-full rounded-2xl bg-white p-4 text-tinta">
+          <Selos preenchidos={1} tamanho={40} />
+          <div className="mt-5 flex items-end justify-between">
+            <div className="text-[13px] leading-tight">
+              <p className="font-semibold">{CANTINA.nome}</p>
+              <p className="text-xs text-cinza">Cartela válida até {VISITA.cartelaValidaAte}</p>
+            </div>
+            <span className="rounded-full bg-cinza-claro px-3 py-1.5 text-xs font-semibold">Ver recompensas</span>
+          </div>
         </div>
-        <p className="mt-5 text-xs text-white/80">Check-in feito com sucesso</p>
-        <p className="mt-1 text-xl font-bold">Você desbloqueou uma recompensa!</p>
-        <button onClick={verRecompensa} className="mt-24 rounded-full bg-white px-8 py-2.5 text-sm font-semibold text-tinta">
-          Ver recompensa
+
+        <button onClick={verBeneficio} className="mt-auto rounded-full bg-white px-8 py-2.5 text-sm font-semibold text-tinta">
+          Ver benefício
+        </button>
+        <p className="mt-4 text-xs text-white/80">Ver detalhes e regras</p>
+      </div>
+    </FundoEscuro>
+  );
+}
+
+// ---------- Tela 10: mostre a tela ao atendente, depois o perfil ----------
+
+export function TelaBeneficio({ verPerfil }: { verPerfil: () => void }) {
+  return (
+    <FundoEscuro>
+      <div className="flex min-h-[760px] flex-col items-center px-5 pb-8 pt-12">
+        <Fechar />
+        <p className="mt-2 text-xs text-white/70">Benefícios pra você</p>
+        <p className="mt-1 text-center text-[15px] font-semibold leading-snug">
+          Mostre a tela ao atendente,
+          <br />
+          pra validar regras
+        </p>
+
+        <div
+          className="ticket mt-5 w-full overflow-hidden rounded-2xl bg-white text-tinta"
+          style={{ "--altura-furo": "190px" } as CSSProperties}
+        >
+          <Foto src={FOTOS.lasanha(330)} className="h-[140px]" />
+          <div className="flex items-center gap-2 px-4 pt-3">
+            <Logo tamanho={30} />
+            <p className="text-[13px] font-semibold">{CANTINA.nome}</p>
+          </div>
+          <div className="mx-4 mt-3 border-t border-dashed border-cinza-linha" />
+          <div className="px-4 pb-4 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[17px] font-bold">2 por 1</p>
+              <EtiquetaVerde>Check-in realizado</EtiquetaVerde>
+            </div>
+            <p className="text-[13px] text-cinza">{OFERTAS.doisPorUm.item}</p>
+            <p className="mt-2 text-[13px]">
+              <b>+ Cortesia:</b> <span className="text-cinza">{OFERTAS.bonus.item}</span>
+            </p>
+            <div className="mt-2 flex gap-1">
+              <Pilula>Ter e Qua</Pilula>
+              <Pilula>19h-22h</Pilula>
+            </div>
+            <p className="mt-3 text-xs font-semibold">Recado da {CANTINA.nome}</p>
+            <p className="text-xs leading-snug text-cinza">{TEXTOS_IA.recado}</p>
+          </div>
+        </div>
+
+        <span className="mt-6 flex items-center gap-1.5 rounded-full bg-white/85 px-5 py-2 text-sm font-semibold text-cinza">
+          <Check size={15} /> Check-in realizado · {VISITA.data}, {VISITA.hora}
+        </span>
+        <button onClick={verPerfil} className="mt-4 text-xs text-white/90 underline-offset-2 hover:underline">
+          Ver minha cartela no perfil
         </button>
       </div>
     </FundoEscuro>
   );
 }
 
-// ---------- Tela 10: Meus cupons e cartela ----------
-
-export function TelaCupons({ voltar, usarCupom }: { voltar: () => void; usarCupom?: () => void }) {
-  const [aberto, setAberto] = useState<string | null>(null);
+export function TelaPerfil({ voltar }: { voltar: () => void }) {
   const selos = 1;
   return (
-    <div className="relative min-h-full bg-white pb-8">
-      <div className="flex items-center border-b border-cinza-linha px-4 pb-3 pt-12">
+    <div className="min-h-full bg-white pb-8">
+      <div className="flex items-center justify-between px-4 pt-12">
         <button onClick={voltar} aria-label="Voltar">
           <ChevronLeft size={22} />
         </button>
-        <div className="flex-1 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wide">Cupons</p>
-          <p className="text-[11px] text-cinza">{CANTINA.nome}</p>
-        </div>
-        <span className="w-[22px]" />
       </div>
-
-      <div className="m-3 space-y-3 rounded-xl bg-cinza-claro p-2.5">
-        {CUPONS.map((c) => (
-          <div key={c.codigo} className="overflow-hidden rounded-lg bg-white">
-            <div className="flex gap-3 p-3">
-              <Foto src={c.foto === "lasanha" ? FOTOS.lasanha(160) : FOTOS.tiramisu(160)} className="h-[78px] w-[78px] shrink-0 rounded-md" />
-              <div className="min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1 rounded-full bg-vermelho-claro px-2 py-0.5 text-[10px] font-semibold text-vermelho">
-                  <Heart size={9} fill="currentColor" /> Só no Comer Fora
-                </span>
-                <p className="mt-1 text-sm font-semibold leading-snug">{c.titulo}</p>
-                <p className="text-xs text-cinza">{c.detalhe}</p>
-                <button onClick={() => {
-                    setAberto(c.codigo);
-                    usarCupom?.();
-                  }} className="mt-2 rounded-md bg-cinza-claro px-3 py-1.5 text-xs font-semibold">
-                  Usar agora
-                </button>
-              </div>
+      <div className="px-4 text-center">
+        <p className="text-2xl font-bold">Olá, Lucas</p>
+        <p className="mt-1 text-[13px] font-semibold text-vermelho">Explorar restaurantes ›</p>
+        <p className="text-xs text-cinza">Acompanhe sua jornada gastronômica</p>
+        <div className="mt-5 grid grid-cols-3">
+          {[
+            ["1", "Visitas"],
+            ["0", "Reservas"],
+            ["0", "Avaliações"],
+          ].map(([n, r]) => (
+            <div key={r}>
+              <p className="text-lg font-semibold">{n}</p>
+              <p className="text-xs text-cinza">{r}</p>
             </div>
-            <div className="flex justify-between bg-[#fafafa] px-3 py-1.5 text-[11px] text-cinza">
-              <span>Válido hoje até 23:00</span>
-              <span>Código: {c.codigo}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mx-3 mt-5">
-        <p className="text-[17px] font-bold">Sua cartela</p>
-        <p className="text-[13px] text-cinza">
-          {selos} de {OFERTAS.cartela.selos} selos · no último, ganhe um {OFERTAS.cartela.premio.toLowerCase()}
-        </p>
-        <div className="mt-3 flex items-center justify-between rounded-lg border border-cinza-linha p-4">
-          {Array.from({ length: OFERTAS.cartela.selos }).map((_, i) => (
-            <span
-              key={i}
-              className={`flex h-11 w-11 items-center justify-center rounded-full ${
-                i < selos ? "rotate-[-8deg] bg-vermelho text-white" : "border-2 border-dashed border-cinza-linha text-cinza-medio"
-              }`}
-            >
-              {i < selos ? <Heart size={18} fill="white" /> : i === OFERTAS.cartela.selos - 1 ? <Star size={16} /> : null}
-            </span>
           ))}
         </div>
       </div>
 
-      {aberto && (
-        <div className="absolute inset-0 flex items-end bg-black/40" onClick={() => setAberto(null)}>
-          <div className="w-full rounded-t-3xl bg-white px-5 pb-8 pt-3 text-center" onClick={(e) => e.stopPropagation()}>
-            <span className="mx-auto block h-1 w-10 rounded-full bg-cinza-linha" />
-            <p className="mt-4 text-[13px] text-cinza">Mostre o código ao atendente</p>
-            <p className="mt-2 font-mono text-4xl font-bold tracking-[0.2em]">{aberto}</p>
-            <p className="mt-2 text-xs text-cinza">Válido hoje até 23:00 · {CANTINA.nome}</p>
-            <button onClick={() => setAberto(null)} className="mt-6 w-full rounded-lg bg-preto py-3 text-sm font-semibold text-white">
-              Fechar
-            </button>
+      <p className="mx-4 mt-7 text-[17px] font-bold">O que te espera</p>
+      <div className="mx-4 mt-2 flex gap-3 rounded-lg border border-cinza-linha p-2.5">
+        <Foto src={FOTOS.tiramisu(120)} className="h-14 w-14 shrink-0 rounded-md" />
+        <div className="text-xs leading-snug">
+          <p className="text-[11px] text-cinza">{CANTINA.nome}</p>
+          <p className="text-[13px] font-semibold">{OFERTAS.bonus.titulo}</p>
+          <p className="text-cinza">{OFERTAS.bonus.item} · Ter e Qua, 19h-22h</p>
+        </div>
+      </div>
+
+      <p className="mx-4 mt-7 text-[17px] font-bold">Seus restaurantes</p>
+      <div className="mx-4 mt-2 rounded-lg border border-cinza-linha p-3">
+        <div className="flex items-center gap-3">
+          <Logo tamanho={40} />
+          <div className="text-[13px] leading-tight">
+            <p className="font-semibold">{CANTINA.nome}</p>
+            <p className="text-xs text-cinza">Última em {VISITA.dataLonga.replace("terça, ", "")} de 2026</p>
           </div>
         </div>
-      )}
+        <div className="mt-3 flex items-center justify-between border-t border-cinza-linha pt-2.5 text-xs">
+          <span className="flex items-center gap-1.5 text-cinza">
+            {selos} de {OFERTAS.cartela.selos} selos
+            <span className="flex gap-0.5">
+              {Array.from({ length: OFERTAS.cartela.selos }).map((_, i) => (
+                <span key={i} className={`h-1.5 w-1.5 rounded-full ${i < selos ? "bg-verde-icone" : "bg-cinza-linha"}`} />
+              ))}
+            </span>
+          </span>
+          <span className="flex items-center font-semibold">
+            Avalie sua visita <ChevronRight size={14} />
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

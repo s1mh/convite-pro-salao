@@ -8,7 +8,7 @@ import type { Campanha, TipoBeneficio, TipoConvite } from "./tipos";
 // Duas portas de check-in: o QR fixo da mesa (já prova a presença) ou o botão
 // "Check-in" na página do restaurante, que confere a distância pelo GPS.
 export type Porta =
-  | { tipo: "qr_mesa"; tokenValido: boolean; mesaDoRestaurante: boolean }
+  | { tipo: "qr_mesa"; tokenValido: boolean; qrDoRestaurante: boolean }
   | { tipo: "botao_app"; distanciaM: number };
 
 export type BeneficioSalvo = {
@@ -72,7 +72,7 @@ export function avaliarCheckin(e: EntradaCheckin): ResultadoCheckin {
   // 1. Porta de entrada.
   if (e.porta.tipo === "qr_mesa") {
     if (!e.porta.tokenValido) return recusa("qr_invalido", "Este QR Code não é válido. Peça ajuda ao atendente.", suspeito);
-    if (!e.porta.mesaDoRestaurante) return recusa("qr_de_outro_restaurante", "Este QR Code é de outro restaurante.", suspeito);
+    if (!e.porta.qrDoRestaurante) return recusa("qr_de_outro_restaurante", "Este QR Code é de outro restaurante.", suspeito);
   } else if (e.porta.distanciaM > e.restaurante.raio_gps_m) {
     return recusa("longe", "Parece que você não está no restaurante. Chegue até lá para usar seu benefício.", suspeito);
   }

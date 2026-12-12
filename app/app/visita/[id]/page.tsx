@@ -23,7 +23,7 @@ export default async function Sucesso({ params }: PageProps<"/app/visita/[id]">)
     {
       etiqueta: "Check-in",
       tom: "dado",
-      texto: `Visita registrada${v.mesa ? ` na mesa ${v.mesa.numero}` : " pelo botão (GPS)"}, ${dataCurta(checkin.criado_em)} às ${horaMinuto(checkin.criado_em)}. ${
+      texto: `Visita registrada${checkin.origem === "qr_mesa" ? " pelo QR do salão" : " pelo botão (GPS)"}, ${dataCurta(checkin.criado_em)} às ${horaMinuto(checkin.criado_em)}. ${
         checkin.em_horario_ocioso ? "Horário tranquilo: o bônus vale." : "Fora dos horários do convite: sem bônus."
       }`,
     },

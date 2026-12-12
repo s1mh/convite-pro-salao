@@ -6,7 +6,7 @@ import { gerarMateriaisDeNovo } from "@/app/restaurante/acoes";
 export function BotaoImprimir() {
   return (
     <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-lg border border-cinza-linha bg-white px-4 py-2.5 text-sm font-medium">
-      <Printer size={15} /> Imprimir displays das mesas
+      <Printer size={15} /> Imprimir o display
     </button>
   );
 }

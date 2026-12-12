@@ -33,7 +33,7 @@ export const ROTEIROS: Record<IdCenario, Passo[]> = {
     { etapas: ["beneficio", "perfil"], faca: "Pronto! Escolha outro cenário nos bastidores.", repare: "Os dois tipos de convite (6.2) saem da mesma regra: o que muda é o histórico no salão, não no delivery." },
   ],
   rafael: [
-    { etapas: ["checkin"], faca: "Rafael já está sentado na mesa 7 e escaneou o QR. Toque em “Fazer check-in”, digite a palavra do dia e marque o primeiro consentimento.", repare: "É sábado no almoço e ele chegou sem convite. O QR fixo do display já prova que ele está no salão." },
+    { etapas: ["checkin"], faca: "Rafael já está sentado à mesa e escaneou o QR do display. Toque em “Fazer check-in”, digite a palavra do dia e marque o primeiro consentimento.", repare: "É sábado no almoço e ele chegou sem convite. O QR fixo do display já prova que ele está no salão." },
     { etapas: ["sucesso"], faca: "Veja o selo e o convite guardado. Depois, toque em “Ver minha cartela”.", repare: "Ele não gastou o 2 por 1: já tinha decidido vir. Em troca, ganhou o selo e um convite de volta para um horário tranquilo." },
     { etapas: ["beneficio", "perfil"], faca: "Pronto! Escolha outro cenário nos bastidores.", repare: "Quem chega sozinho vira cliente de volta, no horário em que a cozinha tem folga." },
   ],
@@ -47,7 +47,7 @@ export const ROTEIROS: Record<IdCenario, Passo[]> = {
     pedido("do Lucas"),
     { etapas: ["acompanhamento"], faca: "Toque no cartão “Pra comer fora”.", repare: "O convite aponta para terça: na sexta à noite o salão já está cheio." },
     { etapas: ["comer_fora"], faca: "Toque em “Salvar benefício”.", repare: "O bônus vale só nos horários tranquilos." },
-    { etapas: ["comer_fora_salvo"], faca: "Nos atalhos, toque em “Escanear o QR da mesa 7”, sem mudar o relógio.", repare: "Ele resolveu ir agora, na sexta 20h." },
+    { etapas: ["comer_fora_salvo"], faca: "Nos atalhos, toque em “Escanear o QR do salão”, sem mudar o relógio.", repare: "Ele resolveu ir agora, na sexta 20h." },
     { etapas: ["checkin"], faca: "Faça o check-in com a palavra do dia.", repare: "Veja em “Benefícios desta visita”: sem cortesia no pico." },
     { etapas: ["sucesso", "beneficio", "perfil"], faca: "Pronto! Escolha outro cenário nos bastidores.", repare: "Selo sim, cortesia não, e o 2 por 1 fica guardado para terça. Assim o convite não lota a cozinha no pico (78% dividem a cozinha com o delivery, segundo a Abrasel)." },
   ],

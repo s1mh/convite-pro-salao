@@ -6,7 +6,6 @@ import type { Campanha, ItemCardapio, Verificacao } from "@/lib/regras/tipos";
 import { db, ou } from "./supabase";
 
 export const RESTAURANTE_DEMO = "rest_nonna_rosa";
-export const MESA_DEMO = "mesa_nonna_rosa_07";
 export const TAXA_SERVICO = 0.99;
 
 export type Restaurante = {

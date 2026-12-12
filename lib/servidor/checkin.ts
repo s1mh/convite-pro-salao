@@ -1,15 +1,14 @@
-// Check-in no salão (6.5) com consentimento (6.7), pelas duas portas: QR da mesa ou botão
+// Check-in no salão (6.5) com consentimento (6.7), pelas duas portas: QR fixo do salão ou botão
 // "Check-in" (GPS). A decisão é da regra avaliarCheckin; aqui só buscamos os dados e gravamos.
 import "server-only";
 import { avaliarCheckin, validadeCartela, type EntradaCheckin, type Porta, type ResultadoCheckin } from "@/lib/regras/beneficios";
 import { avaliarConsentimento } from "@/lib/regras/consentimento";
 import { conferirPalavra } from "@/lib/regras/palavra";
-import { verificarTokenMesa } from "@/lib/regras/qr";
+import { verificarTokenQr } from "@/lib/regras/qr";
 import type { Falha } from "@/lib/demo/cenarios";
 import { conviteDeVolta } from "./convites";
 import {
   buscarCliente,
-  buscarMesa,
   buscarRestaurante,
   campanhaAtiva,
   visitanteDoCliente,
@@ -32,14 +31,13 @@ import { db, ou } from "./supabase";
 export const GPS_NO_SALAO_M = 35;
 export const GPS_LONGE_M = 450;
 
-export type PortaPedida = { tipo: "qr_mesa"; mesaId: string; token: string } | { tipo: "botao_app" };
+export type PortaPedida = { tipo: "qr_mesa"; token: string } | { tipo: "botao_app" };
 
 export type ContextoSalao = {
   cliente: Cliente;
   restaurante: Restaurante;
   campanha: CampanhaCompleta | null;
   convite: Convite | null; // convite salvo (ou só mostrado) nesta campanha
-  mesa: { id: string; numero: number } | null;
   entrada: Omit<EntradaCheckin, "palavra" | "consentiuRegistroVisita">;
   tentativas: number;
 };
@@ -60,12 +58,10 @@ export async function lerContextoSalao(e: {
   if (!cliente || !restaurante) return null;
 
   let porta: Porta;
-  let mesa: ContextoSalao["mesa"] = null;
   if (e.porta.tipo === "qr_mesa") {
-    const tokenValido = verificarTokenMesa(e.porta.mesaId, e.porta.token, process.env.QR_SECRET ?? "");
-    const m = tokenValido ? await buscarMesa(e.porta.mesaId) : null;
-    mesa = m && { id: m.id, numero: m.numero };
-    porta = { tipo: "qr_mesa", tokenValido, mesaDoRestaurante: m?.restaurant_id === restaurante.id };
+    // O QR é do restaurante: a assinatura só confere com o id deste restaurante.
+    const tokenValido = verificarTokenQr(restaurante.id, e.porta.token, process.env.QR_SECRET ?? "");
+    porta = { tipo: "qr_mesa", tokenValido, qrDoRestaurante: tokenValido };
   } else {
     porta = { tipo: "botao_app", distanciaM: e.falha === "gps_longe" ? GPS_LONGE_M : GPS_NO_SALAO_M };
   }
@@ -86,7 +82,6 @@ export async function lerContextoSalao(e: {
     restaurante,
     campanha,
     convite,
-    mesa,
     tentativas,
     entrada: {
       agora: e.agora,
@@ -153,7 +148,7 @@ export async function realizarCheckin(e: {
         restaurant_id: restaurante.id,
         campaign_id: campanha?.id ?? null,
         invite_id: convite && convite.status === "salvo" ? convite.id : null,
-        table_id: ctx.mesa?.id ?? null,
+        table_id: null, // o QR é do salão, não de uma mesa
         origem: entrada.porta.tipo,
         distancia_m: entrada.porta.tipo === "botao_app" ? entrada.porta.distanciaM : null,
         criado_em: e.agora.toISOString(),

@@ -8,7 +8,6 @@ type Props = {
   restaurante: string;
   nomeRestaurante: string;
   porta: "qr_mesa" | "botao_app";
-  mesa?: string;
   token?: string;
   usaPalavra: boolean;
   textoRegistro: string;
@@ -44,7 +43,6 @@ export function FormularioCheckin(p: Props) {
             onClick={(e) => e.stopPropagation()} className="w-full rounded-t-3xl bg-white px-5 pb-6 pt-3 text-tinta">
             <input type="hidden" name="restaurante" value={p.restaurante} />
             <input type="hidden" name="porta" value={p.porta} />
-            {p.mesa && <input type="hidden" name="mesa" value={p.mesa} />}
             {p.token && <input type="hidden" name="t" value={p.token} />}
             <span className="mx-auto block h-1 w-10 rounded-full bg-cinza-linha" />
             <p className="mt-4 text-center text-[17px] font-bold">Confirme seu check-in</p>

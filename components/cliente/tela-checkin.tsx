@@ -1,4 +1,4 @@
-// Tela 9: check-in no salão, pelas duas portas (QR fixo da mesa ou botão com GPS).
+// Tela 9: check-in no salão, pelas duas portas (QR fixo do salão ou botão com GPS).
 // Fundo escuro desfocado, cartela com os selos e o prêmio, os benefícios desta visita
 // (calculados pela própria regra 6.5) e "Fazer check-in".
 import { QrCode } from "lucide-react";
@@ -21,9 +21,9 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
   const falha = lerFalha(loja.get(COOKIE_FALHA)?.value);
   const ctx = await lerContextoSalao({ clienteId, restauranteId, porta, agora: momento, falha });
 
-  if (!ctx || (porta.tipo === "qr_mesa" && (!ctx.mesa || ctx.entrada.porta.tipo !== "qr_mesa" || !ctx.entrada.porta.mesaDoRestaurante))) {
+  if (!ctx || (porta.tipo === "qr_mesa" && (ctx.entrada.porta.tipo !== "qr_mesa" || !ctx.entrada.porta.qrDoRestaurante))) {
     return (
-      <Palco etapa="checkin" tela={{ numero: "9", nome: "Check-in" }} decisoes={[{ etiqueta: "QR 6.5", tom: "falha", texto: "Assinatura HMAC do QR não confere com a mesa: check-in recusado." }]}>
+      <Palco etapa="checkin" tela={{ numero: "9", nome: "Check-in" }} decisoes={[{ etiqueta: "QR 6.5", tom: "falha", texto: "Assinatura HMAC do QR não confere com este restaurante: check-in recusado." }]}>
         <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
           <QrCode size={40} className="text-cinza" />
           <p className="font-semibold">Este QR Code não é válido</p>
@@ -64,7 +64,7 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
       ? {
           etiqueta: "QR fixo 6.5",
           tom: "regra",
-          texto: `${cliente.primeiro_nome} escaneou o display da mesa ${ctx.mesa!.numero}. QR assinado (HMAC do id da mesa), impresso uma vez. Pelo QR, a presença já está provada.`,
+          texto: `${cliente.primeiro_nome} escaneou o QR do display, o mesmo em todas as mesas e no balcão. QR assinado (HMAC do id do restaurante), impresso uma vez. Pelo QR, a presença já está provada.`,
         }
       : {
           etiqueta: "GPS 6.5",
@@ -122,7 +122,7 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
               <Logo sigla={restaurante.logo_sigla} cor={restaurante.logo_cor} tamanho={32} />
               <div className="text-[13px] leading-tight">
                 <p className="font-semibold">{restaurante.nome}</p>
-                <p className="text-cinza">{ctx.mesa ? `Mesa ${ctx.mesa.numero}` : restaurante.endereco.split(" · ")[0]}</p>
+                <p className="text-cinza">{restaurante.endereco.split(" · ")[0]}</p>
               </div>
             </div>
             {campanha && (
@@ -174,7 +174,6 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
             restaurante={restaurante.id}
             nomeRestaurante={restaurante.nome}
             porta={porta.tipo}
-            mesa={porta.tipo === "qr_mesa" ? porta.mesaId : undefined}
             token={porta.tipo === "qr_mesa" ? porta.token : undefined}
             usaPalavra={restaurante.usa_palavra_do_dia}
             textoRegistro={TEXTOS_CONSENTIMENTO.registroVisita}

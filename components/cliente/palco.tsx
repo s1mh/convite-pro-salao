@@ -172,7 +172,7 @@ function Bastidores({
           </form>
           <form action={escanearQr}>
             <BotaoAtalho>
-              <QrCode size={14} className="text-zinc-500" /> Escanear o QR da mesa 7 (sem mudar o relógio)
+              <QrCode size={14} className="text-zinc-500" /> Escanear o QR do salão (sem mudar o relógio)
             </BotaoAtalho>
           </form>
           <Link href={`/app/comer-fora/${RESTAURANTE_DEMO}`} className="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 hover:bg-zinc-50">

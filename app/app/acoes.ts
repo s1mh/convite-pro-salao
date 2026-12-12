@@ -10,7 +10,7 @@ import { instanteLocal, proximaJanela } from "@/lib/regras/horario";
 import { caminhoCheckin } from "@/lib/regras/qr";
 import { realizarCheckin, type PortaPedida } from "@/lib/servidor/checkin";
 import { conviteDepoisDoPedido, salvarBeneficio } from "@/lib/servidor/convites";
-import { buscarItem, buscarRestaurante, campanhaAtiva, MESA_DEMO, RESTAURANTE_DEMO, TAXA_SERVICO } from "@/lib/servidor/dados";
+import { buscarItem, buscarRestaurante, campanhaAtiva, RESTAURANTE_DEMO, TAXA_SERVICO } from "@/lib/servidor/dados";
 import { proximo } from "@/lib/servidor/demo";
 import { mensagemLimite, permitido } from "@/lib/servidor/limite";
 import { agora, COOKIE_RELOGIO } from "@/lib/servidor/relogio";
@@ -68,7 +68,6 @@ export async function salvar(formData: FormData) {
 const esquemaCheckin = z.object({
   restaurante: z.string().min(1).max(60),
   porta: z.enum(["qr_mesa", "botao_app"]),
-  mesa: z.string().max(80).optional(),
   t: z.string().max(64).optional(),
   palavra: z.string().max(40).optional(),
   registro: z.literal("on").optional(),
@@ -84,7 +83,7 @@ export async function fazerCheckin(anterior: EstadoCheckin, formData: FormData):
   if (!(await permitido("checkin"))) return { erro: mensagemLimite("checkin"), motivo: "limite", vez };
   const loja = await cookies();
   const falha = lerFalha(loja.get(COOKIE_FALHA)?.value);
-  const porta: PortaPedida = d.data.porta === "qr_mesa" ? { tipo: "qr_mesa", mesaId: d.data.mesa ?? "", token: d.data.t ?? "" } : { tipo: "botao_app" };
+  const porta: PortaPedida = d.data.porta === "qr_mesa" ? { tipo: "qr_mesa", token: d.data.t ?? "" } : { tipo: "botao_app" };
   const r = await realizarCheckin({
     clienteId: await clienteDemo(),
     restauranteId: d.data.restaurante,
@@ -109,7 +108,7 @@ export async function fazerCheckin(anterior: EstadoCheckin, formData: FormData):
 // ---------- bastidores: cenários, relógio, atalhos e falhas ----------
 
 function inicioDoCenario(id: keyof typeof CENARIOS) {
-  return CENARIOS[id].comeca === "qr" ? caminhoCheckin(MESA_DEMO, process.env.QR_SECRET ?? "") : "/app";
+  return CENARIOS[id].comeca === "qr" ? caminhoCheckin(RESTAURANTE_DEMO, process.env.QR_SECRET ?? "") : "/app";
 }
 
 export async function escolherCenario(formData: FormData) {
@@ -137,16 +136,16 @@ export async function definirRelogio(formData: FormData) {
 }
 
 // "Ir ao salão": leva o relógio para o próximo horário tranquilo da campanha (ex.: terça 19h41)
-// e abre o QR da mesa 7, como se o cliente tivesse chegado e sentado.
+// e abre o QR do salão, como se o cliente tivesse chegado e sentado.
 export async function irAoSalao() {
   const [momento, campanha] = await Promise.all([agora(), campanhaAtiva(RESTAURANTE_DEMO, await idVisitante())]);
   const janela = campanha ? proximaJanela(new Date(momento.getTime() + 60 * 60 * 1000), campanha, REGRAS.convite.horizonteDias + 1) : null;
   if (janela) (await cookies()).set(COOKIE_RELOGIO, new Date(janela.inicio.getTime() + 41 * 60000).toISOString(), OPCOES);
-  redirect(caminhoCheckin(MESA_DEMO, process.env.QR_SECRET ?? ""));
+  redirect(caminhoCheckin(RESTAURANTE_DEMO, process.env.QR_SECRET ?? ""));
 }
 
 export async function escanearQr() {
-  redirect(caminhoCheckin(MESA_DEMO, process.env.QR_SECRET ?? ""));
+  redirect(caminhoCheckin(RESTAURANTE_DEMO, process.env.QR_SECRET ?? ""));
 }
 
 export async function ligarFalha(formData: FormData) {
@@ -159,7 +158,7 @@ export async function ligarFalha(formData: FormData) {
   }
   loja.set(COOKIE_FALHA, falha, { ...OPCOES, maxAge: 60 * 30 });
   // GPS: a falha só existe na porta do botão "Check-in" da página do restaurante.
-  redirect(falha === "gps_longe" ? `/app/comer-fora/${RESTAURANTE_DEMO}/checkin` : caminhoCheckin(MESA_DEMO, process.env.QR_SECRET ?? ""));
+  redirect(falha === "gps_longe" ? `/app/comer-fora/${RESTAURANTE_DEMO}/checkin` : caminhoCheckin(RESTAURANTE_DEMO, process.env.QR_SECRET ?? ""));
 }
 
 // "Recomeçar minha demo": apaga só as cópias deste visitante e volta ao começo do cenário.

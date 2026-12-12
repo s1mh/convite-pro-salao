@@ -241,7 +241,7 @@ export function simular(e: EntradaSimulacao) {
     const resultado = avaliarCheckin({
       agora: v.quando,
       restaurante: { usa_palavra_do_dia: false, raio_gps_m: REGRAS.checkin.raioGpsMetrosPadrao },
-      porta: { tipo: "qr_mesa", tokenValido: true, mesaDoRestaurante: true },
+      porta: { tipo: "qr_mesa", tokenValido: true, qrDoRestaurante: true },
       palavra: null,
       consentiuRegistroVisita: true,
       campanha,

@@ -5,7 +5,7 @@ import { REGRAS } from "@/lib/regras/config";
 import { validarCampanha, type CampanhaEditavel } from "@/lib/regras/campanha";
 import { distanciaKm } from "@/lib/regras/distancia";
 import type { Financeiro } from "@/lib/regras/tipos";
-import { buscarCardapio, buscarOcupacao, buscarRestaurante, RESTAURANTE_DEMO, type CampanhaCompleta, type Cliente, type Mesa, type Restaurante } from "./dados";
+import { buscarCardapio, buscarOcupacao, buscarRestaurante, RESTAURANTE_DEMO, type CampanhaCompleta, type Cliente, type Restaurante } from "./dados";
 import { db, ou } from "./supabase";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -134,6 +134,3 @@ export async function pratoMaisPedido(r: Restaurante, agora: Date) {
   return [...conta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
-export async function mesasDoRestaurante(restauranteId: string) {
-  return ou(await db().from("tables").select("id, restaurant_id, numero").eq("restaurant_id", restauranteId).order("numero"), "mesas") as Mesa[];
-}

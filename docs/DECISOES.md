@@ -328,3 +328,11 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 **Bastidores também no restaurante.** O portal do restaurante não é o app do cliente, mas a explicação do sistema (regra, IA, texto padrão) fica no painel lateral "Bastidores", como no cliente. O selo "Escrito pela IA" da v1 saiu da tela.
 
 **Limpeza:** saíram as telas da v1 (`app/_restaurante_v1`), o simulador e o painel de resultados da v1. A Etapa 14 refaz resultados, simulador e resumo semanal com as métricas da v2. O `lib/ia/resumo.ts` foi só ajustado para compilar.
+
+## 12/12/2026: um QR só por restaurante
+
+**O que mudou:** o display tinha um QR diferente por mesa (10 na Nonna Rosa). Agora é um QR só, o mesmo em todas as mesas e no balcão, e a tela de materiais mostra um display só, para imprimir quantas cópias quiser. O QR abre `/checkin/<restaurante>?t=<assinatura>`, e a assinatura HMAC é do id do restaurante.
+
+**Por quê** (observação do Samuel): o display é fixo e não muda com a campanha, então não faz sentido imprimir um diferente para cada mesa. É também como o kit do Comer Fora funciona: um QR do restaurante no display da mesa ou do balcão. Nenhuma regra usava o número da mesa: o QR só precisa provar que a pessoa está no salão, e a assinatura continua impedindo um QR montado para outro restaurante.
+
+**Consequências:** o check-in pelo QR não grava mais a mesa (`checkins.table_id` fica vazio). A tabela `tables` continua no banco por enquanto, usada só pelo simulador, que a Etapa 14 refaz. Os atalhos dos bastidores dizem "Escanear o QR do salão".

@@ -9,7 +9,7 @@ const sextaAs20 = em("2026-12-18T20:00:00-03:00");
 const lucas: EntradaCheckin = {
   agora: tercaAs1941,
   restaurante: { usa_palavra_do_dia: true, raio_gps_m: 300 },
-  porta: { tipo: "qr_mesa", tokenValido: true, mesaDoRestaurante: true },
+  porta: { tipo: "qr_mesa", tokenValido: true, qrDoRestaurante: true },
   palavra: { correta: true, tentativasHoje: 0 },
   consentiuRegistroVisita: true,
   campanha: campanhaNonna,
@@ -87,8 +87,8 @@ describe("6.5 falhas testáveis pelos bastidores", () => {
 
 describe("6.5 antifraude e limites", () => {
   it("QR inválido ou de outro restaurante não faz check-in", () => {
-    expect(avaliarCheckin({ ...lucas, porta: { tipo: "qr_mesa", tokenValido: false, mesaDoRestaurante: true } }).motivo).toBe("qr_invalido");
-    expect(avaliarCheckin({ ...lucas, porta: { tipo: "qr_mesa", tokenValido: true, mesaDoRestaurante: false } }).motivo).toBe("qr_de_outro_restaurante");
+    expect(avaliarCheckin({ ...lucas, porta: { tipo: "qr_mesa", tokenValido: false, qrDoRestaurante: true } }).motivo).toBe("qr_invalido");
+    expect(avaliarCheckin({ ...lucas, porta: { tipo: "qr_mesa", tokenValido: true, qrDoRestaurante: false } }).motivo).toBe("qr_de_outro_restaurante");
   });
   it("restaurante que não usa a palavra do dia não pede palavra", () => {
     expect(avaliarCheckin({ ...lucas, restaurante: { usa_palavra_do_dia: false, raio_gps_m: 300 }, palavra: null }).feito).toBe(true);

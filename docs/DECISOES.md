@@ -288,3 +288,23 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 - A cortesia do horário tranquilo vale para quem estiver no salão nesse horário, com ou sem convite (o 2 por 1 é que exige o convite de primeira visita).
 - O simulador usa o mesmo motor de check-in do produto, em ordem de data, para a cartela e os limites saírem certos.
 - O texto padrão do convite deixou de dizer "você pede daqui toda semana" e não usa artigo antes do prato ("Lasanha na mesa do salão"), porque o código não adivinha o gênero.
+
+## 12/12/2026: fluxo do cliente e bastidores (Etapa 12)
+
+**Rotas:** o cliente mora em `/app` (início, loja, item, sacola, pagamento, acompanhamento, Comer Fora, check-in, visita, atendente e perfil). O QR impresso continua em `/checkin/<mesa>?t=...`, porque o display já está "impresso". Saíram `/cliente` e `/demo` da v1. As telas do restaurante da v1 foram guardadas em `app/_restaurante_v1` (pasta privada, fora das rotas), porque não compilam com o banco novo; a Etapa 13 as refaz.
+
+**Uma cópia por cenário e por visitante.** Cada cenário (Lucas, Carla, Rafael, Bia e o pico) ganha uma cópia própria do cliente, com pedidos, check-ins, selos e usos. As datas andam em semanas inteiras até perto de hoje, para os dias da semana continuarem os mesmos (Lucas pede às sextas, Carla não vem há 3 semanas). Um testador não atrapalha o outro, e "Recomeçar minha demo" apaga só as cópias de quem clicou.
+
+**Relógio dos cenários:** Rafael começa no sábado às 13h10, já sentado na mesa 7, fora do horário tranquilo, para mostrar o selo sem bônus e o convite de volta. O cenário de pico põe o Lucas na sexta às 20h: ele ganha o selo, não ganha a cortesia e o 2 por 1 fica guardado para a terça (regra aprovada na Etapa 11).
+
+**As decisões ficam no banco.** O pedido guarda em `delivery_orders.decisao_convite` o resultado da regra 6.2 com cada condição. O check-in guarda em `checkins.decisao` o resultado da regra 6.5, a porta (QR ou GPS) e a falha simulada. Os bastidores leem dali, então o que aparece é o que o sistema decidiu na hora, não uma explicação montada depois.
+
+**Falhas da demo:** cada botão de falha (palavra errada, GPS longe, 2 por 1 já usado) vale para uma tentativa e depois se desliga sozinho. A palavra errada conta como tentativa de verdade, na tabela `limites`.
+
+**Convite de volta vai direto para a carteira.** Quem chega sem convite (QR já sentado) recebe o convite de volta já salvo, porque está no salão e não vai "tocar num cartão" de acompanhamento.
+
+**Texto do convite:** até a Etapa 13, o convite usa o texto padrão do código (7.3). Os bastidores dizem isso.
+
+**Cartela vencida:** se a cartela passou de 3 meses sem completar, ela é encerrada (marcamos `concluida_em`) e o próximo check-in abre uma nova.
+
+**Bastidores no celular:** a aba "Bastidores" fica presa na borda direita, no meio da tela, para não cobrir o cabeçalho nem a barra de botões.

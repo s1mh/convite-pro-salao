@@ -1,6 +1,6 @@
 // 6.2 Quem pode receber o convite depois do pedido, de que tipo, e quem vem primeiro.
 import { REGRAS } from "./config";
-import { proximaJanela } from "./horario";
+import { NOMES_DIAS, proximaJanela } from "./horario";
 import type { Campanha, TipoConvite, Verificacao } from "./tipos";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -94,7 +94,7 @@ export function verificarElegibilidade(e: EntradaElegibilidade) {
     {
       regra: "horario_proximo",
       ok: !!janela,
-      detalhe: janela ? `Próximo horário tranquilo em ${janela.data}` : `Nenhum horário da campanha nos próximos ${c.horizonteDias} dias`,
+      detalhe: janela ? `Próximo horário tranquilo: ${NOMES_DIAS[janela.dia]} ${janela.data.slice(8)}/${janela.data.slice(5, 7)}, ${e.campanha!.hora_inicio}h` : `Nenhum horário da campanha nos próximos ${c.horizonteDias} dias`,
     },
     {
       regra: "intervalo_convites",

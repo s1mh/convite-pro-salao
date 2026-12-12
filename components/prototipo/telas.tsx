@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { MapaFalso } from "@/components/app/pecas";
+import { MapaFalso } from "@/components/cliente/pecas";
 import { CANTINA, FOTOS, OFERTAS, PALAVRA_DO_DIA, PEDIDO, TEXTOS_IA, VISITA } from "./dados";
 
 // ---------- peças pequenas ----------

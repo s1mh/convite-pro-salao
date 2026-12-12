@@ -1,0 +1,188 @@
+// Tela 9: check-in no salão, pelas duas portas (QR fixo da mesa ou botão com GPS).
+// Fundo escuro desfocado, cartela com os selos e o prêmio, os benefícios desta visita
+// (calculados pela própria regra 6.5) e "Fazer check-in".
+import { QrCode } from "lucide-react";
+import { cookies } from "next/headers";
+import { COOKIE_FALHA, COOKIE_RECUSA, FALHAS, lerFalha } from "@/lib/demo/cenarios";
+import { TEXTOS_CONSENTIMENTO } from "@/lib/regras/consentimento";
+import { REGRAS } from "@/lib/regras/config";
+import { GPS_LONGE_M, GPS_NO_SALAO_M, lerContextoSalao, previaDaVisita, type PortaPedida } from "@/lib/servidor/checkin";
+import { buscarCardapio } from "@/lib/servidor/dados";
+import { agora } from "@/lib/servidor/relogio";
+import { clienteDemo } from "@/lib/servidor/visitante";
+import { FormularioCheckin } from "./formulario-checkin";
+import { Palco, type Decisao } from "./palco";
+import { Fechar, Foto, FundoEscuro, Logo, Pilula, Selos } from "./pecas";
+
+const NOMES = { dois_por_um: "2 por 1", cortesia: "Cortesia", premio: "Prêmio da cartela" };
+
+export async function TelaCheckin({ restauranteId, porta }: { restauranteId: string; porta: PortaPedida }) {
+  const [clienteId, momento, loja] = await Promise.all([clienteDemo(), agora(), cookies()]);
+  const falha = lerFalha(loja.get(COOKIE_FALHA)?.value);
+  const ctx = await lerContextoSalao({ clienteId, restauranteId, porta, agora: momento, falha });
+
+  if (!ctx || (porta.tipo === "qr_mesa" && (!ctx.mesa || ctx.entrada.porta.tipo !== "qr_mesa" || !ctx.entrada.porta.mesaDoRestaurante))) {
+    return (
+      <Palco etapa="checkin" tela={{ numero: "9", nome: "Check-in" }} decisoes={[{ etiqueta: "QR 6.5", tom: "falha", texto: "Assinatura HMAC do QR não confere com a mesa: check-in recusado." }]}>
+        <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
+          <QrCode size={40} className="text-cinza" />
+          <p className="font-semibold">Este QR Code não é válido</p>
+          <p className="text-sm text-cinza">Peça ajuda ao atendente do restaurante.</p>
+        </div>
+      </Palco>
+    );
+  }
+
+  const { restaurante, campanha, cliente } = ctx;
+  const cardapio = await buscarCardapio(restaurante.id);
+  const nome = (id: string | null) => cardapio.find((i) => i.id === id)?.nome ?? "";
+  const premio = campanha ? cardapio.find((i) => i.id === campanha.premio_item) : null;
+  const previa = previaDaVisita(ctx);
+  const total = ctx.entrada.cartelaAberta?.necessarios ?? campanha?.selos_cartela ?? 5;
+  const selos = previa.cartela && !previa.cartela.nova ? previa.cartela.selosAntes : 0;
+  const recusa = (() => {
+    try {
+      return JSON.parse(loja.get(COOKIE_RECUSA)?.value ?? "null") as { motivo: string; erro: string; falha: string | null } | null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const itemDo = (b: keyof typeof NOMES) =>
+    b === "dois_por_um" ? nome(campanha?.item_2por1 ?? null) : b === "cortesia" ? `${nome(campanha?.bonus_item ?? null)} na compra de um prato` : nome(campanha?.premio_item ?? null);
+
+  const decisoes: Decisao[] = [];
+  if (falha) decisoes.push({ etiqueta: "Falha ligada", tom: "falha", texto: `${FALHAS[falha]}: vale para a próxima tentativa.` });
+  if (recusa)
+    decisoes.push({
+      etiqueta: "Última tentativa",
+      tom: "falha",
+      texto: `Recusada pela regra 6.5 (${recusa.motivo.replaceAll("_", " ")}): “${recusa.erro}”${recusa.falha ? " (falha simulada)" : ""}`,
+    });
+  decisoes.push(
+    ctx.entrada.porta.tipo === "qr_mesa"
+      ? {
+          etiqueta: "QR fixo 6.5",
+          tom: "regra",
+          texto: `${cliente.primeiro_nome} escaneou o display da mesa ${ctx.mesa!.numero}. QR assinado (HMAC do id da mesa), impresso uma vez. Pelo QR, a presença já está provada.`,
+        }
+      : {
+          etiqueta: "GPS 6.5",
+          tom: "regra",
+          texto: `Check-in pelo botão: o app confere a distância. GPS simulado a ${falha === "gps_longe" ? GPS_LONGE_M : GPS_NO_SALAO_M} m (máximo ${restaurante.raio_gps_m} m).`,
+        },
+  );
+  if (restaurante.usa_palavra_do_dia)
+    decisoes.push({
+      etiqueta: "Palavra do dia",
+      tom: "regra",
+      texto: `Ligada neste restaurante (adesão opcional). Aceita maiúsculas e sem acento. Tentativas erradas hoje: ${ctx.tentativas} de ${REGRAS.checkin.tentativasPalavraPorDia}. A palavra está nos atalhos abaixo.`,
+    });
+  decisoes.push({
+    etiqueta: "Prévia da visita",
+    tom: "regra",
+    texto: (
+      <>
+        {previa.emHorarioOcioso ? "Horário tranquilo: bônus valendo." : "Fora dos horários do convite: sem bônus."}{" "}
+        {ctx.entrada.beneficioSalvo
+          ? `Benefício salvo: ${ctx.entrada.beneficioSalvo.tipo === "primeira_visita" ? "primeira visita" : "volta"}.`
+          : "Sem benefício salvo (chegou sem convite): não gasta o 2 por 1."}
+        <ul className="mt-1 space-y-0.5">
+          {previa.beneficios.map((b) => (
+            <li key={b}>✓ {NOMES[b]}</li>
+          ))}
+          <li>✓ {previa.selos} selo(s)</li>
+          {previa.avisos.map((a) => (
+            <li key={a} className="text-zinc-500">
+              – {a}
+            </li>
+          ))}
+        </ul>
+      </>
+    ),
+  });
+  decisoes.push({
+    etiqueta: "LGPD 6.7",
+    tom: "regra",
+    texto: "Dois consentimentos separados, nenhum marcado; o benefício não depende do segundo. Melhoria nossa: o fluxo real não mostra consentimento. Sem CPF, como no app real para restaurante independente.",
+  });
+
+  return (
+    <Palco etapa="checkin" tela={{ numero: "9", nome: "Check-in no salão" }} decisoes={decisoes} escuro>
+      <FundoEscuro foto={restaurante.foto_capa}>
+        <div className="flex min-h-[760px] flex-col items-center px-5 pb-8 pt-4 sm:pt-12">
+          <Fechar href={`/app/comer-fora/${restaurante.id}`} />
+          <p className="mt-6 text-center text-[15px] font-semibold leading-snug">
+            Faça o check-in
+            <br />e junte selos para ganhar!
+          </p>
+
+          <div className="mt-6 w-full rounded-2xl bg-white p-4 text-tinta">
+            <div className="flex items-center gap-2">
+              <Logo sigla={restaurante.logo_sigla} cor={restaurante.logo_cor} tamanho={32} />
+              <div className="text-[13px] leading-tight">
+                <p className="font-semibold">{restaurante.nome}</p>
+                <p className="text-cinza">{ctx.mesa ? `Mesa ${ctx.mesa.numero}` : restaurante.endereco.split(" · ")[0]}</p>
+              </div>
+            </div>
+            {campanha && (
+              <>
+                <div className="mt-4">
+                  <Selos total={total} preenchidos={selos} sigla={restaurante.logo_sigla} cor={restaurante.logo_cor} />
+                </div>
+                <div className="mt-4 border-t border-cinza-linha pt-3">
+                  <p className="text-[13px] font-semibold">Recompensas</p>
+                  <div className="mt-2 flex gap-3">
+                    <Foto src={premio?.foto ?? null} largura={48} className="h-12 w-12 shrink-0 rounded-md" />
+                    <div className="text-xs leading-snug">
+                      <p className="font-semibold">
+                        Junte {total} selos e ganhe {premio?.nome.toLowerCase()}
+                      </p>
+                      <div className="mt-1 flex gap-1">
+                        <Pilula>Próxima recompensa</Pilula>
+                        <Pilula>Faltam {total - selos} selos</Pilula>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 border-t border-cinza-linha pt-3">
+                  <p className="text-[13px] font-semibold">Benefícios desta visita</p>
+                  {previa.beneficios.length ? (
+                    <ul className="mt-1 space-y-0.5 text-xs text-cinza">
+                      {previa.beneficios.map((b) => (
+                        <li key={b}>
+                          <b className="text-tinta">{NOMES[b]}</b> · {itemDo(b)}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-xs text-cinza">
+                      {previa.selos > 0 ? `${previa.selos === 2 ? "2 selos" : "1 selo"} na cartela` : "Sem benefícios agora"}
+                    </p>
+                  )}
+                  {previa.avisos.filter((a) => !a.startsWith("Você já ganhou")).map((a) => (
+                    <p key={a} className="mt-1 text-[11px] leading-snug text-cinza">
+                      {a}
+                    </p>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          <FormularioCheckin
+            restaurante={restaurante.id}
+            nomeRestaurante={restaurante.nome}
+            porta={porta.tipo}
+            mesa={porta.tipo === "qr_mesa" ? porta.mesaId : undefined}
+            token={porta.tipo === "qr_mesa" ? porta.token : undefined}
+            usaPalavra={restaurante.usa_palavra_do_dia}
+            textoRegistro={TEXTOS_CONSENTIMENTO.registroVisita}
+            textoMarketing={TEXTOS_CONSENTIMENTO.marketing}
+          />
+          <p className="mt-4 text-xs text-white/80">Ver detalhes e regras</p>
+        </div>
+      </FundoEscuro>
+    </Palco>
+  );
+}

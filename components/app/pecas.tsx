@@ -1,13 +1,22 @@
+import Image from "next/image";
 // Peças visuais pequenas das telas do cliente, no estilo da direção E.
-import { ArrowLeft, Heart, Pizza } from "lucide-react";
+import { ArrowLeft, Heart } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 // Lugar da foto do restaurante: cor chapada, sem gradiente. Sem fotos reais.
-export function Foto({ className = "", icone = 28 }: { className?: string; icone?: number }) {
+// Fotos de banco de imagens (Unsplash, licença livre), servidas pelo próprio Unsplash.
+// Nenhuma foto de restaurante real nem marca: só comida e um salão genérico.
+export const FOTOS = {
+  pizza: "https://images.unsplash.com/photo-1680405620826-83b0f0f61b28",
+  mesa: "https://images.unsplash.com/photo-1600628421066-f6bda6a7b976",
+  salao: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4",
+} as const;
+
+export function Foto({ className = "", tipo = "pizza", largura = 160 }: { className?: string; tipo?: keyof typeof FOTOS; largura?: number }) {
   return (
-    <div className={`flex items-center justify-center bg-[#e8ddd2] text-[#b59f8a] ${className}`}>
-      <Pizza size={icone} strokeWidth={1.4} />
+    <div className={`relative overflow-hidden bg-[#e8ddd2] ${className}`}>
+      <Image src={`${FOTOS[tipo]}?w=${largura * 2}&q=70&auto=format&fit=crop`} alt="" fill sizes={`${largura}px`} className="object-cover" unoptimized />
     </div>
   );
 }

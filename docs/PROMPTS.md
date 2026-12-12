@@ -2,16 +2,43 @@
 
 Histórico de cada versão dos prompts: o que mudou e por qual motivo. Os arquivos dos prompts ficam em `prompts/`, com a versão no nome (por exemplo, `prompts/diagnostico.v1.md`).
 
-| Função | Arquivo atual | Versão |
-| --- | --- | --- |
-| Diagnóstico e campanha sugerida | (Etapa 5) | — |
-| Materiais do salão | (Etapa 5) | — |
-| Mensagem personalizada do convite | (Etapa 5) | — |
-| Resumo semanal | (Etapa 5) | — |
+| Função | Arquivo atual | Versão | Código |
+| --- | --- | --- | --- |
+| Diagnóstico e campanha sugerida | `prompts/diagnostico.v1.md` | v1 | `lib/ia/diagnostico.ts` |
+| Materiais do salão | `prompts/materiais.v1.md` | v1 | `lib/ia/materiais.ts` |
+| Mensagem personalizada do convite | `prompts/convite.v1.md` | v1 | `lib/ia/convite.ts` |
+| Resumo semanal | `prompts/resumo.v1.md` | v1 | `lib/ia/resumo.ts` |
+
+Como toda chamada funciona (`lib/ia/executar.ts`):
+
+1. Monta a mensagem com o modelo do arquivo `.md` e os dados já calculados pelo código.
+2. Lê o JSON da resposta e valida com zod.
+3. Confere o conteúdo: números, dias e horários precisam bater com os dados (`lib/ia/conferir.ts`).
+4. Se algo falhar, tenta uma vez de novo, mandando para a IA a lista do que estava errado.
+5. Se falhar de novo, usa o texto padrão.
+6. Grava tudo em `ai_logs`: tipo, versão do prompt, entrada, saída, se foi válida e se usou o padrão.
 
 ## Histórico
 
-Ainda não há prompts implementados. A versão 1 de cada um, como está na seção 7 do CLAUDE.md, será registrada aqui na Etapa 5.
+### Diagnóstico v1 (12/12/2026)
+O que mudou: primeira versão. O prompt de sistema é o da seção 7.1 do CLAUDE.md, sem mudanças.
+Proteções no código: dias e horários precisam ser válidos; cada faixa citada precisa ser ociosa de verdade e com a ocupação real (diferença máxima de 5 pontos); nenhuma hora de pico; a explicação tem no máximo 3 frases e só cita números dos dados; o desconto passa por `ajustarSugestao` e a tela mostra o ajuste.
+Como foi testado: testes de `conferir`; sem chave, o fluxo inteiro roda com o texto padrão e grava `usou_fallback` no log.
+
+### Materiais v1 (12/12/2026)
+O que mudou: primeira versão. Prompt de sistema da seção 7.2 do CLAUDE.md, sem mudanças.
+Proteções no código: limites de tamanho (120, 3 frases, 280); qualquer valor, porcentagem, dia, horário ou promoção fora da campanha descarta o texto; hashtag descarta o texto.
+Como foi testado: testes de `conferir` com textos inventados (R$ 20, "sexta", "2 por 1", "chope grátis") sendo bloqueados.
+
+### Convite v1 (12/12/2026)
+O que mudou: primeira versão. Prompt de sistema da seção 7.3 do CLAUDE.md, sem mudanças.
+Proteções no código: título até 50 e texto até 160 caracteres; números, dias e horários conferidos; palavras de pressão descartam o texto. Gerado uma vez por cliente e campanha e reaproveitado.
+Como foi testado: testes de `conferir`; na tela, o convite aparece com o texto padrão quando a IA está fora.
+
+### Resumo semanal v1 (12/12/2026)
+O que mudou: primeira versão. O CLAUDE.md não traz o texto deste prompt, então ele foi escrito seguindo a regra da seção 7.4: a IA não calcula nada.
+Proteções no código: no máximo 4 frases; só pode citar números que recebeu (e os da campanha).
+Como foi testado: testes de `conferirNumeros`; sem chave, o botão mostra o resumo padrão.
 
 Modelo de registro:
 

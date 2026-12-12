@@ -138,3 +138,24 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - **`ticket_reais` do uso é estimado pelo ticket médio do salão**, porque o protótipo não tem a conta real do restaurante.
 - **O texto do convite ainda é o texto padrão** (seção 7.3). A IA entra na Etapa 5, com esse texto como fallback.
 - **Cliente do Supabase sem tipos gerados do esquema:** cada consulta em `lib/servidor/dados.ts` declara o tipo que devolve.
+
+## 12/12/2026: Etapa 5, telas do restaurante e IA
+
+**Decisões do Samuel:**
+- **IA pelo Vercel AI Gateway, e não direto pela API da Anthropic** (mudança na stack da seção 5). O código continua usando o SDK oficial da Anthropic, só troca o endereço e a chave. Vantagens: uma chave só, no mesmo painel do deploy, e na Vercel ele pode usar o token do próprio projeto. Variáveis novas: `AI_GATEWAY_API_KEY` e `AI_MODEL` (padrão `anthropic/claude-sonnet-5.5`), no lugar de `ANTHROPIC_API_KEY` e `ANTHROPIC_MODEL`.
+- **Só uma campanha ativa por restaurante:** aprovar uma nova pausa a anterior.
+- **Fotos de banco de imagens (Unsplash, licença livre)** no lugar dos blocos de cor. Só comida e um salão genérico, sem letreiro, marca ou restaurante real. As fotos são servidas pelo próprio Unsplash, como a licença pede.
+
+**Decisões de implementação:**
+- **Mesmo padrão nas 4 funções de IA:** JSON validado com zod, depois uma conferência de conteúdo (números, dias, horários, tamanho). Se falhar, uma nova tentativa mandando os erros de volta para a IA. Se falhar de novo, texto padrão. Toda chamada vai para `ai_logs` com a versão do prompt, se foi válida, se usou o padrão e o motivo do erro.
+- **Na tela, um selo mostra se o texto veio da IA ou é o texto padrão.** Na demo, fica claro quando a IA está fora.
+- **Os prompts ficam em `prompts/<função>.v1.md`** e são lidos em tempo de execução. O `next.config.ts` inclui essa pasta no deploy.
+- **Diagnóstico sem IA (texto padrão):** pega as faixas vazias de pelo menos 2h, dando preferência ao jantar (18h às 22h); escolhe a mais vazia, corta em 2h e repete em todos os dias em que ela também é ociosa. Desconto de 75% do teto, ajustado pela margem; 21 dias; 10 convites por dia.
+- **O que a IA sugere passa pelo mesmo validador da tela.** Desconto acima do permitido é ajustado e a tela mostra o ajuste. Faixa que não é ociosa de verdade, ou ocupação diferente da real, faz a resposta ser descartada.
+- **Materiais:** qualquer valor em reais, porcentagem, horário, dia ou promoção (grátis, 2 por 1, brinde) que não seja da campanha faz o texto ser descartado. Hashtag também.
+- **Convite:** a mensagem é gerada uma vez por cliente, campanha e origem, e reaproveitada (cache no próprio banco). Além das regras de números, palavras de pressão ("corra", "última chance") fazem o texto ser descartado.
+- **Resumo semanal:** a IA só pode citar números que recebeu prontos. Qualquer outro número descarta o texto.
+- **Esforço baixo (`effort: low`)** nas chamadas: são textos curtos e a tela precisa responder rápido.
+- **Se a IA recusar o pedido, usamos o texto padrão.** Não há troca automática de modelo.
+- **O quadro de regras do copiloto roda a mesma função (`validarCampanha`) na tela e no servidor.** A tela confere enquanto a Dona Márcia edita, e o servidor confere de novo antes de gravar.
+- **QR das mesas:** fixo e assinado com `QR_SECRET` (o mesmo da Etapa 4), em SVG gerado no servidor, pronto para imprimir.

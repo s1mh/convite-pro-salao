@@ -11,7 +11,7 @@ export function CartaoConvite({ id, titulo, texto }: { id: string; titulo: strin
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm">
       <div className="flex items-start gap-3">
-        <Foto className="h-16 w-16 shrink-0 rounded-xl" />
+        <Foto className="h-16 w-16 shrink-0 rounded-xl" tipo="mesa" largura={64} />
         <div className="min-w-0">
           <SoNoComerFora />
           <p className="mt-1.5 font-semibold leading-snug">{titulo}</p>

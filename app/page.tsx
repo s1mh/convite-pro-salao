@@ -15,9 +15,9 @@ export default function Inicio() {
         <Link href="/cliente" className="rounded-lg bg-vermelho px-5 py-3 text-center font-medium text-white">
           Sou cliente
         </Link>
-        <span className="rounded-lg bg-cinza-claro px-5 py-3 text-center font-medium text-cinza" title="Etapa 5">
-          Sou restaurante (em breve)
-        </span>
+        <Link href="/restaurante" className="rounded-lg border border-tinta px-5 py-3 text-center font-medium">
+          Sou restaurante
+        </Link>
         <span className="rounded-lg bg-cinza-claro px-5 py-3 text-center font-medium text-cinza" title="Etapa 6">
           Modo demo (em breve)
         </span>

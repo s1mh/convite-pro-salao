@@ -53,7 +53,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Palco>
       <div className="relative">
-        <Foto className="h-40 w-full" icone={44} />
+        <Foto className="h-40 w-full" tipo="salao" largura={400} />
         <div className="absolute inset-x-4 top-4 flex justify-between text-tinta sm:top-12">
           <Link href={convite.delivery_order_id ? `/cliente/pedido/${convite.delivery_order_id}` : "/cliente/convites"} aria-label="Voltar" className="flex h-9 w-9 items-center justify-center rounded-full bg-white">
             ←
@@ -72,7 +72,7 @@ async function Detalhe({ params }: { params: Promise<{ id: string }> }) {
         <p className="mt-5 font-semibold">Benefício pra você</p>
         <div className="mt-2 rounded-2xl border border-cinza-linha p-3">
           <div className="flex gap-3">
-            <Foto className="h-14 w-14 shrink-0 rounded-lg" icone={20} />
+            <Foto className="h-14 w-14 shrink-0 rounded-lg" largura={56} />
             <div>
               <SoNoComerFora />
               <p className="mt-1 text-sm font-semibold">{reais(campanha.desconto_reais)} de desconto no salão</p>

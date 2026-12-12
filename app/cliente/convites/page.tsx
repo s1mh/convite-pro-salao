@@ -53,7 +53,7 @@ async function Lista() {
           const e = estado(c, momento);
           return (
             <Link key={c.id} href={`/cliente/convite/${c.id}`} className="flex items-center gap-3 rounded-2xl border border-cinza-linha p-3">
-              <Foto className="h-14 w-14 shrink-0 rounded-lg" icone={20} />
+              <Foto className="h-14 w-14 shrink-0 rounded-lg" largura={56} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-sm font-semibold">{restaurante.nome}</p>

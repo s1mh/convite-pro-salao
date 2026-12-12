@@ -6,7 +6,8 @@ import { verificarConviteQrMesa, verificarElegibilidade } from "@/lib/regras/ele
 import { REGRAS } from "@/lib/regras/config";
 import { fimDaValidade } from "@/lib/regras/horario";
 import type { Campanha } from "@/lib/regras/tipos";
-import { textoPadraoConvite } from "@/lib/textos/convite";
+import { escreverConvite } from "@/lib/ia/convite";
+import { pratoFavorito } from "./restaurante";
 import {
   buscarCliente,
   buscarPedido,
@@ -24,7 +25,7 @@ import { db, ou } from "./supabase";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
-async function gravarConvite(dados: {
+type DadosGravacao = {
   campanha: Campanha;
   cliente: Cliente;
   restaurante: Restaurante;
@@ -32,20 +33,44 @@ async function gravarConvite(dados: {
   pedidoId: string | null;
   pedidos60: number;
   agora: Date;
-}) {
-  const { campanha, cliente, restaurante, agora } = dados;
-  const texto = textoPadraoConvite(
+};
+
+// Texto do convite (7.3): escrito pela IA uma vez por cliente, campanha e origem,
+// e reaproveitado depois (cache), para a tela não esperar a IA de novo.
+async function textoDoConvite(d: DadosGravacao) {
+  const anterior = ou(
+    await db()
+      .from("invites")
+      .select("titulo, texto")
+      .eq("customer_id", d.cliente.id)
+      .eq("campaign_id", d.campanha.id)
+      .eq("origem", d.origem)
+      .order("mostrado_em", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    "texto em cache",
+  ) as { titulo: string; texto: string } | null;
+  if (anterior) return anterior;
+
+  return escreverConvite(
     {
-      primeiroNome: cliente.primeiro_nome,
-      pedidosUltimos60Dias: dados.pedidos60,
-      distanciaKm: distanciaKm(cliente, restaurante),
-      dias: campanha.dias,
-      horaInicio: campanha.hora_inicio,
-      horaFim: campanha.hora_fim,
-      desconto: campanha.desconto_reais,
+      primeiroNome: d.cliente.primeiro_nome,
+      pedidosUltimos60Dias: d.pedidos60,
+      distanciaKm: distanciaKm(d.cliente, d.restaurante),
+      dias: d.campanha.dias,
+      horaInicio: d.campanha.hora_inicio,
+      horaFim: d.campanha.hora_fim,
+      desconto: d.campanha.desconto_reais,
+      restaurante: d.restaurante.nome,
+      pratoFavorito: await pratoFavorito(d.cliente.id, d.restaurante.id),
     },
-    dados.origem,
+    d.origem,
   );
+}
+
+async function gravarConvite(dados: DadosGravacao) {
+  const { campanha, cliente, agora } = dados;
+  const texto = await textoDoConvite(dados);
   return ou(
     await db()
       .from("invites")

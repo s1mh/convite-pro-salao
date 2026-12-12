@@ -92,7 +92,7 @@ function Resultado({ r }: { r: Extract<RespostaCheckin, { ok: true }> }) {
       {r.conviteDeVolta && (
         <div className="rounded-2xl border border-cinza-linha p-4">
           <div className="flex items-start gap-3">
-            <Foto className="h-14 w-14 shrink-0 rounded-xl" icone={20} />
+            <Foto className="h-14 w-14 shrink-0 rounded-xl" largura={56} />
             <div>
               <SoNoComerFora />
               <p className="mt-1 font-semibold leading-snug">{r.conviteDeVolta.titulo}</p>

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { faixaHoras, listaDias, reais } from "@/lib/formato";
 import type { Campanha } from "@/lib/regras/tipos";
 import type { Restaurante } from "@/lib/servidor/dados";
-import { conferirTexto, contarFrases } from "./conferir";
+import { conferirTexto, contarFrases, usaDiaRelativo } from "./conferir";
 import { chamarIA } from "./executar";
 
 export const VERSAO_MATERIAIS = "v1";
@@ -41,6 +41,9 @@ export async function gerarMateriais(r: Restaurante, c: Campanha): Promise<Mater
       ...conferirTexto(m.post, dados).map((p) => `post: ${p}`),
       ...(contarFrases(m.roteiro_garcom) > 3 ? ["roteiro_garcom: mais de 3 frases"] : []),
       ...(/#\w/.test(m.post) ? ["post: não use hashtags"] : []),
+      ...(["display_mesa", "roteiro_garcom", "post"] as const)
+        .filter((k) => usaDiaRelativo(m[k]))
+        .map((k) => `${k}: não use "hoje" ou "amanhã"; o material é usado em qualquer dia, cite só os dias da campanha`),
     ],
     padrao: () => materiaisPadrao(r, c),
   });

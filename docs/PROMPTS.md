@@ -20,6 +20,9 @@ Como toda chamada funciona (`lib/ia/executar.ts`):
 
 ## Histórico
 
+### Primeiro teste com a IA de verdade (12/12/2026)
+Modelo `anthropic/claude-sonnet-5.5` pelo Vercel AI Gateway, com `effort: low`. As quatro funções passaram na validação de primeira. Cada chamada levou poucos segundos. O diagnóstico sugeriu segunda a quarta, das 18h às 22h, com R$ 15, e a conta da margem estava certa (R$ 68 − R$ 30 − R$ 15 = R$ 23, cerca de 34%).
+
 ### Diagnóstico v1 (12/12/2026)
 O que mudou: primeira versão. O prompt de sistema é o da seção 7.1 do CLAUDE.md, sem mudanças.
 Proteções no código: dias e horários precisam ser válidos; cada faixa citada precisa ser ociosa de verdade e com a ocupação real (diferença máxima de 5 pontos); nenhuma hora de pico; a explicação tem no máximo 3 frases e só cita números dos dados; o desconto passa por `ajustarSugestao` e a tela mostra o ajuste.
@@ -34,6 +37,11 @@ Como foi testado: testes de `conferir` com textos inventados (R$ 20, "sexta", "2
 O que mudou: primeira versão. Prompt de sistema da seção 7.3 do CLAUDE.md, sem mudanças.
 Proteções no código: título até 50 e texto até 160 caracteres; números, dias e horários conferidos; palavras de pressão descartam o texto. Gerado uma vez por cliente e campanha e reaproveitado.
 Como foi testado: testes de `conferir`; na tela, o convite aparece com o texto padrão quando a IA está fora.
+
+### Materiais v1, conferência nova (12/12/2026)
+O que mudou: o prompt continua o mesmo; a conferência no código passou a recusar "hoje" e "amanhã" nos três textos.
+Por quê: no primeiro teste com a IA de verdade, o roteiro do garçom começava com "Hoje você tem R$ 15 de desconto". O garçom usa o roteiro em qualquer dia, e numa sexta isso seria mentira.
+Como foi testado: teste automático de `usaDiaRelativo`; gerando de novo, a IA escreveu "Às terças e quartas, das 18h às 20h".
 
 ### Resumo semanal v1 (12/12/2026)
 O que mudou: primeira versão. O CLAUDE.md não traz o texto deste prompt, então ele foi escrito seguindo a regra da seção 7.4: a IA não calcula nada.

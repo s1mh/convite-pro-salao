@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conferirNumeros, conferirTexto, contarFrases, diaPorNome } from "./conferir";
+import { conferirNumeros, conferirTexto, contarFrases, diaPorNome, usaDiaRelativo } from "./conferir";
 
 const campanha = { desconto: 15, dias: [2, 3], horaInicio: 18, horaFim: 20, distanciaKm: 1.2 };
 
@@ -42,6 +42,14 @@ describe("conferirNumeros (resumo semanal)", () => {
   });
   it("bloqueia número inventado", () => {
     expect(conferirNumeros("Foram 50 convites", dados)).toEqual(["O número 50 não está nos dados"]);
+  });
+});
+
+describe("usaDiaRelativo (materiais)", () => {
+  it("bloqueia hoje e amanhã, mas não palavras parecidas", () => {
+    expect(usaDiaRelativo("Oi! Hoje você tem R$ 15 de desconto")).toBe(true);
+    expect(usaDiaRelativo("Volte amanhã")).toBe(true);
+    expect(usaDiaRelativo("Segunda, terça e quarta, das 18h às 22h")).toBe(false);
   });
 });
 

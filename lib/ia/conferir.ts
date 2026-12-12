@@ -86,3 +86,8 @@ export function conferirNumeros(texto: string, permitidos: number[]) {
 export function contarFrases(texto: string) {
   return texto.split(/[.!?]+(?:\s|$)/).filter((f) => f.trim().length > 0).length;
 }
+
+// Materiais ficam no salão todos os dias: "hoje" ou "amanhã" viraria mentira fora dos dias da campanha.
+export function usaDiaRelativo(texto: string) {
+  return /(^|[^\p{L}])(hoje|amanh[ãa]|hj)(?![\p{L}])/iu.test(texto);
+}

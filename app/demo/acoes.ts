@@ -4,16 +4,16 @@
 import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { mensagemLimite, permitido } from "@/lib/servidor/limite";
-import { agora, COOKIE_RELOGIO } from "@/lib/servidor/relogio";
+import { COOKIE_RELOGIO } from "@/lib/servidor/relogio";
 import { resetarDados, simularQuatroSemanas } from "@/lib/servidor/simulacao";
 
 type Resposta = { ok: true; mensagem: string } | { ok: false; mensagem: string };
 
-// Simula as 4 semanas que terminam na hora da demo (a do relógio, se ele estiver ligado),
-// a mesma hora que o painel usa para calcular os resultados.
+// Simula as 4 semanas que terminam agora (hora real). O painel de resultados também usa
+// a hora real: o relógio da demo serve para testar o check-in, não para mover os resultados.
 export async function simularDemo(): Promise<Resposta> {
   if (!(await permitido("simular"))) return { ok: false, mensagem: mensagemLimite("simular") };
-  const r = await simularQuatroSemanas(await agora());
+  const r = await simularQuatroSemanas(new Date());
   refresh();
   return { ok: true, mensagem: `Pronto: ${r.campanhas} campanhas, ${r.convites} convites, ${r.checkins} check-ins e ${r.usos} descontos simulados.` };
 }

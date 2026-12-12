@@ -181,3 +181,17 @@ Registro das decisões importantes do projeto: data, o que foi decidido e por qu
 - **O resumo semanal agora recebe os números do painel novo** (visitas a mais, teste x controle, delivery, custo) e o prompt passou para a v2.
 - **O simulador usa a hora do relógio da demo**, a mesma que o painel usa.
 - **"Resetar dados" faz o mesmo que o `npm run seed`** e volta o relógio para a hora real.
+
+## 13/12/2026: Etapa 7, revisão e publicação
+
+**Decisões do Samuel:**
+- **Um Lucas por visitante.** No link público, todos usariam o mesmo Lucas, e a regra de "um convite a cada 7 dias" bloquearia o convite de quem chegasse depois do primeiro avaliador. Agora o `proxy.ts` dá um id a cada visitante (cookie) e, na primeira visita, o servidor cria uma cópia do Lucas com o mesmo histórico de pedidos, movido para terminar 5 dias antes. As cópias (`cli_v_…`) ficam fora da simulação, do painel de resultados e da contagem de clientes próximos do copiloto.
+- **"Simular 4 semanas" e "Resetar dados" ficam abertos, com limite.** Resetar também roda a simulação de novo, para o painel nunca ficar vazio.
+- **Repositório público no GitHub, no estilo do north**, publicado na Vercel. Os commits usam o e-mail anônimo do GitHub, não o pessoal.
+
+**Decisões de implementação:**
+- **Limite de chamadas guardado no banco** (tabela `limites` e função `consumir_limite`, atômica), porque na Vercel cada pedido pode cair num servidor diferente. Conta por visitante, por IP e no total, com os números em `REGRAS.limites`. Acima do limite, a IA usa o texto padrão e registra o motivo no `ai_logs`; pedido, simular e resetar mostram um aviso. Se o contador falhar, o produto segue sem limite, em vez de parar.
+- **Atalhos da demo para quem nunca viu o produto:** roteiro de teste na tela inicial; no convite salvo, "Demo: ir ao salão no próximo horário tranquilo" (leva o relógio para a próxima janela da campanha e abre o QR da mesa 7); depois do check-in, atalho para o painel da Dona Márcia.
+- **Resultados e simulação sempre na hora real.** O relógio da demo vale para o check-in e o painel do dia, mas, se movesse os resultados, um avaliador que testou "terça 19h" veria números distorcidos.
+- **Restaurante no celular:** o menu lateral vira uma barra no topo. A tela foi pensada para computador, mas o avaliador pode abrir no celular.
+- **Teste com a IA fora do ar:** com uma chave inválida, as quatro funções responderam com o texto padrão em 1,3 segundo no total.

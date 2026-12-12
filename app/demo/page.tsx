@@ -37,7 +37,7 @@ export default function PaginaDemo() {
 async function Conteudo() {
   const [momento, simulado] = await Promise.all([agora(), relogioSimulado()]);
   await io();
-  const r = await carregarResultados(momento);
+  const r = await carregarResultados(new Date()); // resultados na hora real
   const { dia } = momentoLocal(momento);
   const c = REGRAS.simulador;
 

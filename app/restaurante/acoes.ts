@@ -55,7 +55,7 @@ export async function gerarMateriaisDeNovo() {
 export async function resumirMinhaSemana() {
   const r = await restauranteDemo();
   const momento = await agora();
-  const [campanha, n] = await Promise.all([campanhaAtiva(r.id, momento), carregarResultados(momento, r.id)]);
+  const [campanha, n] = await Promise.all([campanhaAtiva(r.id, momento), carregarResultados(new Date(), r.id)]);
   // A IA recebe só números prontos, calculados pelo código (seção 7.4).
   const numeros: Numero[] = [
     { rotulo: "Visitas a mais geradas pelo convite", valor: n.visitasAMais ?? 0 },

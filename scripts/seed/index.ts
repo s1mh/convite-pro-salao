@@ -9,7 +9,13 @@ if (!url || !chave) {
   console.error("Faltam NEXT_PUBLIC_SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY no .env.local.");
   process.exit(1);
 }
-const db = createClient(url, chave, { auth: { persistSession: false } });
+// O seed não usa tempo real. O Node 20 não tem WebSocket nativo e o cliente
+// exige um, então passamos um transporte vazio que nunca é usado.
+class SemTempoReal {}
+const db = createClient(url, chave, {
+  auth: { persistSession: false },
+  realtime: { transport: SemTempoReal as never },
+});
 
 async function inserir(tabela: string, linhas: object[], lote = 500) {
   for (let i = 0; i < linhas.length; i += lote) {

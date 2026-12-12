@@ -58,3 +58,27 @@ export function passoDoRoteiro(cenario: IdCenario, etapa: Etapa) {
   const i = passos.findIndex((p) => p.etapas.includes(etapa));
   return { indice: i, total: passos.length, passo: i >= 0 ? passos[i] : null };
 }
+
+// Trilha "Lado do restaurante em 2 minutos": um passo por tela do portal.
+export const ROTEIRO_RESTAURANTE: { caminho: string; faca: string; repare: string }[] = [
+  {
+    caminho: "/restaurante",
+    faca: "Olhe o mapa de calor e depois toque em “Copiloto”, no menu.",
+    repare: "Terça e quarta à noite o salão fica abaixo de 40%, enquanto sexta e sábado lotam. É aí que o convite deve mandar gente.",
+  },
+  {
+    caminho: "/restaurante/copiloto",
+    faca: "Toque em “Analisar meu salão”. Troque o bônus ou o prato do 2 por 1, se quiser, e toque em “Aprovar campanha”.",
+    repare: "A IA sugere, mas quem decide é o código: cada regra aparece verde ou vermelha, e a trava de margem bloqueia o que não cabe.",
+  },
+  {
+    caminho: "/restaurante/materiais",
+    faca: "Leia o roteiro do garçom, o recado e a mensagem do CRM. Depois, toque em “Resultados”.",
+    repare: "A IA escreveu os textos, e o código descartaria qualquer preço, dia ou item que não estivesse na campanha. O display com QR é um só e não muda.",
+  },
+  {
+    caminho: "/restaurante/resultados",
+    faca: "Aqui nos bastidores, toque em “Simular 4 semanas”. Depois, toque em “Resumir minha semana”.",
+    repare: "Os dois números do topo provam o case: visitas a mais contra o grupo de controle e o delivery que não caiu.",
+  },
+];

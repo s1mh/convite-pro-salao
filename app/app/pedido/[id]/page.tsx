@@ -11,6 +11,10 @@ import { distanciaKm } from "@/lib/regras/distancia";
 import { buscarCliente, buscarItem, buscarPedido, buscarRestaurante, campanhaAtiva, conviteDoPedido, totalDoPedido, visitanteDoCliente } from "@/lib/servidor/dados";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 export default async function Acompanhamento({ params, searchParams }: PageProps<"/app/pedido/[id]">) {
   const { id } = await params;
   const novo = (await searchParams).novo === "1";

@@ -10,6 +10,10 @@ import { REGRAS } from "@/lib/regras/config";
 import { lerVisita } from "@/lib/servidor/visita";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 export default async function Sucesso({ params }: PageProps<"/app/visita/[id]">) {
   const { id } = await params;
   const v = await lerVisita(id, await clienteDemo());

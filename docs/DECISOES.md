@@ -336,3 +336,13 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 **Por quê** (observação do Samuel): o display é fixo e não muda com a campanha, então não faz sentido imprimir um diferente para cada mesa. É também como o kit do Comer Fora funciona: um QR do restaurante no display da mesa ou do balcão. Nenhuma regra usava o número da mesa: o QR só precisa provar que a pessoa está no salão, e a assinatura continua impedindo um QR montado para outro restaurante.
 
 **Consequências:** o check-in pelo QR não grava mais a mesa (`checkins.table_id` fica vazio). A tabela `tables` continua no banco por enquanto, usada só pelo simulador, que a Etapa 14 refaz. Os atalhos dos bastidores dizem "Escanear o QR do salão".
+
+## 12/12/2026: resultados, página inicial e revisão (Etapa 14)
+
+- **A simulação é uma só para todos os visitantes.** "Simular 4 semanas" roda sobre a base fictícia de 300 clientes, com uma cópia pausada da campanha da casa da Nonna Rosa. Os clientes dos cenários e as cópias de cada visitante ficam fora da medição: eles são da demo ao vivo. A simulação e o painel usam a hora real, não o relógio da demo, porque cada visitante pode estar com o relógio num dia diferente.
+- **"Apagar a simulação" e "Resetar dados" são coisas diferentes.** Apagar tira só o que o simulador criou. Resetar recria o seed inteiro, inclusive a demo de quem estiver testando; por isso pede confirmação.
+- **Os números do painel vêm só de `calcularResultados`,** a função testada da Etapa 11. A tela não calcula nada além de formatar.
+- **Resumo semanal na v3 do prompt:** fala das ofertas reais da campanha e só sugere ajustes no que a campanha permite. Um texto que fale em desconto é descartado.
+- **Página inicial com três trilhas** (produto em 3 minutos, restaurante em 2 minutos, cenários). A trilha do restaurante ganhou um roteiro guiado de 4 passos nos bastidores, no mesmo formato do roteiro do cliente.
+- **As telas do celular esperam a próxima tela pronta** (`instant = false`) em vez de piscar "Carregando...". Elas leem cookies e o banco a cada pedido, então não há uma casca estática útil para mostrar antes. Isso também tirou o aviso do Next no modo dev.
+- **Saíram do README as capturas da v1,** que mostravam o desconto. As novas entram quando o visual estiver aprovado.

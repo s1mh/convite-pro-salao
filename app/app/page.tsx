@@ -6,6 +6,10 @@ import { Foto, FOTOS, Logo } from "@/components/cliente/pecas";
 import { buscarCliente, listarRestaurantes, RESTAURANTE_DEMO, ultimasLojas } from "@/lib/servidor/dados";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 const ATALHOS = [
   { nome: "Restaurantes", icone: UtensilsCrossed },
   { nome: "Pizza", icone: Pizza },

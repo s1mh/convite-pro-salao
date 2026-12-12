@@ -11,6 +11,10 @@ import { recadoPadrao } from "@/lib/textos/recado";
 import { lerVisita } from "@/lib/servidor/visita";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 const TITULO = { dois_por_um: "2 por 1", cortesia: "Cortesia", premio: "Recompensa da cartela" };
 
 export default async function Atendente({ params }: PageProps<"/app/visita/[id]/atendente">) {

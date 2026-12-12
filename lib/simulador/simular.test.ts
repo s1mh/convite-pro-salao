@@ -11,7 +11,6 @@ const deCenario = new Set(dados.clientes.filter((c) => c.cenario).map((c) => c.i
 const entrada: EntradaSimulacao = {
   agora,
   restaurantes: dados.restaurantes,
-  mesas: dados.mesas,
   cardapio: dados.cardapio,
   clientes: dados.clientes.filter((c) => !deCenario.has(c.id)),
   pedidos: dados.pedidos.filter((p) => !deCenario.has(p.customer_id)),

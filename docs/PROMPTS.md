@@ -96,3 +96,11 @@ O que mudou:
 Por quê:
 Como foi testado:
 ```
+
+## Resumo semanal v3 (12/12/2026)
+
+Arquivo: `prompts/resumo.v3.md`.
+
+- **O que mudou:** a campanha é descrita com as ofertas reais (prato do 2 por 1, bônus do horário tranquilo, cartela e prêmio). O prompt diz que a sugestão só pode mexer em dias e horários, prato do 2 por 1, bônus, cartela ou limite diário, e proíbe sugerir desconto.
+- **Conferência no código:** além dos números (só os recebidos) e do máximo de 4 frases, o texto é descartado se falar em "desconto".
+- **Por quê:** a v2 foi escrita para a campanha de desconto em reais da v1. Testada com a simulação de 4 semanas: a IA citou só números do painel, disse que os dados eram simulados e sugeriu concentrar os convites nos horários mais vazios.

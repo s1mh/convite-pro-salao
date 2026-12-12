@@ -7,6 +7,10 @@ import { Cabecalho, Foto, Linha, Logo } from "@/components/cliente/pecas";
 import { centavos } from "@/lib/formato";
 import { lerSacola } from "@/lib/servidor/sacola";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 export default async function Sacola({ searchParams }: PageProps<"/app/sacola">) {
   const s = await lerSacola(await searchParams);
   if (!s) notFound();

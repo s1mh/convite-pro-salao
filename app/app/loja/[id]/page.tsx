@@ -8,6 +8,10 @@ import { centavos } from "@/lib/formato";
 import { buscarCardapio, buscarRestaurante, itemFavorito, type ItemMenu } from "@/lib/servidor/dados";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 export default async function Loja({ params }: PageProps<"/app/loja/[id]">) {
   const { id } = await params;
   const cliente = await clienteDemo();

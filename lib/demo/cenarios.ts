@@ -12,7 +12,7 @@ export type Cenario = {
   prova: string;
   // Relógio inicial: null = hora real.
   relogio: null | { dia: number; hora: number; minuto: number };
-  // Onde o cenário começa: "app" (tela de início) ou "qr" (já sentado, escaneando o QR da mesa).
+  // Onde o cenário começa: "app" (tela de início) ou "qr" (já sentado, escaneando o QR do salão).
   comeca: "app" | "qr";
 };
 
@@ -27,7 +27,7 @@ export const CENARIOS: Record<IdCenario, Cenario> = {
   },
   rafael: {
     id: "rafael", numero: 3, nome: "Chegou sem convite", cliente: "Rafael", base: "cli_rafael",
-    prova: "QR da mesa: ganha o selo e o convite de volta, sem gastar o 2 por 1",
+    prova: "QR do salão: ganha o selo e o convite de volta, sem gastar o 2 por 1",
     relogio: { dia: 6, hora: 13, minuto: 10 }, comeca: "qr",
   },
   bia: {

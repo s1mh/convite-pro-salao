@@ -6,6 +6,10 @@ import { buscarCliente } from "@/lib/servidor/dados";
 import { lerSacola } from "@/lib/servidor/sacola";
 import { clienteDemo } from "@/lib/servidor/visitante";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 export default async function PaginaPagamento({ searchParams }: PageProps<"/app/pagamento">) {
   const busca = await searchParams;
   const [s, cliente] = await Promise.all([lerSacola(busca), clienteDemo().then(buscarCliente)]);

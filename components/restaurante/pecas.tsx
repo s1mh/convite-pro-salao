@@ -1,6 +1,7 @@
 // Peças pequenas das telas do restaurante.
 import { Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
+import { RoteiroRestaurante } from "./roteiro";
 
 export function Titulo({ titulo, subtitulo, acao }: { titulo: string; subtitulo: string; acao?: ReactNode }) {
   return (
@@ -65,6 +66,7 @@ export function PainelBastidores({ children }: { children: ReactNode }) {
   return (
     <aside className="w-full shrink-0 space-y-3 bg-zinc-100 p-4 text-xs text-zinc-700 xl:w-80 print:hidden">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Bastidores</p>
+      <RoteiroRestaurante />
       {children}
     </aside>
   );

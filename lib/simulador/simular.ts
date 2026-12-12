@@ -24,7 +24,6 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 export type EntradaSimulacao = {
   agora: Date;
   restaurantes: { id: string; latitude: number; longitude: number; participa_comer_fora: boolean }[];
-  mesas: { id: string; restaurant_id: string }[];
   cardapio: { id: string; nome: string }[];
   clientes: { id: string; primeiro_nome: string; latitude: number; longitude: number; grupo: "teste" | "controle"; device_id: string }[];
   pedidos: { id: string; customer_id: string; restaurant_id: string; criado_em: string; subtotal: number; taxa_entrega: number; taxa_servico: number; itens: unknown }[];
@@ -56,7 +55,6 @@ export function simular(e: EntradaSimulacao) {
   const campanhaDo = new Map(e.campanhas.map((c) => [c.restaurant_id, { ...c, status: "ativa" as const }]));
   const cliente = new Map(e.clientes.map((c) => [c.id, c]));
   const nomeItem = new Map(e.cardapio.map((i) => [i.id, i.nome]));
-  const mesasDo = (r: string) => e.mesas.filter((m) => m.restaurant_id === r);
   const pedidosOrdenados = [...e.pedidos].sort((a, b) => a.criado_em.localeCompare(b.criado_em));
 
   // Estado do salão por cliente e restaurante: check-ins e cartelas (do banco e simulados).
@@ -255,10 +253,9 @@ export function simular(e: EntradaSimulacao) {
     if (!resultado.feito) continue;
 
     const checkinId = id("chk", ++cont.chk);
-    const mesas = mesasDo(v.restId);
     checkins.push({
       id: checkinId, customer_id: c.id, restaurant_id: v.restId, campaign_id: campanha.id, invite_id: v.conviteId,
-      table_id: mesas.length ? s.item(mesas).id : null, origem: "qr_mesa", distancia_m: null,
+      table_id: null, origem: "qr_mesa", distancia_m: null,
       criado_em: v.quando.toISOString(), em_horario_ocioso: resultado.emHorarioOcioso, device_id: c.device_id,
       suspeito: resultado.suspeito, simulado: true,
     });

@@ -7,6 +7,10 @@ import { AdicionarItem } from "@/components/cliente/quantidade";
 import { centavos } from "@/lib/formato";
 import { buscarItem } from "@/lib/servidor/dados";
 
+// Tela do celular: lê cookies e o banco a cada pedido. A navegação espera a próxima tela
+// pronta, como num app, em vez de piscar "Carregando...".
+export const instant = false;
+
 export default async function Item({ params }: PageProps<"/app/loja/[id]/item/[item]">) {
   const { id, item: itemId } = await params;
   const item = await buscarItem(itemId);

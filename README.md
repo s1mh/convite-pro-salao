@@ -36,14 +36,14 @@ A página inicial oferece três trilhas: **ver o produto em 3 minutos**, **lado 
 - **Cliente (tela de celular):** o pedido de delivery completo, o convite como um cartão da tela de acompanhamento, a página do restaurante no Comer Fora com o 2 por 1, o bônus do horário tranquilo e a cartela, "Salvar benefício", check-in pelo QR do salão (ou pelo botão, que confere o GPS), palavra do dia, dois consentimentos, o primeiro selo e a tela "Mostre a tela ao atendente". Sem código e sem CPF, como no app real para restaurantes independentes.
 - **Cinco cenários:** primeira visita (Lucas), volta com a cartela pela metade (Carla), chegou sem convite e escaneou o QR já sentado (Rafael), grupo de controle (Bia) e horário de pico. Falhas testáveis por botão: palavra do dia errada, check-in longe do restaurante, 2 por 1 já usado, IA fora do ar e campanha bloqueada pela trava de margem.
 - **Restaurante (tela de computador):** mapa de calor da ocupação, copiloto de IA que sugere a campanha (horários, prato do 2 por 1, bônus e cartela), campanha editável com cada regra conferida em verde ou vermelho, trava de margem, materiais escritos pela IA (roteiro do garçom, recado da dona e mensagem de CRM) e um display com um QR só, igual em todas as mesas e no balcão, que se imprime uma vez.
-- **Resultados:** visitas a mais geradas pelo convite e variação do delivery contra o grupo de controle, lado a lado; taxa de primeira visita, visitas no horário tranquilo, segunda visita, custo por visita a mais, funil, check-ins suspeitos e o resumo da semana pela IA.
+- **Resultados:** visitas a mais geradas pelo convite e variação do delivery contra o grupo de controle, lado a lado; taxa de primeira visita, visitas no horário tranquilo, segunda visita, custo por visita a mais, funil, check-ins suspeitos. No topo, o resumo da semana pela IA, com um ajuste da campanha sugerido (e conferido pelas regras) que o restaurante aceita ou edita no copiloto.
 - **Modo demo:** relógio para simular dia e hora, "Simular 4 semanas", "Resetar dados" e "Recomeçar minha demo". Cada visitante do link ganha a sua própria cópia de cada cliente e a sua própria campanha, então várias pessoas podem testar ao mesmo tempo.
 
 ### Como a IA entra, com honestidade
 
 Há duas camadas, e é importante separar.
 
-**No produto.** A IA está em quatro pontos: o diagnóstico do salão com a campanha sugerida, os materiais de divulgação, a mensagem do convite e o resumo dos resultados. Em todos, a IA é tratada como um componente não confiável:
+**No produto.** A IA está em quatro pontos: o diagnóstico do salão com a campanha sugerida, os materiais de divulgação, a mensagem do convite e o resumo dos resultados com um ajuste sugerido. Em todos, a IA é tratada como um componente não confiável:
 
 - **Quem decide oferta, horário e quem recebe o convite é uma regra fixa no código**, com testes. A IA sugere e escreve, e nada vai ao ar sem a aprovação do restaurante.
 - A resposta volta em JSON e passa por **validação com zod e por uma conferência de conteúdo**. Qualquer valor em reais, porcentagem, dia, horário, item do cardápio ou promoção que não esteja na campanha descarta o texto.

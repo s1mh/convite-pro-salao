@@ -50,7 +50,8 @@ export default async function ComerFora({ params }: PageProps<"/app/comer-fora/[
   const item = (i: string | null) => cardapio.find((x) => x.id === i) ?? null;
   const prato = campanha ? item(campanha.item_2por1) : null;
   const bonus = campanha ? item(campanha.bonus_item) : null;
-  const premio = campanha ? item(campanha.premio_item) : null;
+  // Quem já tem cartela aberta segue com ela (total e prêmio de quando começou), mesmo se a campanha mudar.
+  const premio = campanha ? item(cartela?.premio_item ?? campanha.premio_item) : null;
   const salvo = convite?.status === "salvo";
   const comparacao = pedido && prato && !uso ? compararDeliverySalao(pedido, prato) : null;
   const itemHoje = pedido?.itens[0];
@@ -170,7 +171,7 @@ export default async function ComerFora({ params }: PageProps<"/app/comer-fora/[
                   <CartaoBeneficio titulo="Selo em dobro" texto="No horário tranquilo, o check-in vale 2 selos" etiquetas={[diasCurto, `${campanha.hora_inicio}h-${campanha.hora_fim}h`]} />
                 )}
                 <CartaoCartela
-                  total={campanha.selos_cartela}
+                  total={cartela?.selos_necessarios ?? campanha.selos_cartela}
                   selos={cartela?.selos ?? 0}
                   texto={`Ganhe ${premio ? premio.nome.toLowerCase() : "um prêmio"} no último selo`}
                 />

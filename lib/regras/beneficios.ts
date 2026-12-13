@@ -30,7 +30,7 @@ export type EntradaCheckin = {
   jaFezCheckinHoje: boolean; // neste restaurante
   usosHojeNoRestaurante: number; // benefícios já mostrados hoje (teto diário)
   contasNoAparelhoHoje: number; // contas diferentes neste aparelho hoje, contando esta
-  cartelaAberta: { selos: number; necessarios: number; valida_ate: string } | null;
+  cartelaAberta: { selos: number; necessarios: number; valida_ate: string; premio_item?: string } | null;
 };
 
 export type Motivo =

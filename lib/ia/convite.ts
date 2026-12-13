@@ -29,7 +29,7 @@ export async function escreverConvite(d: DadosConvite, restaurante: string, c: C
       primeiro_nome: d.primeiroNome,
       restaurante,
       tipo: volta ? "volta (já veio ao salão e não terminou a cartela)" : "primeira visita (nunca foi ao salão)",
-      oferta: volta ? `faltam ${d.faltamSelos} selos na cartela de ${c.selos_cartela} para ganhar ${n.premio}` : `2 por 1 na primeira visita: ${n.prato}`,
+      oferta: volta ? `faltam ${d.faltamSelos} selos na cartela para ganhar ${n.premio}` : `2 por 1 na primeira visita: ${n.prato}`,
       bonus: n.bonus,
       dias: listaDias(d.dias),
       hora_inicio: d.horaInicio,

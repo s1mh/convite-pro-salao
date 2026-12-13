@@ -94,7 +94,7 @@ export async function lerContextoSalao(e: {
       jaFezCheckinHoje: hoje,
       usosHojeNoRestaurante: usos,
       contasNoAparelhoHoje: contas.size,
-      cartelaAberta: cartela && { selos: cartela.selos, necessarios: cartela.selos_necessarios, valida_ate: cartela.valida_ate },
+      cartelaAberta: cartela && { selos: cartela.selos, necessarios: cartela.selos_necessarios, valida_ate: cartela.valida_ate, premio_item: cartela.premio_item },
     },
   };
 }

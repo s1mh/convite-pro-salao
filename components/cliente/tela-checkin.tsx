@@ -36,7 +36,9 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
   const { restaurante, campanha, cliente } = ctx;
   const cardapio = await buscarCardapio(restaurante.id);
   const nome = (id: string | null) => cardapio.find((i) => i.id === id)?.nome ?? "";
-  const premio = campanha ? cardapio.find((i) => i.id === campanha.premio_item) : null;
+  // A cartela aberta guarda o prêmio de quando começou; a campanha pode ter mudado depois.
+  const idPremio = ctx.entrada.cartelaAberta?.premio_item ?? campanha?.premio_item ?? null;
+  const premio = idPremio ? cardapio.find((i) => i.id === idPremio) : null;
   const previa = previaDaVisita(ctx);
   const total = ctx.entrada.cartelaAberta?.necessarios ?? campanha?.selos_cartela ?? 5;
   const selos = previa.cartela && !previa.cartela.nova ? previa.cartela.selosAntes : 0;
@@ -49,7 +51,7 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
   })();
 
   const itemDo = (b: keyof typeof NOMES) =>
-    b === "dois_por_um" ? nome(campanha?.item_2por1 ?? null) : b === "cortesia" ? `${nome(campanha?.bonus_item ?? null)} na compra de um prato` : nome(campanha?.premio_item ?? null);
+    b === "dois_por_um" ? nome(campanha?.item_2por1 ?? null) : b === "cortesia" ? `${nome(campanha?.bonus_item ?? null)} na compra de um prato` : nome(idPremio);
 
   const decisoes: Decisao[] = [];
   if (falha) decisoes.push({ etiqueta: "Falha ligada", tom: "falha", texto: `${FALHAS[falha]}: vale para a próxima tentativa.` });

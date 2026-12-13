@@ -4,7 +4,7 @@ Este arquivo é o guia do projeto. Leia tudo antes de começar e volte a ele sem
 
 Nome do produto: **Convite pro Salão**.
 
-> **Versão 2 (13/12/2026).** A versão 1 (no histórico do Git) foi construída e publicada inteira (Etapas 0 a 7). Depois, o Samuel estudou como o iFood pra Comer Fora funciona de verdade e mudamos a estratégia: o produto deixa de criar um desconto próprio e passa a ser **o canal que leva as ofertas reais do Comer Fora até quem já pede delivery**. A virada está registrada em `docs/DECISOES.md`. A Fase 2 (seção 12) reaproveita a maior parte do que já existe.
+> **Versão 2 (13/12/2026).** A versão 1 (no histórico do Git) foi construída e publicada inteira (Etapas 0 a 7). Depois, aprofundamos a análise do Comer Fora real (página para consumidores, blog de parceiros e prints do app) e mudamos a estratégia: o produto deixa de criar um desconto próprio e passa a ser **o canal que leva as ofertas reais do Comer Fora até quem já pede delivery**. A virada está registrada em `docs/DECISOES.md`. A Fase 2 (seção 12) reaproveita a maior parte do que já existe.
 
 ---
 

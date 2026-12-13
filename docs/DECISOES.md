@@ -220,7 +220,7 @@ O Samuel testou o link e trouxe dois materiais públicos do iFood pra Comer Fora
 
 ## 13/12/2026: virada para a v2, o canal do Comer Fora dentro do delivery
 
-**O que aconteceu:** o Samuel estudou o iFood pra Comer Fora real (página para consumidores, blog de parceiros, vídeos e prints do app) e descobriu que o produto já tem a mecânica completa: 2 por 1 na primeira visita, cortesia e doce grátis, check-in pelo app ou pelo QR fixo do kit, código do cupom em "Meus cupons", cartela de selos e CRM 1:1. Aquisição e fidelidade ficam numa campanha só.
+**O que aconteceu:** ao aprofundar a análise do iFood pra Comer Fora real (página para consumidores, blog de parceiros, vídeos e prints do app), vimos que o produto já tem a mecânica completa: 2 por 1 na primeira visita, cortesia e doce grátis, check-in pelo app ou pelo QR fixo do kit, código do cupom em "Meus cupons", cartela de selos e CRM 1:1. Aquisição e fidelidade ficam numa campanha só.
 
 **O problema da v1:** criamos um desconto próprio em reais, que não existe no Comer Fora. O avaliador perguntaria por que inventar um benefício se o iFood já tem dois.
 

@@ -370,3 +370,9 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 - **Muda a regra 7.4:** antes, "a IA não calcula nada". Agora a IA **estima** o efeito do ajuste (um palpite, com etiqueta "estimativa da IA"), mas continua sem calcular os números do painel nem a margem: isso segue no código. O ajuste vem de uma lista fechada, e o código confere o tamanho dele, a trava de margem, o horário tranquilo e se a estimativa é plausível.
 - **Por quê:** a Dona Márcia não tem tempo para planejar. Com o próximo passo pronto, ela só decide. O controle continua o mesmo do copiloto: a IA sugere, as regras conferem, a pessoa aprova.
 - **Cuidado:** "Aceitar" só funciona se a campanha ainda é a mesma de quando a IA sugeriu. Se mudou, o app pede para gerar o resumo de novo.
+
+## 12/12/2026: dimensionamento contra a meta de 5 milhões
+
+- **O que:** uma conta de funil, em três cenários, de quantos usuários ativos a mais o convite traz por ano (`docs/DIMENSIONAMENTO.md`, valores em `lib/regras/dimensionamento.ts`, `npm run dimensionar`).
+- **Resultado:** no cenário base, cerca de 130 mil por ano, uns 11% da lacuna de 2,5 mi em 2 anos (de 1% a 62% entre os cenários). Preferimos mostrar o número honesto: o convite é um canal barato entre vários, e a alavanca maior é a cobertura de restaurantes no Comer Fora.
+- **Por quê:** o avaliador vai perguntar "quanto isso ajuda na meta?". Com as premissas à vista e editáveis, o Samuel muda um número na hora e mostra o efeito.

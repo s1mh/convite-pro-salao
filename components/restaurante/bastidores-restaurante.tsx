@@ -1,20 +1,37 @@
 // Bastidores do lado do restaurante: o que o sistema decidiu e os botões de falha.
 // Fica fora da "tela do computador", como no lado do cliente (regra de ouro).
-import { Bot, FlaskConical, Smartphone } from "lucide-react";
+import { Bot, FlaskConical } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { CampanhaNoCelular } from "@/components/demo/ponte-campanha";
 import { Suspense, type ReactNode } from "react";
 import { alternarIaForaDoAr } from "@/app/restaurante/acoes";
 import { COOKIE_IA_FORA } from "@/lib/demo/cenarios";
+import { campanhaAtiva, RESTAURANTE_DEMO } from "@/lib/servidor/dados";
+import { idVisitante } from "@/lib/servidor/visitante";
 import { PainelBastidores } from "./pecas";
 
 export function BastidoresRestaurante({ children }: { children?: ReactNode }) {
   return (
     <PainelBastidores>
+      <PonteCelular />
       {children}
       <FalhasRestaurante />
     </PainelBastidores>
   );
+}
+
+// A ponte com o celular: logo abaixo do roteiro, no topo dos bastidores.
+export function PonteCelular() {
+  return (
+    <Suspense fallback={<div className="h-40 rounded-xl bg-white" />}>
+      <Ponte />
+    </Suspense>
+  );
+}
+
+async function Ponte() {
+  return <CampanhaNoCelular campanha={await campanhaAtiva(RESTAURANTE_DEMO, await idVisitante())} />;
 }
 
 // Botões de falha e atalhos. O copiloto (componente de cliente) recebe isto pronto.
@@ -48,9 +65,6 @@ async function Falhas() {
           Com a IA fora do ar, o copiloto, os materiais e o convite do cliente usam o texto padrão do código. Vale até desligar.
         </p>
       </div>
-      <Link href="/app" className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 hover:bg-zinc-50">
-        <Smartphone size={14} className="text-zinc-500" /> Ver o lado do cliente
-      </Link>
     </>
   );
 }

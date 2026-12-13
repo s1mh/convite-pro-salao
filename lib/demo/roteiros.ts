@@ -142,13 +142,13 @@ export const ROTEIRO_RESTAURANTE: { caminho: string; faca: string; repare: strin
   },
   {
     caminho: "/restaurante/materiais",
-    faca: "Leia os textos que a IA escreveu. Depois, toque em “Resultados”.",
+    faca: "Leia os textos que a IA escreveu. Repare no cartão verde aqui nos bastidores: sua campanha já está no celular do Lucas. Depois, toque em “Resultados”.",
     repare:
       "A IA escreve o que o garçom fala, o recado que aparece no app e a mensagem para quem não voltou. Se ela citar um preço, dia ou prato que não está na campanha, o código descarta o texto e usa um texto padrão.",
   },
   {
     caminho: "/restaurante/resultados",
-    faca: "Se o painel estiver vazio, toque aqui em “Simular 4 semanas”. Leia o resumo da IA no topo e toque em “Aceitar” ou “Ajustar no copiloto”.",
+    faca: "Se o painel estiver vazio, toque aqui em “Simular 4 semanas”. Leia o resumo da IA no topo. Para fechar, toque em “Ver no celular do Lucas”, aqui nos bastidores, e faça o pedido: o convite sai com a campanha que você aprovou.",
     repare:
       "Visitas a mais é o número que prova o case: quem recebeu o convite contra clientes parecidos que, por sorteio, não receberam. Com isso, a IA sugere um ajuste e estima o efeito, a trava de margem confere e a Dona Márcia decide.",
   },

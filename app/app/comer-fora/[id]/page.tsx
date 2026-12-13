@@ -113,7 +113,7 @@ export default async function ComerFora({ params }: PageProps<"/app/comer-fora/[
   if (uso) decisoes.push({ etiqueta: "Uso único", tom: "regra", texto: `2 por 1 usado em ${dataCurta(uso.usado_em)}: vale uma vez por cliente em cada restaurante.` });
 
   return (
-    <Palco etapa={convite && !salvo ? "comer_fora" : "comer_fora_salvo"} tela={{ numero: "8", nome: `${restaurante.nome} no Comer Fora` }} decisoes={decisoes} escuro>
+    <Palco etapa={convite && !salvo ? "comer_fora" : "comer_fora_salvo"} tela={{ numero: "8", nome: `${restaurante.nome} no Comer Fora` }} decisoes={decisoes} campanha={campanha} escuro>
       <div className="relative min-h-full bg-white">
         <div className="relative">
           <Foto src={restaurante.foto_capa} largura={390} className="h-[220px]" />

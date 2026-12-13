@@ -104,10 +104,12 @@ async function copiarCliente(baseId: string, id: string, device: string) {
 
 // "Recomeçar minha demo": apaga as cópias deste visitante (todos os cenários) e as
 // tentativas da palavra do dia. Pedidos, convites, check-ins e selos saem junto (cascade).
-export async function apagarCopiasDoVisitante(visitante: string) {
+// manterCampanha: "Ver no celular do Lucas" recomeça o cliente, mas guarda a campanha que o
+// visitante acabou de aprovar, que é justamente o que ele quer ver no celular.
+export async function apagarCopiasDoVisitante(visitante: string, { manterCampanha = false } = {}) {
   const prefixo = `${PREFIXO_VISITANTE}${visitante}_`;
   ou(await db().from("customers").delete().like("id", `${prefixo}%`).select("id"), "apagar cópias do visitante");
   ou(await db().from("limites").delete().like("chave", `palavra:${prefixo}%`).select("chave"), "apagar tentativas");
   // A campanha que este visitante aprovou no copiloto (só ele via). Volta a valer a da casa.
-  ou(await db().from("campaigns").delete().eq("visitante", visitante).select("id"), "apagar campanhas do visitante");
+  if (!manterCampanha) ou(await db().from("campaigns").delete().eq("visitante", visitante).select("id"), "apagar campanhas do visitante");
 }

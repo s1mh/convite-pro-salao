@@ -1,6 +1,6 @@
 "use client";
 // Menu lateral do restaurante (tela de computador). No celular, vira abas no topo.
-import { BarChart3, FileText, LayoutGrid, Sparkles } from "lucide-react";
+import { ArrowLeft, BarChart3, FileText, LayoutGrid, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/cliente/pecas";
@@ -21,8 +21,8 @@ export function MenuCelular({ nome, sigla, cor }: Dados) {
       <div className="flex items-center gap-2 px-4 pt-3">
         <Logo sigla={sigla} cor={cor} tamanho={28} />
         <p className="text-sm font-semibold">{nome}</p>
-        <Link href="/" className="ml-auto text-xs text-cinza underline">
-          Início
+        <Link href="/" className="ml-auto flex items-center gap-1 rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-semibold text-tinta">
+          <ArrowLeft size={12} /> Início do case
         </Link>
       </div>
       <nav className="sem-barra flex gap-1 overflow-x-auto px-3 py-2 text-sm">
@@ -40,6 +40,9 @@ export function MenuRestaurante({ nome, sigla, cor }: Dados) {
   const atual = usePathname();
   return (
     <aside className="hidden w-56 shrink-0 flex-col border-r border-cinza-linha bg-white p-4 md:flex print:hidden">
+      <Link href="/" className="mb-4 flex items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-semibold text-tinta shadow-sm hover:bg-zinc-50">
+        <ArrowLeft size={14} /> Início do case
+      </Link>
       <div className="flex items-center gap-2.5">
         <Logo sigla={sigla} cor={cor} tamanho={36} />
         <div className="leading-tight">
@@ -59,9 +62,6 @@ export function MenuRestaurante({ nome, sigla, cor }: Dados) {
           </Link>
         ))}
       </nav>
-      <Link href="/" className="mt-auto px-3 py-1 text-xs text-cinza underline">
-        Início do case
-      </Link>
     </aside>
   );
 }

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { FalhasRestaurante } from "@/components/restaurante/bastidores-restaurante";
+import { FalhasRestaurante, PonteCelular } from "@/components/restaurante/bastidores-restaurante";
 import { Copiloto } from "@/components/restaurante/copiloto";
 import { Carregando } from "@/components/restaurante/pecas";
 import { camposEditaveis, type CampanhaEditavel } from "@/lib/regras/campanha";
@@ -40,7 +40,12 @@ async function Carregar({ searchParams }: Pick<PageProps<"/restaurante/copiloto"
       inicial={inicial}
       origemInicial={margem ? "margem" : ajuste ? "ajuste" : campanha?.visitante ? "sua" : "casa"}
       ajuste={ajuste ? { descricao: ajuste.resultado.descricao, motivo: ajuste.resultado.motivo } : null}
-      falhas={<FalhasRestaurante />}
+      falhas={
+        <>
+          <PonteCelular />
+          <FalhasRestaurante />
+        </>
+      }
     />
   );
 }

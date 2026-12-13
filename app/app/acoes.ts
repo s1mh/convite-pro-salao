@@ -161,6 +161,21 @@ export async function ligarFalha(formData: FormData) {
   redirect(falha === "gps_longe" ? `/app/comer-fora/${RESTAURANTE_DEMO}/checkin` : caminhoCheckin(RESTAURANTE_DEMO, process.env.QR_SECRET ?? ""));
 }
 
+// "Ver no celular do Lucas" (bastidores do restaurante): recomeça o cenário 1 do zero, para o
+// próximo pedido gerar um convite novo com a campanha que o visitante acabou de aprovar.
+// Sem isso, a regra de um convite a cada 7 dias esconderia o convite novo.
+export async function verNoCelular() {
+  if (!(await permitido("recomecar"))) redirect("/app?aviso=limite");
+  const visitante = await idVisitante();
+  if (visitante) await apagarCopiasDoVisitante(visitante, { manterCampanha: true });
+  const loja = await cookies();
+  loja.set(COOKIE_CENARIO, "lucas", { ...OPCOES, maxAge: 60 * 60 * 24 * 30 });
+  loja.delete(COOKIE_FALHA);
+  loja.delete(COOKIE_RECUSA);
+  loja.delete(COOKIE_RELOGIO);
+  redirect(inicioDoCenario("lucas"));
+}
+
 // "Recomeçar minha demo": apaga só as cópias deste visitante e volta ao começo do cenário.
 export async function recomecarDemo() {
   if (!(await permitido("recomecar"))) redirect("/app?aviso=limite");

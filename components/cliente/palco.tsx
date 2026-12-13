@@ -16,6 +16,8 @@ import { RESTAURANTE_DEMO } from "@/lib/servidor/dados";
 import { HORAS_ABERTO_DEMO } from "@/lib/servidor/demo";
 import { agora, relogioSimulado } from "@/lib/servidor/relogio";
 import { cenarioAtual } from "@/lib/servidor/visitante";
+import { OrigemDaOferta } from "@/components/demo/ponte-campanha";
+import type { CampanhaCompleta } from "@/lib/servidor/dados";
 import { BotaoAtalho, FolhaBastidores, Roteiro } from "./bastidores-cliente";
 
 export type Tom = "regra" | "ia" | "dado" | "falha";
@@ -46,12 +48,14 @@ export async function Palco({
   tela,
   decisoes,
   escuro = false,
+  campanha = null,
   children,
 }: {
   etapa: Etapa;
   tela: { numero: string; nome: string };
   decisoes: Decisao[];
   escuro?: boolean;
+  campanha?: CampanhaCompleta | null; // a campanha por trás da oferta na tela, para a ponte com o restaurante
   children: ReactNode;
 }) {
   const [momento, simulado, cenario, loja] = await Promise.all([agora(), relogioSimulado(), cenarioAtual(), cookies()]);
@@ -59,7 +63,7 @@ export async function Palco({
   const iaFora = loja.get(COOKIE_IA_FORA)?.value === "1";
 
   const painel = (
-    <Bastidores etapa={etapa} tela={tela} decisoes={decisoes} cenario={cenario} momento={momento} simulado={!!simulado} falha={falha} iaFora={iaFora} />
+    <Bastidores etapa={etapa} tela={tela} decisoes={decisoes} campanha={campanha} cenario={cenario} momento={momento} simulado={!!simulado} falha={falha} iaFora={iaFora} />
   );
 
   return (
@@ -92,6 +96,7 @@ function Bastidores({
   etapa,
   tela,
   decisoes,
+  campanha,
   cenario,
   momento,
   simulado,
@@ -101,6 +106,7 @@ function Bastidores({
   etapa: Etapa;
   tela: { numero: string; nome: string };
   decisoes: Decisao[];
+  campanha: CampanhaCompleta | null;
   cenario: keyof typeof CENARIOS;
   momento: Date;
   simulado: boolean;
@@ -115,11 +121,11 @@ function Bastidores({
   return (
     <div className="space-y-3 font-sans text-[13px] text-zinc-800">
       <div className="flex items-center justify-between gap-2">
-        <Link href="/" className="flex items-center gap-1.5 rounded-lg px-1 py-1 font-medium text-zinc-600 hover:text-zinc-900">
+        <Link href="/" className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2 font-semibold text-zinc-900 shadow-sm hover:bg-zinc-50">
           <ArrowLeft size={14} /> Início do case
         </Link>
-        <Link href="/restaurante" className="flex items-center gap-1.5 rounded-lg px-1 py-1 text-zinc-500 hover:text-zinc-900">
-          <Monitor size={13} /> Lado do restaurante
+        <Link href="/restaurante" className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2 font-semibold text-zinc-900 shadow-sm hover:bg-zinc-50">
+          <Monitor size={14} /> Lado do restaurante
         </Link>
       </div>
       {passo && <Roteiro numero={indice + 1} total={total} faca={passo.faca} repare={passo.repare} />}
@@ -142,6 +148,8 @@ function Bastidores({
           </ul>
         )}
       </div>
+
+      {campanha && <OrigemDaOferta campanha={campanha} />}
 
       <div className="rounded-xl bg-white p-4">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Cenários</p>

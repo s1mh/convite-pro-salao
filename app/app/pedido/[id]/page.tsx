@@ -85,7 +85,7 @@ export default async function Acompanhamento({ params, searchParams }: PageProps
   }
 
   return (
-    <Palco etapa="acompanhamento" tela={{ numero: "7", nome: "Acompanhamento do pedido" }} decisoes={decisoes}>
+    <Palco etapa="acompanhamento" tela={{ numero: "7", nome: "Acompanhamento do pedido" }} decisoes={decisoes} campanha={d?.elegivel && convite ? campanha : null}>
       <div className="relative min-h-full bg-cinza-claro pb-8">
         {novo && <Notificacao titulo="Pedido confirmado" texto={`${restaurante.nome} já começou a preparar o pedido.`} />}
         <div className="relative h-[230px]">

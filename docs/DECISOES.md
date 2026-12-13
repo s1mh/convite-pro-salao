@@ -378,3 +378,11 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 - **Por quê:** o avaliador vai perguntar "quanto isso ajuda na meta?". Com as premissas à vista e editáveis, o Samuel muda um número na hora e mostra o efeito.
 
 - **Revisão (mesmo dia):** o Samuel lembrou que a meta não depende de um restaurante só. A conta passou a considerar que cada cliente tem mais de um restaurante de sempre (1, 2 e 2 nos três cenários), e cada um é uma chance de convite: entra a chance de pelo menos um estar no Comer Fora. O cenário base subiu para cerca de 245 mil por ano (20% da lacuna em 2 anos).
+
+## 13/12/2026: ponte visível entre a campanha do restaurante e o celular do Lucas
+
+- **O que:** a ligação já existia (a campanha que o visitante aprova no copiloto passa a valer no celular dele), mas não aparecia. Agora ela aparece nos dois sentidos, sempre nos bastidores, nunca dentro do celular:
+  - **Restaurante para celular:** no topo dos bastidores do portal, o cartão "O que o Lucas vê no celular" mostra a campanha no ar (verde quando é a do visitante) e o botão "Ver no celular do Lucas". O botão recomeça o Lucas, mas guarda a campanha aprovada: sem recomeçar, a regra de um convite a cada 7 dias esconderia o convite novo.
+  - **Celular para restaurante:** nas telas do convite e da página da Nonna Rosa, o cartão "De onde vem esta oferta" resume a campanha, diz quem aprovou (exemplo ou você, com a hora) e leva ao copiloto.
+- Os botões "Início do case", "Lado do restaurante" e "Ver no celular do Lucas" ficaram com cara de botão (borda, texto escuro). No portal, "Início do case" subiu para o topo do menu.
+- **Por quê** (pedido do Samuel): o avaliador precisa ver que a oferta do convite nasce da campanha que o restaurante aprova, e não de um texto fixo. É o ponto que liga a IA do copiloto ao produto do cliente.

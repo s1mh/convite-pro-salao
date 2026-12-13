@@ -4,10 +4,10 @@ Histórico de cada versão dos prompts: o que mudou e por qual motivo. Os arquiv
 
 | Função | Arquivo atual | Versão | Código |
 | --- | --- | --- | --- |
-| Diagnóstico e campanha sugerida | `prompts/diagnostico.v1.md` | v1 | `lib/ia/diagnostico.ts` |
-| Materiais do salão | `prompts/materiais.v3.md` | v3 | `lib/ia/materiais.ts` |
-| Mensagem personalizada do convite | `prompts/convite.v2.md` | v2 | `lib/ia/convite.ts` |
-| Resumo semanal | `prompts/resumo.v2.md` | v2 | `lib/ia/resumo.ts` |
+| Diagnóstico e campanha sugerida | `prompts/diagnostico.v2.md` | v2 | `lib/ia/diagnostico.ts` |
+| Materiais do salão | `prompts/materiais.v4.md` | v4 | `lib/ia/materiais.ts` |
+| Mensagem personalizada do convite | `prompts/convite.v3.md` | v3 | `lib/ia/convite.ts` |
+| Resumo semanal | `prompts/resumo.v4.md` | v4 | `lib/ia/resumo.ts` |
 
 Como toda chamada funciona (`lib/ia/executar.ts`):
 

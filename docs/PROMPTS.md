@@ -104,3 +104,12 @@ Arquivo: `prompts/resumo.v3.md`.
 - **O que mudou:** a campanha é descrita com as ofertas reais (prato do 2 por 1, bônus do horário tranquilo, cartela e prêmio). O prompt diz que a sugestão só pode mexer em dias e horários, prato do 2 por 1, bônus, cartela ou limite diário, e proíbe sugerir desconto.
 - **Conferência no código:** além dos números (só os recebidos) e do máximo de 4 frases, o texto é descartado se falar em "desconto".
 - **Por quê:** a v2 foi escrita para a campanha de desconto em reais da v1. Testada com a simulação de 4 semanas: a IA citou só números do painel, disse que os dados eram simulados e sugeriu concentrar os convites nos horários mais vazios.
+
+## Resumo semanal v4 (12/12/2026)
+
+Arquivo: `prompts/resumo.v4.md`.
+
+- **O que mudou:** o resumo deixou de ser só texto. A IA devolve o resumo (até 3 frases), **um ajuste** escolhido de uma lista fechada (cartela de selos, limite de convites, limite de benefícios, trocar o bônus, incluir ou tirar um dia, ou nenhum), o motivo (1 frase ligada a um número do painel) e uma **estimativa** do efeito numa métrica (por exemplo, segunda visita de 21% para cerca de 24%).
+- **Conferência no código (`lib/regras/ajuste.ts`):** o ajuste é aplicado numa cópia da campanha e passa pelas mesmas regras do copiloto (trava de margem, horário tranquilo, itens do cardápio). O tamanho do ajuste é limitado (no máximo 2 selos a mais ou a menos, limites entre a metade e o dobro, um dia por vez). A estimativa precisa ser plausível (taxas mudam no máximo 15 pontos, custo no máximo 50%, visitas a mais no máximo 10). O valor de partida ("de") vem do código, não da IA. Os números do texto seguem conferidos, e "desconto" continua proibido.
+- **Por quê:** o Samuel quis o resumo no topo de Resultados, com a IA já propondo o próximo passo, para a Dona Márcia só aceitar ou ajustar. A IA estimar o efeito deixa a sugestão concreta; como os dados são fictícios, a estimativa aparece com a etiqueta "estimativa da IA".
+- **Como foi testado:** com a simulação de 4 semanas, a IA sugeriu "Limite de convites por dia de 12 para 18" numa rodada e "Cartela de 5 para 3 selos" (segunda visita de 21% para ~24%) em outra. Os dois passaram pelas regras. "Aceitar" criou a campanha nova do testador; "Ajustar no copiloto" abriu o copiloto já preenchido. Ajuste: o prompt ganhou a linha "não diminua um resultado bom com 'só'", depois de a IA escrever "com só 12 visitas a mais".

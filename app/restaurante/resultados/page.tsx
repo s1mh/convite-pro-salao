@@ -1,14 +1,18 @@
 // Resultados (seção 10): quem recebeu o convite contra o grupo de controle, nas últimas 4 semanas.
-// Todos os números vêm de calcularResultados (lib/regras/resultados.ts), testada; a IA só os explica.
+// Todos os números vêm de calcularResultados (lib/regras/resultados.ts), testada. No topo, a IA
+// resume a semana e sugere um ajuste, que as regras do copiloto conferem antes de ir ao ar.
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { BastidoresRestaurante } from "@/components/restaurante/bastidores-restaurante";
-import { Carregando, Cartao, ComBastidores, DecisaoRestaurante, Titulo } from "@/components/restaurante/pecas";
+import { Carregando, Cartao, ComBastidores, DecisaoRestaurante, IconeIA, Titulo } from "@/components/restaurante/pecas";
 import { BotoesSimulacao, ResumoSemana } from "@/components/restaurante/resultados";
 import { dataCurta, horaMinuto, pct, reais } from "@/lib/formato";
 import { REGRAS } from "@/lib/regras/config";
 import { carregarResultados, haSimulacao, type ResultadosPainel } from "@/lib/servidor/simulacao";
+import { iaForaDoAr } from "@/lib/servidor/ia-demo";
 import { restauranteDemo } from "@/lib/servidor/restaurante";
+import { obterResumo } from "@/lib/servidor/resumo";
+import { idVisitante } from "@/lib/servidor/visitante";
 
 export default function PaginaResultados() {
   return (
@@ -47,6 +51,17 @@ async function Resultados() {
         </Cartao>
       ) : (
         <div className="space-y-4">
+          <Suspense
+            fallback={
+              <Cartao className="flex items-center gap-3">
+                <IconeIA />
+                <p className="text-sm text-cinza">O copiloto está lendo a semana e escolhendo um ajuste...</p>
+              </Cartao>
+            }
+          >
+            <ResumoNoTopo simulado={res.simulado} />
+          </Suspense>
+
           <div className="grid gap-4 md:grid-cols-2">
             <Destaque
               rotulo="Visitas a mais geradas pelo convite"
@@ -138,8 +153,6 @@ async function Resultados() {
             </Cartao>
           </div>
 
-          <ResumoSemana />
-
           <Cartao>
             <p className="flex items-center gap-2 font-semibold">
               <ShieldAlert size={16} /> Check-ins suspeitos
@@ -166,6 +179,12 @@ async function Resultados() {
       )}
     </ComBastidores>
   );
+}
+
+// Gera o resumo na primeira visita e guarda; nas próximas, lê do banco.
+async function ResumoNoTopo({ simulado }: { simulado: boolean }) {
+  const resumo = await obterResumo(await idVisitante(), await iaForaDoAr());
+  return resumo ? <ResumoSemana resumo={resumo} simulado={simulado} /> : null;
 }
 
 function Simulado({ grande = false }: { grande?: boolean }) {

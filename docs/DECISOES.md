@@ -363,3 +363,10 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 - A tela de Resultados ganhou o quadro "Como sabemos que funcionou", em três passos: quem usa, o sorteio e o número que prova. A conta é feita com os números do painel. Por exemplo: "Sem o convite, uns 3 dos 102 teriam ido. Foram 13: o convite trouxe 10 visitas a mais." A página inicial ganhou "Para quem", "O que faz" e "O número que prova".
 
 **Por quê** (pedido do Samuel): o case pede "deixe claro quem usa e qual número mostra que funcionou". O avaliador não conhece o nosso plano nem os números das seções, e o roteiro também é a colinha da apresentação.
+
+## 12/12/2026: resumo da semana no topo, com ajuste sugerido pela IA
+
+- **O que:** o resumo da IA saiu do meio de Resultados e foi para o topo, gerado sozinho e guardado no banco (`resumos_semana`), para não chamar a IA a cada visita. Ele traz um ajuste da campanha com o efeito estimado e dois botões: "Aceitar" (vira uma campanha nova do testador, conferida pelas regras, e os materiais são refeitos) e "Ajustar no copiloto" (abre o copiloto já preenchido com o ajuste, para editar antes de aprovar).
+- **Muda a regra 7.4:** antes, "a IA não calcula nada". Agora a IA **estima** o efeito do ajuste (um palpite, com etiqueta "estimativa da IA"), mas continua sem calcular os números do painel nem a margem: isso segue no código. O ajuste vem de uma lista fechada, e o código confere o tamanho dele, a trava de margem, o horário tranquilo e se a estimativa é plausível.
+- **Por quê:** a Dona Márcia não tem tempo para planejar. Com o próximo passo pronto, ela só decide. O controle continua o mesmo do copiloto: a IA sugere, as regras conferem, a pessoa aprova.
+- **Cuidado:** "Aceitar" só funciona se a campanha ainda é a mesma de quando a IA sugeriu. Se mudou, o app pede para gerar o resumo de novo.

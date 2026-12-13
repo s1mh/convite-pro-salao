@@ -278,8 +278,8 @@ Validação: qualquer valor, dia, horário ou item que não bata com a campanha 
 
 ### 7.4 Resumo semanal
 
-**Quando:** na tela de resultados, botão "Resumir minha semana".
-**Saída:** até 4 frases e uma sugestão de ajuste. **A IA não calcula nada:** só explica números que recebeu prontos.
+**Quando:** no topo da tela de resultados, gerado sozinho e guardado; botão "Resumir de novo".
+**Saída:** até 3 frases, **um ajuste** de uma lista fechada (cartela de selos, limite de convites, limite de benefícios, bônus, um dia a mais ou a menos) com o motivo, e a **estimativa** do efeito numa métrica. A IA não calcula os números do painel nem a margem: recebe prontos. A estimativa é um palpite com a etiqueta "estimativa da IA"; o código confere o ajuste com as regras do copiloto e a estimativa com limites de plausibilidade. O restaurante aceita ou ajusta no copiloto (decisão de 12/12 em `docs/DECISOES.md`).
 
 ---
 

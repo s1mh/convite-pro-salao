@@ -58,6 +58,15 @@ export const REGRAS = {
     semanaAtivaDias: 7, // restaurante ativo: campanha aprovada e 1 check-in nos últimos 7 dias
   },
 
+  // Ajuste sugerido pela IA no resumo da semana: limites do que ela pode propor.
+  ajuste: {
+    passoMaxSelos: 2, // a cartela muda no máximo 2 selos de uma vez
+    fatorMaxLimite: 2, // limites de convites e de benefícios: no máximo o dobro ou a metade
+    variacaoMaxTaxa: 0.15, // a estimativa de uma taxa muda no máximo 15 pontos percentuais
+    variacaoMaxCusto: 0.5, // a estimativa de custo muda no máximo 50%
+    variacaoMaxVisitas: 10, // a estimativa de visitas a mais muda no máximo 10
+  },
+
   // 8.3 Simulador "Simular 4 semanas" (decisões do Samuel: taxas conservadoras, todos os restaurantes com salão).
   simulador: {
     semanas: 4,

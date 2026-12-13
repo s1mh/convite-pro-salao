@@ -1,9 +1,13 @@
 "use client";
 // Botões de cliente da tela de Resultados: simular, apagar e resetar (bastidores)
-// e o resumo semanal da IA (7.4).
-import { Database, Eraser, Play, RotateCcw, Sparkles } from "lucide-react";
+// e o resumo semanal da IA (7.4), com o ajuste sugerido.
+import { Check, Database, Eraser, Play, RotateCcw, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { apagarSimulacao, resetarTodosOsDados, resumirMinhaSemana, simularSemanas } from "@/app/restaurante/acoes";
+import { aceitarAjuste, apagarSimulacao, resetarTodosOsDados, resumirDeNovo, simularSemanas } from "@/app/restaurante/acoes";
+import { METRICAS } from "@/lib/regras/ajuste";
+import type { ResumoGuardado } from "@/lib/servidor/resumo";
 import { Cartao, IconeIA, SeloOrigem } from "./pecas";
 
 export function BotoesSimulacao({ haSimulacao }: { haSimulacao: boolean }) {
@@ -52,38 +56,99 @@ export function BotoesSimulacao({ haSimulacao }: { haSimulacao: boolean }) {
   );
 }
 
-export function ResumoSemana() {
-  const [resumo, setResumo] = useState<Awaited<ReturnType<typeof resumirMinhaSemana>> | null>(null);
-  const [carregando, carregar] = useTransition();
+const formatar = (valor: number, formato: string) => (formato === "pct" ? `${Math.round(valor * 100)}%` : formato === "reais" ? `R$ ${Math.round(valor)}` : String(Math.round(valor)));
+
+// Resumo da semana no topo de Resultados: o que aconteceu, o ajuste sugerido e o efeito
+// esperado. A IA sugere; as regras conferem; a Dona Márcia aceita ou ajusta no copiloto.
+export function ResumoSemana({ resumo, simulado }: { resumo: ResumoGuardado; simulado: boolean }) {
+  const [rodando, rodar] = useTransition();
+  const [qual, setQual] = useState<"aceitar" | "resumir" | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [aplicado, setAplicado] = useState(false);
+  const router = useRouter();
+  const comAjuste = resumo.ajuste.tipo !== "nenhum" && resumo.id;
+  const e = resumo.estimativa;
+  const aceitar = () => {
+    setQual("aceitar");
+    setErro(null);
+    rodar(async () => {
+      const r = await aceitarAjuste(resumo.id!);
+      if (!r.ok) setErro(r.erro);
+      else {
+        setAplicado(true);
+        router.refresh();
+      }
+      setQual(null);
+    });
+  };
   return (
-    <Cartao className="flex flex-col gap-4 bg-cinza-claro/60 sm:flex-row">
-      <IconeIA />
-      <div className="min-w-0 flex-1">
-        {resumo ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-cinza">Resumo da semana</p>
-              <SeloOrigem usouFallback={resumo.usouFallback} />
+    <Cartao className="border-tinta/15">
+      <div className="flex gap-3">
+        <IconeIA />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-semibold">Resumo da semana</p>
+            <SeloOrigem usouFallback={resumo.usouFallback} />
+            {simulado && <span className="rounded-full bg-amarelo-claro px-2 py-0.5 text-[10px] font-medium text-[#8a6100]">simulado</span>}
+          </div>
+          <p className="mt-1.5 leading-relaxed">{resumo.resumo}</p>
+
+          {comAjuste ? (
+            <div className="mt-3 rounded-xl border border-cinza-linha p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-cinza">Ajuste sugerido</p>
+              <p className="mt-1 text-lg font-semibold">{resumo.descricao}</p>
+              <p className="mt-1 text-sm">
+                <b>Por quê:</b> {resumo.motivo}
+              </p>
+              {e && (
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <span className="rounded-full bg-cinza-claro px-2 py-0.5 text-[11px] font-medium text-cinza">estimativa da IA</span>
+                  {METRICAS[e.metrica].nome}: de {formatar(e.de, METRICAS[e.metrica].formato)} para cerca de {formatar(e.para, METRICAS[e.metrica].formato)}
+                </p>
+              )}
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-verde">
+                <Check size={13} /> Conferido pelas regras da campanha: trava de margem, horário tranquilo e limites.
+              </p>
+              {resumo.aplicadoEm || aplicado ? (
+                <p className="mt-3 flex items-center gap-1.5 text-sm font-medium">
+                  <Check size={15} className="text-verde" /> Ajuste aplicado. A campanha nova já vale na sua demo.
+                </p>
+              ) : (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button disabled={rodando} onClick={aceitar} className="rounded-lg bg-vermelho px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+                    {qual === "aceitar" ? "Aplicando..." : "Aceitar"}
+                  </button>
+                  <Link href={`/restaurante/copiloto?ajuste=${resumo.id}`} className="rounded-lg border border-cinza-linha px-4 py-2.5 text-sm font-medium">
+                    Ajustar no copiloto
+                  </Link>
+                </div>
+              )}
+              {erro && <p className="mt-2 text-sm text-vermelho">{erro}</p>}
             </div>
-            <p className="mt-1.5 leading-relaxed">{resumo.resumo}</p>
+          ) : (
             <p className="mt-2 text-sm">
-              <b>Sugestão:</b> {resumo.sugestao}
+              <b>Sugestão:</b> {resumo.motivo}
             </p>
-            {resumo.usouFallback && resumo.problemas.length > 0 && (
-              <p className="mt-2 text-xs text-cinza">Motivo: {resumo.iaFora ? "IA fora do ar (simulado na demo)" : resumo.problemas.join("; ")}</p>
-            )}
-          </>
-        ) : (
-          <p className="text-sm text-cinza">O copiloto explica os números em poucas frases e sugere um ajuste na campanha. Ele não calcula nada: só lê os números deste painel.</p>
-        )}
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-cinza">
+            <button
+              disabled={rodando}
+              onClick={() => {
+                setQual("resumir");
+                rodar(async () => {
+                  await resumirDeNovo();
+                  setQual(null);
+                });
+              }}
+              className="flex items-center gap-1 underline disabled:opacity-60"
+            >
+              <Sparkles size={12} /> {qual === "resumir" ? "Resumindo..." : "Resumir de novo"}
+            </button>
+            {resumo.usouFallback && resumo.problemas.length > 0 && <span>Motivo do texto padrão: {resumo.iaFora ? "IA fora do ar (simulado na demo)" : resumo.problemas.slice(-2).join("; ")}</span>}
+          </div>
+        </div>
       </div>
-      <button
-        onClick={() => carregar(async () => setResumo(await resumirMinhaSemana()))}
-        disabled={carregando}
-        className="flex h-fit shrink-0 items-center gap-1.5 rounded-lg bg-vermelho px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
-      >
-        <Sparkles size={15} /> {carregando ? "Resumindo..." : resumo ? "Resumir de novo" : "Resumir minha semana"}
-      </button>
     </Cartao>
   );
 }

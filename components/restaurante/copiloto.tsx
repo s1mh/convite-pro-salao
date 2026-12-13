@@ -20,11 +20,12 @@ type Props = {
   ocupacoes: Ocupacao[];
   cardapio: ItemCardapio[];
   inicial: CampanhaEditavel;
-  origemInicial: "casa" | "sua" | "margem";
+  origemInicial: "casa" | "sua" | "margem" | "ajuste";
   falhas: ReactNode;
+  ajuste?: { descricao: string; motivo: string } | null; // veio do "Ajustar no copiloto", em Resultados
 };
 
-export function Copiloto({ financeiro, ocupacoes, cardapio, inicial, origemInicial, falhas }: Props) {
+export function Copiloto({ financeiro, ocupacoes, cardapio, inicial, origemInicial, falhas, ajuste = null }: Props) {
   const [campanha, setCampanha] = useState<CampanhaEditavel>(inicial);
   const [diagnostico, setDiagnostico] = useState<Diagnostico | null>(null);
   const [recusa, setRecusa] = useState<{ erro: string | null; verificacoes: Verificacao[] } | null>(null);
@@ -133,7 +134,7 @@ export function Copiloto({ financeiro, ocupacoes, cardapio, inicial, origemInici
             </Cartao>
 
             <Cartao>
-              <p className="font-semibold">{diagnostico?.campanha ? "Campanha sugerida" : origemInicial === "sua" ? "Sua campanha no ar" : "Campanha"}</p>
+              <p className="font-semibold">{diagnostico?.campanha ? "Campanha sugerida" : origemInicial === "ajuste" ? "Campanha com o ajuste da semana" : origemInicial === "sua" ? "Sua campanha no ar" : "Campanha"}</p>
               <p className="text-xs text-cinza">Tudo é editável. As margens são de uma mesa de 2 ({reais(financeiro.ticket_mesa)} de ticket, {reais(financeiro.custo_mesa)} de custo).</p>
               <div className="mt-4 space-y-4 text-sm">
                 <Campo rotulo="2 por 1 na primeira visita" margem={validacao.margens.dois_por_um} financeiro={financeiro}>
@@ -243,6 +244,11 @@ export function Copiloto({ financeiro, ocupacoes, cardapio, inicial, origemInici
               <AlertTriangle size={13} className="mt-0.5 shrink-0 text-amber-600" />
               <span>{diagnostico.ajustes.join(" ")}</span>
             </span>
+          </DecisaoRestaurante>
+        )}
+        {ajuste && !diagnostico && (
+          <DecisaoRestaurante etiqueta="Ajuste da semana" tom="ia">
+            Preenchida com o ajuste que a IA sugeriu em Resultados: <b>{ajuste.descricao}</b>. {ajuste.motivo} Edite o que quiser e aprove; as regras conferem tudo de novo.
           </DecisaoRestaurante>
         )}
         {origemInicial === "margem" && !diagnostico && (

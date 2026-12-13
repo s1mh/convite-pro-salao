@@ -8,14 +8,14 @@ import { z } from "zod";
 import { COOKIE_IA_FORA } from "@/lib/demo/cenarios";
 import { analisarSalao } from "@/lib/ia/diagnostico";
 import { gerarMateriais } from "@/lib/ia/materiais";
-import { nomesDaCampanha } from "@/lib/ia/ofertas";
-import { resumirSemana } from "@/lib/ia/resumo";
+import { camposEditaveis } from "@/lib/regras/campanha";
 import { buscarCardapio, buscarOcupacao, campanhaAtiva } from "@/lib/servidor/dados";
 import { iaForaDoAr } from "@/lib/servidor/ia-demo";
 import { mensagemLimite, permitido } from "@/lib/servidor/limite";
 import { agora } from "@/lib/servidor/relogio";
 import { aprovarCampanha, clientesProximos, financeiro, pratoMaisPedido, restauranteDemo, salvarMateriais, type MateriaisSalao } from "@/lib/servidor/restaurante";
-import { carregarResultados, limparSimulacao, numerosParaResumo, resetarDados, simularQuatroSemanas } from "@/lib/servidor/simulacao";
+import { ajusteGuardado, marcarAplicado, obterResumo } from "@/lib/servidor/resumo";
+import { limparSimulacao, resetarDados, simularQuatroSemanas } from "@/lib/servidor/simulacao";
 import { idVisitante } from "@/lib/servidor/visitante";
 
 export async function analisarMeuSalao() {
@@ -106,13 +106,30 @@ export async function resetarTodosOsDados() {
   return { ok: true as const };
 }
 
-export async function resumirMinhaSemana() {
+// Resumo da semana (7.4, v4): aparece pronto no topo de Resultados. Este botão gera de novo.
+export async function resumirDeNovo() {
+  await obterResumo(await idVisitante(), await iaForaDoAr(), true);
+  refresh();
+}
+
+// "Aceitar" o ajuste sugerido: vira uma campanha nova do testador, conferida pelas mesmas
+// regras do copiloto. A campanha precisa ser a mesma de quando a IA sugeriu.
+export async function aceitarAjuste(id: string) {
+  if (!(await permitido("aprovar"))) return { ok: false as const, erro: mensagemLimite("aprovar") };
+  const visitante = await idVisitante();
+  const linha = await ajusteGuardado(String(id).slice(0, 64));
+  if (!linha) return { ok: false as const, erro: "Este ajuste não existe mais. Gere o resumo de novo." };
   const r = await restauranteDemo();
-  const momento = new Date();
-  const [res, campanha, cardapio, iaFora] = await Promise.all([carregarResultados(momento, r.id), campanhaAtiva(r.id, await idVisitante()), buscarCardapio(r.id), iaForaDoAr()]);
-  const nomes = campanha ? nomesDaCampanha(campanha, cardapio) : null;
-  const numeros = numerosParaResumo(res);
-  const falha = iaFora || !(await permitido("ia"));
-  const resumo = await resumirSemana(r.nome, campanha, nomes, numeros, { semanas: res.dias / 7, simulado: res.simulado }, falha);
-  return { ...resumo, numeros, iaFora };
+  const atual = await campanhaAtiva(r.id, visitante);
+  if (!atual || JSON.stringify(camposEditaveis(atual)) !== JSON.stringify(camposEditaveis(linha.campanha_base)))
+    return { ok: false as const, erro: "A campanha mudou depois da sugestão. Gere o resumo de novo." };
+  const quando = await agora();
+  const explicacao = `Ajuste do resumo da semana: ${linha.resultado.descricao}. ${linha.resultado.motivo}`;
+  const resultado = await aprovarCampanha(linha.campanhaNova, explicacao.slice(0, 1000), visitante, quando);
+  if (!resultado.ok) return { ok: false as const, erro: resultado.verificacoes.filter((v) => !v.ok).map((v) => v.detalhe).join(" · ") };
+  await marcarAplicado(linha.id, visitante, linha.campanhaNova, quando);
+  const cardapio = await buscarCardapio(r.id);
+  await salvarMateriais(resultado.campanha.id, semProblemas(await gerarMateriais(r, resultado.campanha, cardapio, await iaForaDoAr())));
+  refresh();
+  return { ok: true as const };
 }

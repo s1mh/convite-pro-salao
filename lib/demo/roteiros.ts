@@ -148,8 +148,8 @@ export const ROTEIRO_RESTAURANTE: { caminho: string; faca: string; repare: strin
   },
   {
     caminho: "/restaurante/resultados",
-    faca: "Se o painel estiver vazio, toque aqui em “Simular 4 semanas”. Depois, leia o quadro “Como sabemos que funcionou”.",
+    faca: "Se o painel estiver vazio, toque aqui em “Simular 4 semanas”. Leia o resumo da IA no topo e toque em “Aceitar” ou “Ajustar no copiloto”.",
     repare:
-      "O número que prova o case são as visitas a mais. Comparamos quem recebeu o convite com clientes parecidos que, por sorteio, não receberam. A diferença entre os dois grupos é o que o convite gerou. E o delivery desses clientes não caiu.",
+      "Visitas a mais é o número que prova o case: quem recebeu o convite contra clientes parecidos que, por sorteio, não receberam. Com isso, a IA sugere um ajuste e estima o efeito, a trava de margem confere e a Dona Márcia decide.",
   },
 ];

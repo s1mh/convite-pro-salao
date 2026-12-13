@@ -45,3 +45,18 @@ export function validarCampanha(c: CampanhaEditavel, ocupacoes: Ocupacao[], card
   ];
   return { ok: verificacoes.every((v) => v.ok), margens: ofertas.margens, verificacoes };
 }
+
+// Só os campos que o restaurante edita, na mesma ordem: serve para comparar campanhas.
+export const camposEditaveis = (c: CampanhaEditavel): CampanhaEditavel => ({
+  dias: c.dias,
+  hora_inicio: c.hora_inicio,
+  hora_fim: c.hora_fim,
+  item_2por1: c.item_2por1,
+  dois_por_um_so_no_horario: c.dois_por_um_so_no_horario,
+  bonus_tipo: c.bonus_tipo,
+  bonus_item: c.bonus_item,
+  selos_cartela: c.selos_cartela,
+  premio_item: c.premio_item,
+  limite_diario: c.limite_diario,
+  teto_diario: c.teto_diario,
+});

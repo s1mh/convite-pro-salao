@@ -15,9 +15,9 @@ export const PREMISSAS = {
     fonte: "Premissa nossa (sem dado público). É a regra 6.2 aplicada à base do iFood.",
   },
   restauranteNoComerFora: {
-    nome: "Esse restaurante tem salão, está no Comer Fora e tem campanha no ar",
-    valores: { conservador: 0.1, base: 0.15, otimista: 0.25 },
-    fonte: "Briefing: só 25% dos 400 mil parceiros têm salão (75% só delivery). Desses, uma parte está no Comer Fora.",
+    nome: "Pelo menos um desses restaurantes tem salão, está no Comer Fora e tem campanha",
+    valores: { conservador: 0.1, base: 0.15, otimista: 0.25 }, // chance de CADA restaurante; a conta usa a de pelo menos um
+    fonte: "Briefing: só 25% dos 400 mil parceiros têm salão (75% só delivery). Desses, uma parte está no Comer Fora. Cada restaurante convida os próprios clientes, e o cliente costuma ter mais de um restaurante de sempre.",
   },
   perto: {
     nome: "Mora a até 3 km do restaurante",
@@ -41,14 +41,20 @@ export const PREMISSAS = {
   },
 } satisfies Record<string, Premissa>;
 
+// Quantos restaurantes de sempre cada cliente recorrente tem. Cada um é uma chance de convite:
+// a chance de pelo menos um estar no Comer Fora é 1 − (1 − p)^n.
+export const RESTAURANTES_POR_CLIENTE: Record<Cenario, number> = { conservador: 1, base: 2, otimista: 2 };
+export const peloMenosUm = (p: number, n: number) => 1 - (1 - p) ** n;
+
 export type Etapa = { nome: string; taxa: number; pessoas: number };
 
-export function dimensionar(c: Cenario, p = PREMISSAS, base = BRIEFING.usuariosIfood) {
+export function dimensionar(c: Cenario, p = PREMISSAS, base = BRIEFING.usuariosIfood, n = RESTAURANTES_POR_CLIENTE[c]) {
   let pessoas = base;
   const etapas: Etapa[] = [];
-  for (const premissa of Object.values(p)) {
-    pessoas *= premissa.valores[c];
-    etapas.push({ nome: premissa.nome, taxa: premissa.valores[c], pessoas: Math.round(pessoas) });
+  for (const [chave, premissa] of Object.entries(p)) {
+    const taxa = chave === "restauranteNoComerFora" ? peloMenosUm(premissa.valores[c], n) : premissa.valores[c];
+    pessoas *= taxa;
+    etapas.push({ nome: premissa.nome, taxa, pessoas: Math.round(pessoas) });
   }
   const lacuna = BRIEFING.meta2028 - BRIEFING.ativosHoje;
   const elegiveis = etapas[3].pessoas; // quem pode receber o convite

@@ -376,3 +376,5 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 - **O que:** uma conta de funil, em três cenários, de quantos usuários ativos a mais o convite traz por ano (`docs/DIMENSIONAMENTO.md`, valores em `lib/regras/dimensionamento.ts`, `npm run dimensionar`).
 - **Resultado:** no cenário base, cerca de 130 mil por ano, uns 11% da lacuna de 2,5 mi em 2 anos (de 1% a 62% entre os cenários). Preferimos mostrar o número honesto: o convite é um canal barato entre vários, e a alavanca maior é a cobertura de restaurantes no Comer Fora.
 - **Por quê:** o avaliador vai perguntar "quanto isso ajuda na meta?". Com as premissas à vista e editáveis, o Samuel muda um número na hora e mostra o efeito.
+
+- **Revisão (mesmo dia):** o Samuel lembrou que a meta não depende de um restaurante só. A conta passou a considerar que cada cliente tem mais de um restaurante de sempre (1, 2 e 2 nos três cenários), e cada um é uma chance de convite: entra a chance de pelo menos um estar no Comer Fora. O cenário base subiu para cerca de 245 mil por ano (20% da lacuna em 2 anos).

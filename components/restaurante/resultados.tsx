@@ -46,7 +46,7 @@ export function BotoesSimulacao({ haSimulacao }: { haSimulacao: boolean }) {
       </div>
       <p className="mt-2 text-[11px] text-zinc-500">
         {aviso ??
-          "A simulação passa 4 semanas de pedidos dos 600 clientes fictícios pelas mesmas regras do produto (6.2 e 6.5) e sorteia quem salva e quem visita. Todo número que vem dela leva a etiqueta “simulado”. Vale para todos os testadores."}
+          "A simulação passa 4 semanas de pedidos dos 600 clientes fictícios pelas mesmas regras do produto (quem recebe o convite, check-in e benefícios) e sorteia quem salva e quem visita. Todo número que vem dela leva a etiqueta “simulado”. Vale para todos os testadores."}
       </p>
     </div>
   );

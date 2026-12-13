@@ -33,7 +33,7 @@ export default async function Perfil() {
       tela={{ numero: "10", nome: "Perfil" }}
       decisoes={[
         { etiqueta: "Cartela", tom: "dado", texto: "Se a pessoa sumir por 21 dias com a cartela incompleta, o próximo pedido de delivery traz o convite de volta (“faltam N selos”)." },
-        { etiqueta: "Medição", tom: "dado", texto: "Cada primeira visita do grupo de teste entra na métrica principal. O painel compara com o controle, que nunca viu o convite." },
+        { etiqueta: "Medição", tom: "dado", texto: "Esta primeira visita conta nos Resultados. Lá, os convidados são comparados com o grupo de controle, que nunca vê o convite." },
       ]}
     >
       <div className="min-h-full bg-white pb-8">

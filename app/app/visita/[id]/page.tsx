@@ -34,21 +34,21 @@ export default async function Sucesso({ params }: PageProps<"/app/visita/[id]">)
   ];
   if (decisao?.cartela)
     decisoes.push({
-      etiqueta: "Cartela 6.3",
+      etiqueta: "Cartela",
       tom: "regra",
       texto: `${decisao.selos} selo(s): ${decisao.cartela.selosAntes} → ${decisao.cartela.selosDepois} de ${decisao.cartela.necessarios}.${
         decisao.cartela.nova ? " Cartela nova, válida por 3 meses." : ""
-      }${completou ? " Completou: o prêmio sai nesta visita, fora do teto diário." : ""} Um selo por dia por restaurante.`,
+      }${completou ? " Completou: o prêmio sai nesta visita." : ""} Um selo por dia por restaurante.`,
     });
   if (decisao?.avisos.length)
     decisoes.push({ etiqueta: "Ficou para depois", tom: "regra", texto: <ul className="space-y-0.5">{decisao.avisos.map((a) => <li key={a}>– {a}</li>)}</ul> });
   if (decisao?.conviteDeVolta)
     decisoes.push({
-      etiqueta: "Convite de volta 6.5",
+      etiqueta: "Convite de volta",
       tom: "regra",
       texto: (
         <>
-          Chegou sem convite: não gastou o 2 por 1 e {decisao.conviteDeVolta.id ? "ganhou um convite de volta, já salvo:" : "não ganhou convite de volta:"}
+          Chegou sem convite: não usou o 2 por 1, porque já tinha decidido vir, e {decisao.conviteDeVolta.id ? "ganhou um convite de volta, já salvo:" : "não ganhou convite de volta:"}
           <Verificacoes itens={decisao.conviteDeVolta.verificacoes} />
         </>
       ),
@@ -57,9 +57,9 @@ export default async function Sucesso({ params }: PageProps<"/app/visita/[id]">)
     decisoes.push({
       etiqueta: "Antifraude",
       tom: "regra",
-      texto: `Aparelho com ${decisao.contexto.contasNoAparelho} conta(s) hoje (alerta acima de ${REGRAS.checkin.contasPorAparelhoPorDia})${
+      texto: `Aparelho com ${decisao.contexto.contasNoAparelho} conta(s) hoje (alerta com mais de ${REGRAS.checkin.contasPorAparelhoPorDia})${
         decisao.suspeito ? ": marcado como suspeito no painel, sem bloquear." : "."
-      } Teto diário: ${decisao.contexto.usosHoje} de ${decisao.contexto.tetoDiario ?? "–"} benefícios antes desta visita.`,
+      } Limite do dia: ${decisao.contexto.usosHoje} de ${decisao.contexto.tetoDiario ?? "–"} benefícios já usados antes desta visita.`,
     });
 
   return (

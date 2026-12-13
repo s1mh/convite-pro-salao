@@ -24,7 +24,7 @@ const ATALHOS = [
 export default async function Inicio() {
   const id = await clienteDemo();
   const [cliente, restaurantes, ultimas] = await Promise.all([buscarCliente(id), listarRestaurantes(), ultimasLojas(id)]);
-  if (!cliente) throw new Error("Cliente não encontrado. Rode o seed.");
+  if (!cliente) throw new Error("Cliente da demo não encontrado. Os dados de exemplo precisam ser recriados.");
   // A Nonna Rosa sempre aparece primeiro: é a loja do pedido de sempre nos cenários.
   const ordem = [RESTAURANTE_DEMO, ...ultimas.filter((r) => r !== RESTAURANTE_DEMO)];
   const lojas = ordem.map((r) => restaurantes.find((x) => x.id === r)).filter((r) => !!r).slice(0, 6);
@@ -34,8 +34,8 @@ export default async function Inicio() {
       etapa="inicio"
       tela={{ numero: "1", nome: "Início do app" }}
       decisoes={[
-        { etiqueta: "Cliente", tom: "dado", texto: `${cliente.primeiro_nome}, fictício, grupo de ${cliente.grupo} (sorteio 80/20, regra 6.6). Endereço fictício.` },
-        { etiqueta: "Fluxo", tom: "dado", texto: "As telas 1 a 6 são o delivery de sempre, rápidas e com tudo escolhido. Nada de convite antes do pedido confirmado." },
+        { etiqueta: "Cliente", tom: "dado", texto: `${cliente.primeiro_nome}, cliente fictício, no grupo de ${cliente.grupo}. Um sorteio separa os clientes: 8 em cada 10 ficam no grupo de teste e podem receber o convite; 2 em cada 10 ficam no grupo de controle e não recebem, para servir de comparação.` },
+        { etiqueta: "Fluxo", tom: "dado", texto: "As telas 1 a 6 são o delivery de sempre, com tudo já escolhido para ir rápido. O convite só aparece depois do pedido confirmado." },
       ]}
     >
       <div className="min-h-full bg-white pb-6">

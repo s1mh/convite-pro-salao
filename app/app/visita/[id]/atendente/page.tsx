@@ -34,16 +34,16 @@ export default async function Atendente({ params }: PageProps<"/app/visita/[id]/
       etapa="beneficio"
       tela={{ numero: "10", nome: "Mostre a tela ao atendente" }}
       decisoes={[
-        { etiqueta: "Seção 6.5", tom: "regra", texto: "Restaurante independente: o benefício é mostrado ao atendente, sem código. Ele confere “Check-in realizado”, a data e a hora (como orienta o iFood) e aplica na conta. Sem integração com o caixa." },
+        { etiqueta: "Mostre a tela", tom: "regra", texto: "Como no app real, em restaurante independente: o cliente mostra a tela, sem código. O garçom confere “Check-in realizado”, a data e a hora (como orienta o iFood) e aplica na conta. Não precisa ligar nada ao caixa." },
         {
           etiqueta: "Uso registrado",
           tom: "dado",
-          texto: `Gravado em benefit_uses: ${lista.map((u) => TITULO[u.tipo]).join(", ")}. O 2 por 1 vale uma vez por cliente; a cortesia, uma vez por dia; o prêmio, uma vez por cartela completa.`,
+          texto: `Guardado no banco de dados: ${lista.map((u) => TITULO[u.tipo]).join(", ")}. O 2 por 1 vale uma vez por cliente; a cortesia, uma vez por dia; o prêmio, uma vez por cartela completa.`,
         },
         {
           etiqueta: "Recado",
           tom: campanha?.materiais?.recado ? "ia" : "dado",
-          texto: campanha?.materiais?.recado ? "Escrito pela IA e aprovado pelo restaurante (7.2)." : "Texto padrão: o restaurante ainda não aprovou um recado da IA (7.2).",
+          texto: campanha?.materiais?.recado ? "Escrito pela IA e aprovado pela Dona Márcia." : "Texto padrão: o restaurante ainda não aprovou um recado escrito pela IA.",
         },
       ]}
       escuro

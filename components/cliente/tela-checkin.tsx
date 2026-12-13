@@ -23,7 +23,7 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
 
   if (!ctx || (porta.tipo === "qr_mesa" && (ctx.entrada.porta.tipo !== "qr_mesa" || !ctx.entrada.porta.qrDoRestaurante))) {
     return (
-      <Palco etapa="checkin" tela={{ numero: "9", nome: "Check-in" }} decisoes={[{ etiqueta: "QR 6.5", tom: "falha", texto: "Assinatura HMAC do QR não confere com este restaurante: check-in recusado." }]}>
+      <Palco etapa="checkin" tela={{ numero: "9", nome: "Check-in" }} decisoes={[{ etiqueta: "QR inválido", tom: "falha", texto: "A assinatura secreta deste QR não é a da Nonna Rosa: check-in recusado. Ninguém consegue imprimir um QR falso." }]}>
         <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
           <QrCode size={40} className="text-cinza" />
           <p className="font-semibold">Este QR Code não é válido</p>
@@ -57,26 +57,26 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
     decisoes.push({
       etiqueta: "Última tentativa",
       tom: "falha",
-      texto: `Recusada pela regra 6.5 (${recusa.motivo.replaceAll("_", " ")}): “${recusa.erro}”${recusa.falha ? " (falha simulada)" : ""}`,
+      texto: `Check-in recusado: “${recusa.erro}”${recusa.falha ? " (falha de teste)" : ""}`,
     });
   decisoes.push(
     ctx.entrada.porta.tipo === "qr_mesa"
       ? {
-          etiqueta: "QR fixo 6.5",
+          etiqueta: "QR do salão",
           tom: "regra",
-          texto: `${cliente.primeiro_nome} escaneou o QR do display, o mesmo em todas as mesas e no balcão. QR assinado (HMAC do id do restaurante), impresso uma vez. Pelo QR, a presença já está provada.`,
+          texto: `${cliente.primeiro_nome} escaneou o QR do display, o mesmo em todas as mesas e no balcão. O QR tem uma assinatura secreta, então não dá para falsificar, e é impresso uma vez só. Quem escaneia já prova que está no salão.`,
         }
       : {
-          etiqueta: "GPS 6.5",
+          etiqueta: "GPS",
           tom: "regra",
-          texto: `Check-in pelo botão: o app confere a distância. GPS simulado a ${falha === "gps_longe" ? GPS_LONGE_M : GPS_NO_SALAO_M} m (máximo ${restaurante.raio_gps_m} m).`,
+          texto: `Check-in pelo botão do app: o GPS confere a distância. Nesta demo, o GPS é simulado: a ${falha === "gps_longe" ? GPS_LONGE_M : GPS_NO_SALAO_M} m (máximo ${restaurante.raio_gps_m} m).`,
         },
   );
   if (restaurante.usa_palavra_do_dia)
     decisoes.push({
       etiqueta: "Palavra do dia",
       tom: "regra",
-      texto: `Ligada neste restaurante (adesão opcional). Aceita maiúsculas e sem acento. Tentativas erradas hoje: ${ctx.tentativas} de ${REGRAS.checkin.tentativasPalavraPorDia}. A palavra está nos atalhos abaixo.`,
+      texto: `A Nonna Rosa escolheu usar (é opcional). O garçom fala a palavra e o cliente digita; vale com ou sem acento e maiúscula. Tentativas erradas hoje: ${ctx.tentativas} de ${REGRAS.checkin.tentativasPalavraPorDia}. A palavra está nos atalhos, mais abaixo.`,
     });
   decisoes.push({
     etiqueta: "Prévia da visita",
@@ -102,9 +102,9 @@ export async function TelaCheckin({ restauranteId, porta }: { restauranteId: str
     ),
   });
   decisoes.push({
-    etiqueta: "LGPD 6.7",
+    etiqueta: "LGPD",
     tom: "regra",
-    texto: "Dois consentimentos separados, nenhum marcado; o benefício não depende do segundo. Melhoria nossa: o fluxo real não mostra consentimento. Sem CPF, como no app real para restaurante independente.",
+    texto: "Dois consentimentos separados, nenhum já marcado. O benefício não depende do segundo (receber ofertas). É uma melhoria nossa: o app real não pede. Sem CPF, como no app real.",
   });
 
   return (

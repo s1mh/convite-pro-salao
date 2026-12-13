@@ -41,16 +41,16 @@ async function Painel() {
     <ComBastidores
       bastidores={
         <BastidoresRestaurante>
-          <DecisaoRestaurante etiqueta="Regra 6.1" tom="regra">
-            Hora ociosa: ocupação média abaixo de 40% naquele dia e hora (4 semanas). Pico: 75% ou mais. São {horasOciosas} horas ociosas por semana.
+          <DecisaoRestaurante etiqueta="Horário tranquilo" tom="regra">
+            Uma hora é tranquila quando, na média das últimas 4 semanas, menos de 40% das mesas estavam ocupadas. Pico é 75% ou mais. A Nonna Rosa tem {horasOciosas} horas tranquilas por semana.
           </DecisaoRestaurante>
           <DecisaoRestaurante etiqueta={campanha?.visitante ? "Sua campanha" : "Campanha da casa"} tom="dado">
             {campanha?.visitante
               ? "Esta campanha foi aprovada por você no copiloto e vale só para a sua demo. Os outros testadores continuam vendo a campanha da casa."
-              : "Esta é a campanha de exemplo do seed. Se você aprovar outra no copiloto, ela passa a valer só para a sua demo."}
+              : "Esta é a campanha de exemplo da Nonna Rosa. Se você aprovar outra no copiloto, ela passa a valer só para a sua demo."}
           </DecisaoRestaurante>
-          <DecisaoRestaurante etiqueta="Regra 6.2" tom="regra">
-            Alcance do convite: {clientes.primeiraVisita + clientes.volta} clientes com 2 ou mais pedidos em 60 dias e até 3 km. {clientes.primeiraVisita} nunca vieram ao salão e{" "}
+          <DecisaoRestaurante etiqueta="Quem pode receber" tom="regra">
+            Alcance do convite: {clientes.primeiraVisita + clientes.volta} clientes pediram 2 vezes ou mais nos últimos 60 dias e moram a até 3 km. {clientes.primeiraVisita} nunca vieram ao salão e{" "}
             {clientes.volta} já vieram.
           </DecisaoRestaurante>
         </BastidoresRestaurante>

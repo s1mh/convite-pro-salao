@@ -228,13 +228,13 @@ export function Copiloto({ financeiro, ocupacoes, cardapio, inicial, origemInici
         {diagnostico &&
           (diagnostico.usouFallback ? (
             <DecisaoRestaurante etiqueta="Texto padrão" tom="falha">
-              A IA não foi usada, então o código montou a sugestão sozinho (7.1): as faixas abaixo de 40% no jantar, o prato mais pedido no delivery e a cortesia mais barata que
+              A IA não foi usada, então o código montou a sugestão sozinho: as faixas abaixo de 40% no jantar, o prato mais pedido no delivery e a cortesia mais barata que
               cabe na margem.
               {diagnostico.problemas.length > 0 && <span className="mt-1 block text-zinc-500">Motivo: {diagnostico.problemas.slice(-2).join(" · ")}</span>}
             </DecisaoRestaurante>
           ) : (
             <DecisaoRestaurante etiqueta="IA analisou" tom="ia">
-              Prompt diagnostico.v2. O código conferiu cada hora contra a ocupação real, cada item contra o cardápio e todo número da explicação contra os dados recebidos.
+              Versão do prompt: diagnostico.v2. O código conferiu cada hora contra a ocupação real, cada item contra o cardápio e todo número da explicação contra os dados recebidos.
             </DecisaoRestaurante>
           ))}
         {diagnostico && diagnostico.ajustes.length > 0 && (
@@ -247,13 +247,13 @@ export function Copiloto({ financeiro, ocupacoes, cardapio, inicial, origemInici
         )}
         {origemInicial === "margem" && !diagnostico && (
           <DecisaoRestaurante etiqueta="Falha de teste" tom="falha">
-            A campanha foi preenchida com o 2 por 1 na {nome(inicial.item_2por1).toLowerCase()}, o prato mais caro. A trava de margem (6.3) bloqueia a aprovação: veja o item em vermelho.
+            A campanha foi preenchida com o 2 por 1 na {nome(inicial.item_2por1).toLowerCase()}, o prato mais caro. A trava de margem bloqueia a aprovação: veja o item em vermelho.
           </DecisaoRestaurante>
         )}
-        <DecisaoRestaurante etiqueta="Regra 6.3" tom={reprovadas.length ? "falha" : "regra"}>
+        <DecisaoRestaurante etiqueta="Trava de margem" tom={reprovadas.length ? "falha" : "regra"}>
           {reprovadas.length
-            ? `Bloqueada: ${reprovadas.length} regra${reprovadas.length > 1 ? "s" : ""} em vermelho. O servidor confere de novo ao aprovar.`
-            : `Tudo dentro da margem mínima de ${pct(financeiro.margem_minima)}. A mesma conferência roda de novo no servidor ao aprovar.`}
+            ? `Bloqueada: ${reprovadas.length} regra${reprovadas.length > 1 ? "s" : ""} em vermelho. O sistema confere de novo ao aprovar.`
+            : `Tudo dentro da margem mínima de ${pct(financeiro.margem_minima)}. A mesma conferência roda de novo ao aprovar.`}
         </DecisaoRestaurante>
         <DecisaoRestaurante etiqueta="Só para você" tom="dado">
           A campanha que você aprovar vale só para a sua demo: os convites do seu cliente passam a usá-la. Os outros testadores continuam com a campanha da casa.

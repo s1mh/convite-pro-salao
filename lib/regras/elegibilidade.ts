@@ -70,7 +70,7 @@ export function verificarElegibilidade(e: EntradaElegibilidade) {
   const tipo = tipoDeConvite(e.historico, e.agora);
 
   const verificacoes: Verificacao[] = [
-    { regra: "grupo_teste", ok: e.grupo === "teste", detalhe: e.grupo === "teste" ? "Cliente no grupo de teste" : "Cliente no grupo de controle: não recebe convite" },
+    { regra: "grupo_teste", ok: e.grupo === "teste", detalhe: e.grupo === "teste" ? "No grupo de teste (o sorteio põe 8 em cada 10 clientes aqui)" : "No grupo de controle (o sorteio põe 2 em cada 10 clientes aqui): não recebe convite, para servir de comparação" },
     { regra: "pedido_confirmado", ok: e.statusPedidoAtual !== "cancelado", detalhe: e.statusPedidoAtual !== "cancelado" ? "Pedido de hoje confirmado" : "Pedido de hoje cancelado" },
     {
       regra: "pedidos_recentes",

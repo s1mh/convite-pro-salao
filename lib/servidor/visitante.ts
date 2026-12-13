@@ -48,7 +48,7 @@ const andar = (iso: string | null, ms: number) => (iso ? new Date(new Date(iso).
 
 async function copiarCliente(baseId: string, id: string, device: string) {
   const base = ou(await db().from("customers").select("*").eq("id", baseId).maybeSingle(), "cliente do seed") as Record<string, unknown> | null;
-  if (!base) throw new Error("Cliente do cenário não encontrado. Rode o seed.");
+  if (!base) throw new Error("Cliente do cenário não encontrado. Os dados de exemplo precisam ser recriados.");
   // Se duas páginas abrirem juntas, só uma cria a cópia (ignoreDuplicates).
   const criado = ou(
     await db().from("customers").upsert({ ...base, id, device_id: device }, { onConflict: "id", ignoreDuplicates: true }).select("id"),

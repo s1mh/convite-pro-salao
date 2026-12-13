@@ -58,16 +58,16 @@ async function Materiais() {
           {materiais &&
             (materiais.usou_fallback ? (
               <DecisaoRestaurante etiqueta="Texto padrão" tom="falha">
-                A IA não foi usada (ou escreveu algo que não batia com a campanha), então valem os textos padrão do código (7.2).
+                A IA não foi usada (ou escreveu algo que não batia com a campanha), então valem os textos padrão, escritos no código.
               </DecisaoRestaurante>
             ) : (
               <DecisaoRestaurante etiqueta="IA escreveu" tom="ia">
-                Prompt {materiais.versao}. O código conferiu cada dia, horário, item e benefício citado; qualquer coisa fora da campanha descartaria o texto. Preço e porcentagem
+                Versão do prompt: {materiais.versao}. O código conferiu cada dia, horário, item e benefício citado; qualquer coisa fora da campanha descartaria o texto. Preço e porcentagem
                 nunca são escritos pela IA.
               </DecisaoRestaurante>
             ))}
           <DecisaoRestaurante etiqueta="Display fixo" tom="regra">
-            O display da mesa vem no kit do iFood e não leva oferta, dia nem horário: imprime uma vez só. É um QR só por restaurante, igual em todas as mesas e no balcão. Ele é assinado (HMAC do id do restaurante): ninguém monta o QR de outro restaurante.
+            O display da mesa vem no kit do iFood e não leva oferta, dia nem horário: imprime uma vez só. É um QR só por restaurante, igual em todas as mesas e no balcão. Ele tem uma assinatura secreta: ninguém monta o QR de outro restaurante.
           </DecisaoRestaurante>
         </BastidoresRestaurante>
       }

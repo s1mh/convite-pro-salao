@@ -16,6 +16,21 @@ export default function Inicio() {
         </p>
       </header>
 
+      <section className="grid gap-4 rounded-2xl bg-cinza-claro p-5 text-sm leading-relaxed sm:grid-cols-3">
+        <p>
+          <b className="block">Para quem</b>
+          Quem pede delivery de um restaurante com salão, mora perto e nunca foi lá. E o restaurante que tem mesa sobrando em alguns horários.
+        </p>
+        <p>
+          <b className="block">O que faz</b>
+          Depois do pedido, convida para o salão com as ofertas que o Comer Fora já tem, só nos horários vazios.
+        </p>
+        <p>
+          <b className="block">O número que prova</b>
+          Visitas a mais: quantos clientes com convite foram ao salão, comparados a clientes parecidos que, por sorteio, não receberam o convite.
+        </p>
+      </section>
+
       <section className="grid gap-3">
         <form action={escolherCenario}>
           <input type="hidden" name="cenario" value="lucas" />

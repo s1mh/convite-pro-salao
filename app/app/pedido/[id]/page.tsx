@@ -36,22 +36,22 @@ export default async function Acompanhamento({ params, searchParams }: PageProps
   const distancia = km(distanciaKm(cliente, restaurante));
 
   const decisoes: Decisao[] = [
-    { etiqueta: "Momento", tom: "dado", texto: `Pedido confirmado às ${horaMinuto(pedido.criado_em)}. A regra do convite só roda depois disso.` },
+    { etiqueta: "Momento", tom: "dado", texto: `Pedido confirmado às ${horaMinuto(pedido.criado_em)}. Só agora o sistema decide se o cliente recebe o convite.` },
   ];
   if (d) {
     decisoes.push({
-      etiqueta: "Regra 6.2",
+      etiqueta: "Quem recebe o convite",
       tom: "regra",
       texto: (
         <>
           {d.elegivel ? (
             <>
-              Elegível, convite de <b>{d.tipo === "primeira_visita" ? "primeira visita" : "volta"}</b>
+              Recebe o convite de <b>{d.tipo === "primeira_visita" ? "primeira visita" : "volta"}</b>
               {d.faltamSelos ? ` (faltam ${d.faltamSelos} selos)` : ""}:
             </>
           ) : (
             <>
-              <b>Não recebe convite.</b> A regra que barrou está em vermelho:
+              <b>Não recebe o convite.</b> A condição que barrou está em vermelho:
             </>
           )}
           <Verificacoes itens={d.verificacoes} />
@@ -66,14 +66,14 @@ export default async function Acompanhamento({ params, searchParams }: PageProps
           ? {
               etiqueta: "IA escreveu",
               tom: "ia",
-              texto: `${o.cache ? "Texto que a IA já tinha escrito para este cliente e campanha (cache). " : ""}Prompt ${o.versao}; o código conferiu dias, horários, itens e benefícios (7.3): ${tamanho}.`,
+              texto: `A IA escreveu o título e o texto do convite${o.cache ? " (reaproveitado: ela já tinha escrito para este cliente e esta campanha)" : ""}. Depois, o código conferiu se os dias, horários, pratos e benefícios citados batem com a campanha: ${tamanho}. Versão do prompt: ${o.versao}.`,
             }
           : {
               etiqueta: "Texto padrão",
               tom: "falha",
               texto: (
                 <>
-                  A IA não foi usada, então vale o texto padrão do código (7.3): {tamanho}.
+                  A IA não foi usada, então o convite saiu com o texto padrão, escrito no código: {tamanho}.
                   {o?.problemas.length ? <span className="mt-1 block text-zinc-500">Motivo: {o.problemas.slice(-2).join(" · ")}</span> : null}
                 </>
               ),
@@ -81,7 +81,7 @@ export default async function Acompanhamento({ params, searchParams }: PageProps
       );
     }
     if (!d.elegivel && d.verificacoes.some((v) => v.regra === "grupo_teste" && !v.ok))
-      decisoes.push({ etiqueta: "Medição", tom: "dado", texto: "Ela passaria em todas as outras regras, então entra na base de comparação do grupo de controle (seção 10)." });
+      decisoes.push({ etiqueta: "Medição", tom: "dado", texto: "Ela cumpre todas as outras condições. Por isso conta no grupo de controle: os Resultados comparam quem recebeu o convite com clientes como ela, que não receberam." });
   }
 
   return (

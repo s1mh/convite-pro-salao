@@ -354,3 +354,12 @@ O CLAUDE.md foi reescrito (v2) com esse plano. A v1 continua no histórico do Gi
 **Por quê** (aprovado pelo Samuel): com a base antiga, 4 semanas davam só 21 convidados e 11 clientes no controle. O painel mostrava "+3 visitas", avisava que era cedo para concluir, e o alerta do delivery nunca podia disparar. Agora são 103 convidados contra 33 no controle: +10 visitas a mais (12,6% contra 3,0%), delivery estável e custo de R$ 42 por visita a mais.
 
 **Bug encontrado no caminho:** as leituras em páginas de 1000 linhas não tinham ordem fixa, e o Postgres repetia ou pulava linhas entre as páginas. Com 10 mil pedidos, o delivery aparecia +18% nos dois grupos. Toda leitura paginada agora ordena por `id`. Isso também corrige o alcance do convite no copiloto.
+
+## 12/12/2026: bastidores sem jargão e teste contra controle explicado
+
+**O que mudou:**
+- O roteiro guiado foi reescrito para servir de colinha na apresentação. O "Repare" de cada passo é uma frase que dá para falar em voz alta, e os passos formam uma história: o problema (Lucas nunca foi ao salão), o convite depois do pedido, as ofertas reais, o check-in, o selo e, no fim, a ponte para o lado do restaurante. O último passo do restaurante fecha com o número que prova o case.
+- Os bastidores não usam mais números de seção ("Regra 6.2"), nomes técnicos ("seed", "HMAC", "cache") nem nomes de tabela. Cada etiqueta diz o que a regra faz: "Quem recebe o convite", "Trava de margem", "Horário tranquilo".
+- A tela de Resultados ganhou o quadro "Como sabemos que funcionou", em três passos: quem usa, o sorteio e o número que prova. A conta é feita com os números do painel. Por exemplo: "Sem o convite, uns 3 dos 102 teriam ido. Foram 13: o convite trouxe 10 visitas a mais." A página inicial ganhou "Para quem", "O que faz" e "O número que prova".
+
+**Por quê** (pedido do Samuel): o case pede "deixe claro quem usa e qual número mostra que funcionou". O avaliador não conhece o nosso plano nem os números das seções, e o roteiro também é a colinha da apresentação.

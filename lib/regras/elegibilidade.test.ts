@@ -48,7 +48,7 @@ describe("6.2 cenários do convite", () => {
   it("cenário 4, Bia: grupo de controle não recebe, e os bastidores dizem qual regra barrou", () => {
     const r = verificarElegibilidade({ ...lucas, grupo: "controle" });
     expect(r.elegivel).toBe(false);
-    expect(r.verificacoes.find((v) => !v.ok)).toMatchObject({ regra: "grupo_teste", detalhe: "Cliente no grupo de controle: não recebe convite" });
+    expect(r.verificacoes.find((v) => !v.ok)).toMatchObject({ regra: "grupo_teste", detalhe: expect.stringContaining("No grupo de controle") });
   });
 });
 

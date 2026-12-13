@@ -22,7 +22,7 @@ export type MateriaisSalao = {
 
 export async function restauranteDemo() {
   const r = await buscarRestaurante(RESTAURANTE_DEMO);
-  if (!r) throw new Error("Restaurante da demo não encontrado. Rode o seed.");
+  if (!r) throw new Error("Restaurante da demo não encontrado. Os dados de exemplo precisam ser recriados.");
   return r;
 }
 

@@ -70,17 +70,17 @@ export default async function ComerFora({ params }: PageProps<"/app/comer-fora/[
   const decisoes: Decisao[] = [];
   if (comparacao && itemHoje)
     decisoes.push({
-      etiqueta: "Seção 6.4",
+      etiqueta: "Comparação",
       tom: "regra",
-      texto: `Comparação pelo que a pessoa leva: o pedido de delivery (${centavos(comparacao.hoje)} com entrega e serviço) e 2 pratos no cardápio do salão (${centavos(comparacao.salao.total)}). Sem falar mal do delivery.`,
+      texto: `Mostra o que a pessoa leva: o pedido de delivery de hoje (${centavos(comparacao.hoje)} com entrega e serviço) e 2 pratos pelo preço de 1 no salão (${centavos(comparacao.salao.total)}). Nunca fala mal do delivery.`,
     });
   if (campanha && prato)
     decisoes.push({
-      etiqueta: "Trava de margem 6.3",
+      etiqueta: "Trava de margem",
       tom: "regra",
       texto: (
         <>
-          Mesa de 2: ticket {centavos(f.ticket_mesa)}, custo {centavos(f.custo_mesa)}, margem mínima {pct(f.margem_minima)}.
+          Cada oferta precisa deixar lucro. Mesa de 2: conta média {centavos(f.ticket_mesa)}, custo {centavos(f.custo_mesa)}, lucro mínimo de {pct(f.margem_minima)}.
           <ul className="mt-1 space-y-0.5">
             <li>✓ 2 por 1 ({prato.nome}): {pct(margemDoisPorUm(prato.preco_salao ?? 0, f))}</li>
             {campanha.bonus_tipo === "cortesia" && bonus ? (
@@ -96,9 +96,9 @@ export default async function ComerFora({ params }: PageProps<"/app/comer-fora/[
     });
   if (campanha)
     decisoes.push({
-      etiqueta: "Regra 6.1",
+      etiqueta: "Horário tranquilo",
       tom: "regra",
-      texto: `Horários do convite só em horas ociosas: ocupação média ${mediaOcioso !== null ? pct(mediaOcioso) : "–"} (ociosa abaixo de 40%). O bônus vale só nesses horários.`,
+      texto: `O convite só aponta para horas com o salão abaixo de 40% ocupado. Nesses horários, a ocupação média é de ${mediaOcioso !== null ? pct(mediaOcioso) : "–"}. A cortesia vale só neles.`,
     });
   decisoes.push({
     etiqueta: "Carteira",
@@ -109,7 +109,7 @@ export default async function ComerFora({ params }: PageProps<"/app/comer-fora/[
         : "Convite mostrado, ainda não salvo. “Salvar benefício” guarda na carteira por 30 dias."
       : "Sem convite aberto. O cliente ainda pode fazer check-in pelo botão (GPS) ou pelo QR da mesa.",
   });
-  if (uso) decisoes.push({ etiqueta: "6.5", tom: "regra", texto: `2 por 1 usado em ${dataCurta(uso.usado_em)}: vale uma vez por cliente por restaurante.` });
+  if (uso) decisoes.push({ etiqueta: "Uso único", tom: "regra", texto: `2 por 1 usado em ${dataCurta(uso.usado_em)}: vale uma vez por cliente em cada restaurante.` });
 
   return (
     <Palco etapa={convite && !salvo ? "comer_fora" : "comer_fora_salvo"} tela={{ numero: "8", nome: `${restaurante.nome} no Comer Fora` }} decisoes={decisoes} escuro>

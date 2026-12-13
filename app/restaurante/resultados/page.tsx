@@ -67,6 +67,8 @@ async function Resultados() {
             />
           </div>
 
+          <ComoSabemos res={res} />
+
           {res.amostraPequena && (
             <p className="flex items-center gap-2 rounded-lg bg-amarelo-claro px-4 py-2.5 text-sm text-[#8a6100]">
               <AlertTriangle size={15} /> Só {res.controle.clientes} clientes no grupo de controle: ainda é cedo para concluir.
@@ -109,21 +111,21 @@ async function Resultados() {
 
             <Cartao>
               <p className="font-semibold">Teste contra controle</p>
-              <p className="text-xs text-cinza">Clientes parecidos: 80% recebem o convite, 20% não recebem</p>
+              <p className="text-xs text-cinza">Clientes parecidos, separados por sorteio: 8 em cada 10 recebem o convite, 2 em cada 10 não recebem</p>
               <table className="mt-3 w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-cinza">
                     <th className="pb-2 font-normal" />
-                    <th className="pb-2 text-right font-normal">Com convite</th>
-                    <th className="pb-2 text-right font-normal">Controle</th>
+                    <th className="pb-2 text-right font-normal">Teste (com convite)</th>
+                    <th className="pb-2 text-right font-normal">Controle (sem convite)</th>
                   </tr>
                 </thead>
                 <tbody className="[&_td]:border-t [&_td]:border-cinza-linha [&_td]:py-2">
-                  <Linha rotulo="Clientes que teriam recebido" a={res.teste.clientes} b={res.controle.clientes} />
+                  <Linha rotulo="Clientes no grupo" a={res.teste.clientes} b={res.controle.clientes} />
                   <Linha rotulo="Fizeram a primeira visita" a={res.teste.visitaram} b={res.controle.visitaram} />
                   <Linha rotulo="Taxa de primeira visita" a={pct(res.teste.taxaVisita, { casas: 1 })} b={pct(res.controle.taxaVisita, { casas: 1 })} />
                   <Linha
-                    rotulo="Delivery contra o próprio ritmo"
+                    rotulo="Delivery, comparado ao ritmo de antes"
                     a={pct(res.teste.deliveryContraEsperado === null ? null : res.teste.deliveryContraEsperado - 1, { sinal: true, casas: 1 })}
                     b={pct(res.controle.deliveryContraEsperado === null ? null : res.controle.deliveryContraEsperado - 1, { sinal: true, casas: 1 })}
                   />
@@ -222,21 +224,72 @@ function Linha({ rotulo, a, b }: { rotulo: string; a: ReactNode; b: ReactNode })
   );
 }
 
+// "Deixe claro quem usa e qual número mostra que funcionou": a conta das visitas a mais, com os números do painel.
+function ComoSabemos({ res }: { res: ResultadosPainel }) {
+  const esperado = res.visitasAMais === null ? null : res.teste.visitaram - res.visitasAMais;
+  const taxa = (v: number | null) => pct(v, { casas: 1 });
+  return (
+    <Cartao>
+      <p className="font-semibold">Como sabemos que funcionou</p>
+      <ol className="mt-3 grid gap-4 text-sm md:grid-cols-3">
+        <Etapa numero={1} titulo="Quem usa">
+          Clientes de delivery da Nonna Rosa que pediram pelo menos 2 vezes em 60 dias, moram a até 3 km e nunca foram ao salão. Nestas 4 semanas, foram{" "}
+          {res.teste.clientes + res.controle.clientes}.
+        </Etapa>
+        <Etapa numero={2} titulo="O sorteio">
+          Um sorteio separou esses clientes em dois grupos parecidos: <b>{res.teste.clientes} receberam o convite</b> (grupo de teste) e <b>{res.controle.clientes} não receberam</b> (grupo de
+          controle). A única diferença entre eles é o convite.
+        </Etapa>
+        <Etapa numero={3} titulo="O número que prova">
+          Com convite, {res.teste.visitaram} de {res.teste.clientes} foram ao salão ({taxa(res.teste.taxaVisita)}). Sem convite, {res.controle.visitaram} de {res.controle.clientes} {res.controle.visitaram === 1 ? "foi sozinho" : "foram sozinhos"} (
+          {taxa(res.controle.taxaVisita)}).
+          {esperado !== null && (
+            <>
+              {" "}
+              Sem o convite, uns {esperado} dos {res.teste.clientes} teriam ido. Foram {res.teste.visitaram}:{" "}
+              <b>{res.visitasAMais! > 0 ? `o convite trouxe ${res.visitasAMais} visitas a mais.` : "o convite ainda não trouxe visitas a mais."}</b>
+            </>
+          )}
+        </Etapa>
+      </ol>
+      <p className="mt-4 border-t border-cinza-linha pt-3 text-sm text-cinza">
+        {res.alertaDelivery ? "Atenção: o delivery caiu." : "E o delivery não caiu."} Quem recebeu o convite ficou {pct(res.variacaoDelivery, { sinal: true, casas: 1 })} em pedidos de
+        delivery comparado ao controle. Se cair mais de {pct(-REGRAS.resultados.alertaDeliveryAbaixoDe)}, o painel acende um alerta.
+      </p>
+    </Cartao>
+  );
+}
+
+function Etapa({ numero, titulo, children }: { numero: number; titulo: string; children: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-vermelho text-xs font-semibold text-white">{numero}</span>
+      <span className="leading-relaxed">
+        <b className="block">{titulo}</b>
+        {children}
+      </span>
+    </li>
+  );
+}
+
 function ComoCalcula({ res }: { res: ResultadosPainel }) {
   return (
     <>
-      <DecisaoRestaurante etiqueta="Seção 10 · principal" tom="regra">
-        Taxa de primeira visita: clientes do teste que receberam o convite de primeira visita e fizeram o primeiro check-in em até 30 dias, divididos pelos que receberam.
+      <DecisaoRestaurante etiqueta="Número principal" tom="regra">
+        Taxa de primeira visita: de quem recebeu o convite de primeira visita, quantos fizeram o primeiro check-in em até 30 dias.
       </DecisaoRestaurante>
-      <DecisaoRestaurante etiqueta="Incrementalidade" tom="regra">
-        Visitas a mais = (taxa do teste − taxa do controle) × convidados = ({pct(res.teste.taxaVisita, { casas: 1 })} − {pct(res.controle.taxaVisita, { casas: 1 })}) × {res.teste.clientes}. O controle
-        mostra quem viria de qualquer jeito.
+      <DecisaoRestaurante etiqueta="Visitas a mais" tom="regra">
+        (taxa do teste − taxa do controle) × convidados = ({pct(res.teste.taxaVisita, { casas: 1 })} − {pct(res.controle.taxaVisita, { casas: 1 })}) × {res.teste.clientes}. O controle mostra
+        quem iria de qualquer jeito; só a diferença é mérito do convite.
       </DecisaoRestaurante>
-      <DecisaoRestaurante etiqueta="Guarda-corpos" tom="regra">
-        Delivery: cada cliente é comparado com o próprio ritmo das 4 semanas antes do convite, e o teste é comparado com o controle. Horário tranquilo: check-ins em hora ociosa (6.1) divididos pelo total.
+      <DecisaoRestaurante etiqueta="Proteções" tom="regra">
+        Delivery: cada cliente é comparado com o próprio ritmo das 4 semanas antes do convite, e o grupo de teste com o de controle. Se cair mais de{" "}
+        {pct(-REGRAS.resultados.alertaDeliveryAbaixoDe)}, acende um alerta. Horário tranquilo: a parte das visitas que caiu em horas com o salão abaixo de 40% ocupado, para não lotar a
+        cozinha no pico.
       </DecisaoRestaurante>
-      <DecisaoRestaurante etiqueta="Grupo de controle 6.6" tom="dado">
-        Cada cliente é sorteado uma vez: 80% teste, 20% controle. O controle nunca vê o convite, mas o sistema registra quem teria recebido, para comparar grupos iguais. As cópias de cada testador ficam fora da conta.
+      <DecisaoRestaurante etiqueta="Grupo de controle" tom="dado">
+        Cada cliente é sorteado uma vez só: 8 em cada 10 vão para o teste e 2 para o controle. O controle nunca vê o convite, mas o sistema anota quem teria recebido, para comparar grupos iguais. Os
+        clientes das demos dos testadores ficam fora da conta.
       </DecisaoRestaurante>
     </>
   );

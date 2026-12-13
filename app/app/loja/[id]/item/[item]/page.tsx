@@ -17,7 +17,7 @@ export default async function Item({ params }: PageProps<"/app/loja/[id]/item/[i
   if (!item || item.restaurant_id !== id || item.preco_delivery === null) notFound();
 
   return (
-    <Palco etapa="pedido" tela={{ numero: "3", nome: "Item" }} decisoes={[{ etiqueta: "Fluxo", tom: "dado", texto: "Tudo já vem escolhido: o avaliador só toca em “Adicionar”." }]}>
+    <Palco etapa="pedido" tela={{ numero: "3", nome: "Item" }} decisoes={[{ etiqueta: "Fluxo", tom: "dado", texto: "Tudo já vem escolhido: é só tocar em “Adicionar”." }]}>
       <div className="flex min-h-full flex-col bg-white">
         <div className="relative">
           <Foto src={item.foto ?? null} largura={375} className="h-[220px]" />
